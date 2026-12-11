@@ -69,3 +69,57 @@ SELECT nome FROM habitante
 WHERE colonia_id = 3 AND especie = 'robo' AND profissao = 'engenheiro';
 ```
 :::
+
+## Capítulo 3
+
+::: {.resposta exercicio="3.1"}
+```{.sql .resultado}
+INSERT INTO colonia (id, nome) VALUES (4, 'Pico Gelado');
+```
+
+A coluna `lider_id` ficou de fora e, por isso, recebe `NULL`.
+:::
+
+::: {.resposta exercicio="3.2"}
+O gabarito repete o comando do exercício anterior para que o resultado apareça; no modo livre, basta a consulta.
+
+```{.sql .resultado}
+INSERT INTO colonia (id, nome) VALUES (4, 'Pico Gelado');
+SELECT id, nome FROM colonia WHERE lider_id IS NULL;
+```
+:::
+
+::: {.resposta exercicio="3.3"}
+```{.sql .resultado}
+INSERT INTO habitante (nome, colonia_id, especie, profissao, status)
+VALUES ('Zip', 4, 'robo', 'vigia', 'amigavel');
+SELECT nome, creditos FROM habitante WHERE nome = 'Zip';
+```
+
+Os créditos ficaram em 0 porque a coluna `creditos` tem o valor padrão 0 (`DEFAULT 0`), usado quando o `INSERT` não informa a coluna.
+:::
+
+::: {.resposta exercicio="3.4"}
+Primeiro, descubra o `id` de Zip com `SELECT id FROM habitante WHERE nome = 'Zip';`. No banco do início da aventura, ele é 20; se você já se cadastrou no jogo, pode ser outro número. Depois, altere a colônia:
+
+```{.sql .resultado}
+INSERT INTO habitante (nome, colonia_id, especie, profissao, status)
+VALUES ('Zip', 4, 'robo', 'vigia', 'amigavel');
+INSERT INTO colonia (id, nome) VALUES (4, 'Pico Gelado');
+UPDATE colonia SET lider_id = 20 WHERE id = 4;
+SELECT * FROM colonia;
+```
+:::
+
+::: {.resposta exercicio="3.5"}
+O banco recusa o comando com a mensagem *UNIQUE constraint failed: item.nome*. O `nome` é a chave primária da tabela `item`, e já existe um item chamado `'mapa estelar'`. Uma chave primária não admite valores repetidos.
+:::
+
+::: {.resposta exercicio="3.6"}
+Sem `WHERE`, o comando alterou as 19 linhas da tabela: todos os habitantes viraram chefs. O comando correto, e a consulta que deveria vir antes, são:
+
+```sql
+SELECT * FROM habitante WHERE nome = 'Pip';
+UPDATE habitante SET profissao = 'chef' WHERE nome = 'Pip';
+```
+:::

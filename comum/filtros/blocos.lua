@@ -49,7 +49,10 @@ local momentos = {
   depois = "Depois",
 }
 
-local function plural(n, s, p) return tostring(n) .. " " .. (n == 1 and s or p) end
+local function plural(n, s, p)
+  n = math.floor(n)
+  return string.format("%d", n) .. " " .. (n == 1 and s or p)
+end
 
 local function executar(sql)
   if not banco_inicial then
@@ -97,8 +100,9 @@ local function bloco_resultado(r, limite)
   end
   if #r.colunas == 0 then
     local n = r.alteradas or 0
+    local verbo = ({INSERT = "inserida", DELETE = "apagada"})[r.comando or ""] or "alterada"
     return latex("\\begin{resultado}{}\\textit{" ..
-      plural(n, "linha alterada", "linhas alteradas") .. "}\\end{resultado}")
+      plural(n, "linha " .. verbo, "linhas " .. verbo .. "s") .. "}\\end{resultado}")
   end
   if #r.linhas == 0 then
     return latex("\\begin{resultado}{0 linhas}\\textit{(nenhuma linha)}\\end{resultado}")

@@ -75,3 +75,7 @@
   before skip=0pt, after skip=12pt, fontupper=\ttfamily\small,
   title={\rotulobloco{⚠}{Mensagem do banco}}, attach title to upper, after title={\par\smallskip},
   coltitle=corerro!70!black, fonttitle=\normalfont}
+
+% Linhas de código longas quebram dentro da caixa, em vez de passar da margem
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}

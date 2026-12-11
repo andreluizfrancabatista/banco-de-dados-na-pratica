@@ -1,35 +1,195 @@
 # Vale Cristal
 
 ::: abertura
-*[Abertura narrativa em produção]*
+Você caminha até o Vale Cristal, a colônia mais próxima. Tobias Ferraz, o engenheiro, olha para a Andorinha e coça a cabeça: dá para consertar o propulsor, mas uma tempestade de areia espalhou as ferramentas dele pelo vale. Antes que você comece a procurar, uma voz grave interrompe: "Alto lá, forasteiro!" É Oskar Venn, o xerife. No Vale Cristal, ninguém pega nada sem estar registrado no banco de dados. Chegou a hora de mudar os dados de Kalyx.
 :::
 
 ## Objetivos do capítulo
 
-*[Em produção]*
+Ao terminar este capítulo, você será capaz de:
+
+- encontrar valores vazios com `IS NULL` e `IS NOT NULL`;
+- explicar por que `= NULL` não funciona;
+- criar linhas novas com `INSERT`;
+- alterar linhas existentes com `UPDATE`;
+- conferir, antes e depois, o efeito de um comando que altera o banco.
 
 ## Campos vazios: IS NULL e IS NOT NULL
 
-*[Em produção]*
+No Capítulo 1, você viu que `NULL` significa "sem valor". Na tabela `item`, os itens sem dono têm `NULL` na coluna `proprietario_id`. Como encontrá-los numa consulta?
+
+A primeira ideia costuma ser escrever `WHERE proprietario_id = NULL`. Veja o que acontece:
+
+```{.sql .resultado}
+SELECT nome FROM item WHERE proprietario_id = NULL;
+```
+
+Nenhuma linha, e nenhum erro. Isso acontece porque `NULL` não é um valor como os outros: ele representa algo desconhecido. Para o banco, comparar qualquer coisa com algo desconhecido dá um resultado também desconhecido, e nunca verdadeiro. Por isso, `= NULL` nunca encontra nada.
+
+Para testar se um campo está vazio, a SQL tem uma forma própria: `IS NULL`. E, para testar se o campo **não** está vazio, `IS NOT NULL`:
+
+```{.sql .resultado}
+SELECT nome, proprietario_id FROM item WHERE proprietario_id IS NOT NULL;
+```
+
+O resultado mostra só os itens que têm dono. Trocando `IS NOT NULL` por `IS NULL`, você obtém o contrário: os itens que ninguém pegou ainda.
+
+::: erro-comum
+Usar `= NULL` ou `<> NULL`. O banco aceita o comando, mas ele nunca encontra nenhuma linha. Sempre que a condição envolver `NULL`, use `IS NULL` ou `IS NOT NULL`.
+:::
 
 ## Criando linhas: INSERT
 
-*[Em produção]*
+Até agora, você só leu os dados de Kalyx. A partir daqui, vai alterá-los. O primeiro comando de manipulação é o `INSERT`, que cria uma linha nova numa tabela:
+
+```{.sql .resultado}
+INSERT INTO habitante (nome, colonia_id, especie, profissao, creditos, status)
+VALUES ('Lumen', 3, 'robo', 'mecanico', 50, 'amigavel');
+```
+
+Leia o comando em duas partes:
+
+- `INSERT INTO habitante (...)` diz em qual tabela a linha será criada e quais colunas você vai preencher;
+- `VALUES (...)` traz os valores, **na mesma ordem** das colunas listadas. O primeiro valor vai para a primeira coluna, o segundo para a segunda, e assim por diante.
+
+O banco respondeu que uma linha foi inserida. Para ver como ela ficou, faça uma consulta:
+
+```{.sql .resultado}
+INSERT INTO habitante (nome, colonia_id, especie, profissao, creditos, status)
+VALUES ('Lumen', 3, 'robo', 'mecanico', 50, 'amigavel');
+SELECT * FROM habitante WHERE nome = 'Lumen';
+```
+
+O livro mostra os dois comandos juntos para você ver o efeito do `INSERT`. No SQL Planet, execute um de cada vez.
+
+Repare que você não informou o `id`, e mesmo assim ele está lá: 20. Como vimos no Capítulo 1, a coluna `id` da tabela `habitante` é `AUTOINCREMENT`, e o banco escolhe sozinho o próximo número livre.
+
+### Colunas que ficam de fora
+
+Você não precisa preencher todas as colunas. As que ficam de fora recebem `NULL` ou, se a coluna tiver um valor padrão (`DEFAULT`), esse valor. Veja um habitante cadastrado sem profissão e sem créditos:
+
+```{.sql .resultado}
+INSERT INTO habitante (nome, colonia_id, especie, status)
+VALUES ('Tavi', 1, 'humano', 'amigavel');
+SELECT nome, profissao, creditos FROM habitante WHERE profissao IS NULL;
+```
+
+A profissão ficou vazia (`NULL`), e os créditos ficaram em 0, o valor padrão definido quando a tabela foi criada.
+
+### Valores repetidos na chave primária
+
+A chave primária não admite valores repetidos. Na tabela `item`, a chave primária é o `nome`. Tente cadastrar um segundo binóculo:
+
+```{.sql .resultado}
+INSERT INTO item (nome, proprietario_id) VALUES ('binoculo', 4);
+```
+
+O banco recusa o comando. A mensagem *UNIQUE constraint failed* quer dizer que a regra de valor único da coluna `item.nome` seria quebrada. Essa recusa protege o banco: se existissem dois itens com o mesmo nome, nenhum comando conseguiria dizer de qual dos dois está falando.
+
+::: dica
+Liste sempre as colunas no `INSERT`. A SQL permite omitir a lista e escrever só `VALUES (...)`, com um valor para cada coluna, na ordem em que estão na tabela. Mas, com a lista, o comando fica mais fácil de ler e de conferir, e continua certo mesmo que alguém mude a ordem das colunas da tabela.
+:::
 
 ## Alterando linhas: UPDATE
 
-*[Em produção]*
+Para mudar dados que já existem, use `UPDATE`:
+
+```{.sql .resultado}
+UPDATE item SET proprietario_id = 3 WHERE nome = 'binoculo';
+```
+
+O comando tem três partes:
+
+- `UPDATE item` diz qual tabela será alterada;
+- `SET proprietario_id = 3` diz qual coluna recebe qual novo valor;
+- `WHERE nome = 'binoculo'` diz **quais linhas** serão alteradas. É o mesmo `WHERE` que você já usa nas consultas.
+
+O binóculo era de Oskar Venn (habitante 19) e agora é de Kael Zorn (habitante 3). Para conferir, consulte a linha depois da alteração:
+
+```{.sql .resultado}
+UPDATE item SET proprietario_id = 3 WHERE nome = 'binoculo';
+SELECT * FROM item WHERE nome = 'binoculo';
+```
+
+Um `UPDATE` pode alterar várias linhas de uma vez: todas as que satisfazem a condição do `WHERE`. O comando abaixo torna amigáveis todos os habitantes hostis da colônia 3:
+
+```{.sql .resultado}
+UPDATE habitante SET status = 'amigavel'
+WHERE colonia_id = 3 AND status = 'hostil';
+```
+
+::: erro-comum
+Esquecer o `WHERE` num `UPDATE`. Sem ele, o banco altera **todas** as linhas da tabela. O comando abaixo deveria tornar Rok Tarn amigável, mas mudou o status de todo o planeta:
+
+```{.sql .resultado}
+UPDATE habitante SET status = 'amigavel';
+```
+
+O banco não pede confirmação e não tem botão de desfazer. Num sistema real, um erro desses pode apagar o trabalho de anos.
+:::
+
+::: {.pare-e-pense momento="antes"}
+Antes de executar um `UPDATE`, pergunte: quais linhas este comando vai alterar? Como vou saber se ele fez o que eu queria? Um bom hábito responde às duas perguntas de uma vez: execute primeiro um `SELECT` com o mesmo `WHERE`. As linhas que aparecerem são exatamente as que o `UPDATE` vai alterar.
+
+```sql
+SELECT * FROM habitante WHERE nome = 'Rok Tarn';
+UPDATE habitante SET status = 'amigavel' WHERE nome = 'Rok Tarn';
+```
+:::
+
+![Tobias Ferraz no início do capítulo "Vale Cristal" do SQL Planet.](../figuras/capturas/cap3-missao07.png){width=100%}
+
+::: ia
+Peça a uma IA generativa: "Escreva um comando SQL para dar o binóculo ao habitante Kael Zorn". Sem conhecer o banco, a IA pode supor colunas que não existem (como `dono` ou `item_id`) ou escrever um `WHERE` que pega mais linhas do que deveria. Antes de executar um comando de alteração escrito por uma IA, faça duas coisas: confira se todas as tabelas e colunas existem no painel do banco de dados e execute antes um `SELECT` com o mesmo `WHERE`. Uma consulta errada mostra um resultado errado; um `UPDATE` errado estraga os dados.
+:::
+
+::: dica
+No modo livre do SQL Planet, as alterações valem enquanto o modo livre estiver ligado: um `INSERT` feito agora aparece nas consultas seguintes. Quando você sai do modo livre, todas as alterações são descartadas, e o seu progresso no jogo continua intacto. Por isso, o modo livre é o lugar certo para testar comandos de alteração.
+:::
 
 ## Exercícios
 
-*[Em produção]*
+Faça os exercícios no modo livre, na ordem, sem sair dele entre um exercício e outro: alguns dependem do anterior. Os números gerados pelo banco podem variar conforme o seu progresso no jogo; o gabarito usa o banco do início da aventura.
+
+::: {.exercicio nivel="1"}
+Cadastre uma nova colônia, chamada `'Pico Gelado'`, com `id` 4 e ainda sem líder.
+:::
+
+::: {.exercicio nivel="1"}
+Liste o `id` e o nome das colônias que não têm líder.
+:::
+
+::: {.exercicio nivel="2"}
+Cadastre um robô chamado `'Zip'`, que mora no Pico Gelado, trabalha como `'vigia'` e tem status `'amigavel'`. Não informe os créditos. Depois, consulte o nome e os créditos de Zip e explique o valor que aparece.
+:::
+
+::: {.exercicio nivel="2"}
+Torne Zip o líder do Pico Gelado. Antes, descubra qual `id` o banco gerou para ele.
+:::
+
+::: {.exercicio nivel="2"}
+Explique o que acontece ao executar o comando abaixo, e por quê.
+
+```sql
+INSERT INTO item (nome) VALUES ('mapa estelar');
+```
+:::
+
+::: {.exercicio nivel="3"}
+Um colega queria mudar a profissão de Pip de `'cozinheiro'` para `'chef'` e executou `UPDATE habitante SET profissao = 'chef';`. Quantas linhas ele alterou? Escreva o comando correto e o `SELECT` que ele deveria ter executado antes.
+:::
 
 ## Missão no jogo
 
 ::: {.missao missoes="Missões 7 a 12"}
-*[Em produção]*
+Jogue o capítulo "Vale Cristal" do SQL Planet. Você vai procurar as ferramentas de Tobias, se registrar no banco de dados de Kalyx para o xerife Oskar Venn e recolher os itens sem dono. As missões usam `IS NULL`, `INSERT` e `UPDATE`.
 :::
 
 ## Resumo do capítulo
 
-*[Em produção]*
+- `NULL` representa um valor desconhecido. Para testá-lo, use `IS NULL` ou `IS NOT NULL`; `= NULL` nunca é verdadeiro.
+- `INSERT INTO tabela (colunas) VALUES (valores)` cria uma linha nova. Os valores seguem a ordem das colunas listadas.
+- Colunas que ficam de fora de um `INSERT` recebem `NULL` ou o seu valor padrão. Colunas `AUTOINCREMENT` são preenchidas pelo banco.
+- A chave primária não aceita valores repetidos: o banco recusa o comando.
+- `UPDATE tabela SET coluna = valor WHERE condição` altera as linhas que satisfazem a condição.
+- Um `UPDATE` sem `WHERE` altera todas as linhas da tabela. Antes de alterar, consulte com o mesmo `WHERE`.

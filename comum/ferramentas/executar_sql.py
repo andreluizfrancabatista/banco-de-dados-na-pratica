@@ -36,7 +36,7 @@ def main():
     sql = sys.stdin.read()
     db = sqlite3.connect(":memory:")
     db.executescript(inicial)
-    saida = {"colunas": [], "linhas": [], "erro": None, "alteradas": None}
+    saida = {"colunas": [], "linhas": [], "erro": None, "alteradas": None, "comando": None}
     try:
         for instrucao in dividir(sql):
             cur = db.execute(instrucao)
@@ -47,6 +47,7 @@ def main():
             else:
                 saida["colunas"], saida["linhas"] = [], []
                 saida["alteradas"] = cur.rowcount
+                saida["comando"] = instrucao.split(None, 1)[0].upper()
     except sqlite3.Error as e:
         saida["erro"] = str(e)
     saida = {k: v for k, v in saida.items() if v is not None}  # sem null no JSON
