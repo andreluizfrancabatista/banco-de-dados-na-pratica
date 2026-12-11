@@ -124,7 +124,14 @@ local function CodeBlock(el)
     io.stderr:write("[blocos.lua] falha ao executar SQL: " .. tostring(erro) .. "\n")
     return {el, latex("\\begin{mensagemerro}Falha ao gerar o resultado.\\end{mensagemerro}")}
   end
-  return {el, latex("\\resultadoaposcodigo"), bloco_resultado(r, limite)}
+  -- mantém o código e o resultado na mesma página
+  local linhas_codigo = select(2, el.text:gsub("\n", "")) + 1
+  local linhas_res = 2
+  if r.linhas then linhas_res = #r.linhas end
+  if limite and limite < linhas_res then linhas_res = limite end
+  local altura = linhas_codigo + linhas_res + 7
+  return {latex("\\Needspace{" .. altura .. "\\baselineskip}"), el,
+          latex("\\resultadoaposcodigo"), bloco_resultado(r, limite)}
 end
 
 local function envolver(div, inicio, fim)

@@ -1,43 +1,198 @@
 # A queda
 
 ::: abertura
-*[Abertura narrativa em produção]*
+Um tranco, um clarão, e depois silêncio. Quando a poeira baixa, as luzes de emergência piscam no painel e a voz de ARIA ecoa na cabine: "Alerta! A Andorinha caiu no planeta Kalyx. O casco rachou, mas eu sobrevivi e me conectei ao banco de dados do planeta." A tela está trincada, o propulsor parou de responder e você não faz ideia de onde está. Mas existe um banco de dados. E agora você sabe fazer perguntas a ele.
 :::
 
 ## Objetivos do capítulo
 
-*[Em produção]*
+Ao terminar este capítulo, você será capaz de:
+
+- consultar todas as colunas de uma tabela com `SELECT *`;
+- escolher quais colunas aparecem no resultado;
+- eliminar linhas repetidas com `DISTINCT`;
+- filtrar linhas com `WHERE`, usando textos e números;
+- combinar condições com `AND`.
 
 ## Mostrando uma tabela inteira: SELECT *
 
-*[Em produção]*
+A forma mais simples de consultar um banco de dados é pedir tudo o que existe numa tabela:
+
+```{.sql .resultado linhas="8"}
+SELECT * FROM item;
+```
+
+Leia o comando como uma frase: "selecione tudo da tabela `item`". Ele tem duas partes:
+
+- `SELECT *` diz **quais colunas** você quer ver. O asterisco significa "todas as colunas".
+- `FROM item` diz **de qual tabela** os dados vêm.
+
+O resultado de uma consulta também é uma tabela, com colunas e linhas. Repare que o banco não alterou nada: uma consulta com `SELECT` apenas lê os dados. Você pode executar o mesmo comando quantas vezes quiser, e nada muda em Kalyx.
+
+### Regras para escrever comandos
+
+Antes de continuar, algumas regras valem para todos os comandos SQL deste livro:
+
+- As palavras da linguagem (`SELECT`, `FROM`, `WHERE`) podem ser escritas em maiúsculas ou minúsculas: `select * from item` também funciona. Neste livro, elas aparecem em maiúsculas para se destacarem dos nomes de tabelas e colunas.
+- Espaços e quebras de linha extras não mudam o comando. Uma consulta longa pode ser escrita em várias linhas para ficar mais fácil de ler.
+- O ponto e vírgula (`;`) marca o fim de um comando. No SQL Planet ele é opcional, mas o jogo aceita só um comando por vez.
+- Nomes de tabelas e colunas são escritos exatamente como estão no banco, sem acentos: `habitante`, `profissao`, `colonia_id`.
+
+::: dica
+No SQL Planet, você não precisa digitar os nomes das tabelas e colunas. Um clique no nome, no painel do banco de dados, escreve esse nome no terminal. Isso evita muitos erros de digitação.
+:::
 
 ## Escolhendo colunas
 
-*[Em produção]*
+Nem sempre você quer ver todas as colunas. Para escolher, troque o asterisco pelos nomes das colunas desejadas, separados por vírgula:
+
+```{.sql .resultado linhas="6"}
+SELECT nome, especie FROM habitante;
+```
+
+As colunas aparecem no resultado na ordem em que foram escritas no comando, e não na ordem em que estão na tabela. Compare:
+
+```{.sql .resultado linhas="3"}
+SELECT especie, nome FROM habitante;
+```
+
+Escolher as colunas deixa o resultado mais limpo e mais fácil de ler, principalmente em tabelas com muitas colunas.
+
+::: erro-comum
+Escrever o nome de uma coluna que não existe. Se você digitar `profisao` (com um só "s") ou `profissão` (com acento), o banco não encontra a coluna e devolve um erro:
+
+```{.sql .resultado}
+SELECT nome, profisao FROM habitante;
+```
+
+A mensagem *no such column* quer dizer "coluna inexistente". Quando ela aparecer, compare letra por letra o nome que você escreveu com o nome que aparece no painel do banco de dados.
+:::
 
 ## Eliminando repetições: DISTINCT
 
-*[Em produção]*
+Quais espécies vivem em Kalyx? Se você consultar a coluna `especie` de todos os habitantes, vai receber 19 linhas, uma por habitante, com muitos valores repetidos. Para ver cada valor uma única vez, use `DISTINCT` logo depois de `SELECT`:
+
+```{.sql .resultado}
+SELECT DISTINCT especie FROM habitante;
+```
+
+`DISTINCT` elimina do resultado as linhas repetidas. Quando você escolhe mais de uma coluna, uma linha só é considerada repetida se **todas** as colunas forem iguais. A consulta abaixo mostra quais espécies vivem em cada colônia:
+
+```{.sql .resultado}
+SELECT DISTINCT colonia_id, especie FROM habitante;
+```
+
+A colônia 1 aparece em três linhas, porque nela vivem três espécies diferentes. A combinação `1, humano` aparece uma única vez, embora vários humanos morem na colônia 1.
 
 ## Filtrando linhas: WHERE
 
-*[Em produção]*
+Escolher colunas é como cortar a tabela na vertical. Para cortar na horizontal, ficando só com algumas linhas, use `WHERE`, seguido de uma **condição**:
+
+```{.sql .resultado}
+SELECT nome, profissao, creditos FROM habitante WHERE especie = 'robo';
+```
+
+Leia em voz alta: "selecione nome, profissão e créditos da tabela habitante onde a espécie é robô". O banco examina cada linha da tabela e mantém no resultado apenas aquelas em que a condição é verdadeira.
+
+Repare em dois detalhes:
+
+- o valor `'robo'` está entre **aspas simples**, porque é um texto;
+- a coluna usada no `WHERE` (`especie`) não precisa aparecer no `SELECT`.
+
+Com números, não se usam aspas:
+
+```{.sql .resultado}
+SELECT nome, especie FROM habitante WHERE colonia_id = 3;
+```
+
+::: erro-comum
+Escrever o valor de um jeito diferente do que está gravado. O banco compara os textos letra por letra. Por isso, `'robô'` (com acento) e `'Robo'` (com maiúscula) não são iguais a `'robo'`, e a consulta abaixo não encontra ninguém:
+
+```{.sql .resultado}
+SELECT nome FROM habitante WHERE especie = 'robô';
+```
+
+O banco não avisa que há um erro: ele apenas devolve zero linhas. Lembre que os valores gravados no banco de Kalyx não têm acentos.
+:::
+
+::: {.pare-e-pense momento="durante"}
+Quando uma consulta devolve zero linhas, pare antes de mudar o comando ao acaso. Pergunte a você mesmo: o resultado vazio está certo (realmente não existe nenhuma linha assim) ou o meu comando tem um problema? Qual parte do comando pode estar diferente do que está gravado no banco? Testar uma hipótese de cada vez é mais rápido do que tentar tudo ao mesmo tempo.
+:::
 
 ## Combinando condições: AND
 
-*[Em produção]*
+Às vezes uma condição só não basta. Para encontrar os zorgonianos que moram na Cratera Rubra (colônia 2), as duas coisas precisam ser verdadeiras ao mesmo tempo. Para isso, ligue as condições com `AND`:
+
+```{.sql .resultado}
+SELECT nome, profissao, status
+FROM habitante
+WHERE colonia_id = 2 AND especie = 'zorgoniano';
+```
+
+Com `AND`, uma linha só entra no resultado se **todas** as condições forem verdadeiras para ela. Você pode ligar quantas condições quiser:
+
+```{.sql .resultado}
+SELECT nome, creditos
+FROM habitante
+WHERE colonia_id = 2 AND especie = 'zorgoniano' AND profissao = 'minerador';
+```
+
+Cada condição a mais deixa o filtro mais rigoroso. Por isso, quanto mais condições ligadas por `AND`, menos linhas costumam aparecer no resultado.
+
+![O modo livre do SQL Planet com a consulta dos robôs. O resultado aparece abaixo do terminal.](../figuras/capturas/modo-livre.png){width=100%}
+
+::: ia
+Peça a uma IA generativa: "Escreva uma consulta SQL que mostre os habitantes hostis da Cratera Rubra". Sem conhecer o banco de Kalyx, a IA provavelmente vai inventar colunas, como `WHERE colonia = 'Cratera Rubra'`. Esse comando não funciona: a tabela `habitante` não tem uma coluna `colonia`, e sim `colonia_id`, que guarda o número 2. Agora repita o pedido informando as tabelas e as colunas de Kalyx e confira a resposta executando-a no modo livre. A lição vale para todo o livro: a IA não conhece o seu banco; quem conhece é você.
+:::
+
+::: {.pare-e-pense momento="depois"}
+Pense nas consultas que você executou neste capítulo. Qual delas você conseguiria escrever agora sem olhar o livro? Em qual você hesitaria? Para cada palavra nova (`SELECT`, `FROM`, `DISTINCT`, `WHERE`, `AND`), tente dizer em uma frase o que ela faz.
+:::
 
 ## Exercícios
 
-*[Em produção]*
+Faça os exercícios no modo livre do SQL Planet. Os resultados no gabarito foram escolhidos para não mudar com o seu progresso no jogo.
+
+::: {.exercicio nivel="1"}
+Mostre apenas o nome e o `lider_id` de cada colônia.
+:::
+
+::: {.exercicio nivel="1"}
+Liste o nome e a profissão dos habitantes da colônia 3.
+:::
+
+::: {.exercicio nivel="2"}
+Quais espécies vivem na colônia 3? Cada espécie deve aparecer uma única vez.
+:::
+
+::: {.exercicio nivel="2"}
+Liste o nome e os créditos dos zorgonianos com status `'hostil'`.
+:::
+
+::: {.exercicio nivel="2"}
+Um colega escreveu o comando abaixo para listar o nome e a profissão dos robôs, mas ele não funciona. Encontre os problemas e corrija o comando.
+
+```sql
+SELECT nome profissao FROM habitante WHERE especie = robo;
+```
+:::
+
+::: {.exercicio nivel="3"}
+Encontre os robôs da colônia 3 que trabalham como engenheiros. Use uma única consulta.
+:::
 
 ## Missão no jogo
 
 ::: {.missao missoes="Missões 1 a 6"}
-*[Em produção]*
+Jogue o capítulo "A queda" do SQL Planet. Você vai descobrir onde a Andorinha caiu, quem vive em Kalyx e quem pode ajudar a consertar a sua nave. As missões usam `SELECT *`, a escolha de colunas, `DISTINCT`, `WHERE` e `AND`.
 :::
 
 ## Resumo do capítulo
 
-*[Em produção]*
+- `SELECT colunas FROM tabela` consulta os dados de uma tabela. O asterisco (`*`) significa todas as colunas.
+- Uma consulta com `SELECT` apenas lê os dados; ela não altera o banco.
+- As colunas aparecem no resultado na ordem em que foram escritas no comando.
+- `DISTINCT` elimina as linhas repetidas do resultado.
+- `WHERE condição` mantém só as linhas em que a condição é verdadeira. Textos ficam entre aspas simples; números, não.
+- O banco compara textos letra por letra: acentos e maiúsculas fazem diferença.
+- `AND` liga condições que precisam ser verdadeiras ao mesmo tempo.

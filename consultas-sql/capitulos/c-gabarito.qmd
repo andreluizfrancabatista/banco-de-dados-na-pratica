@@ -27,3 +27,45 @@ Na tabela `habitante`, dois habitantes diferentes podem ter o mesmo nome, e ent�
 ::: {.resposta exercicio="1.6"}
 Sim, nas três colônias o líder mora na colônia que governa. Caminho: para cada linha de `colonia`, pegue o `lider_id`, encontre o habitante com esse `id` e compare o `colonia_id` dele com o `id` da colônia. Vale Cristal (`id` 1) tem `lider_id` 1, Aurora Nunes, com `colonia_id` 1. Cratera Rubra (`id` 2) tem `lider_id` 6, Vex Draal, com `colonia_id` 2. Dunas de Prata (`id` 3) tem `lider_id` 12, Selene Okafor, com `colonia_id` 3.
 :::
+
+## Capítulo 2
+
+::: {.resposta exercicio="2.1"}
+```{.sql .resultado}
+SELECT nome, lider_id FROM colonia;
+```
+:::
+
+::: {.resposta exercicio="2.2"}
+```{.sql .resultado}
+SELECT nome, profissao FROM habitante WHERE colonia_id = 3;
+```
+:::
+
+::: {.resposta exercicio="2.3"}
+```{.sql .resultado}
+SELECT DISTINCT especie FROM habitante WHERE colonia_id = 3;
+```
+:::
+
+::: {.resposta exercicio="2.4"}
+```{.sql .resultado}
+SELECT nome, creditos FROM habitante
+WHERE especie = 'zorgoniano' AND status = 'hostil';
+```
+:::
+
+::: {.resposta exercicio="2.5"}
+O comando tem dois problemas. Primeiro, falta a vírgula entre `nome` e `profissao`. Sem ela, o banco não dá erro, mas entende `profissao` como um novo nome (um apelido) para a coluna `nome`, e o resultado mostra só os nomes. Segundo, o valor `robo` está sem aspas, e o banco o entende como o nome de uma coluna, que não existe. O comando corrigido é:
+
+```{.sql .resultado}
+SELECT nome, profissao FROM habitante WHERE especie = 'robo';
+```
+:::
+
+::: {.resposta exercicio="2.6"}
+```{.sql .resultado}
+SELECT nome FROM habitante
+WHERE colonia_id = 3 AND especie = 'robo' AND profissao = 'engenheiro';
+```
+:::
