@@ -88,6 +88,12 @@ SELECT status, COUNT(*) FROM habitante GROUP BY status;
 
 `GROUP BY status` separa as linhas da tabela em grupos, um para cada valor diferente de `status`. Em seguida, a função de agregação é calculada **para cada grupo**. O resultado tem uma linha por grupo.
 
+A figura abaixo mostra esse processo para a consulta a seguir, que conta os habitantes da colônia 3 por status. Primeiro, o banco pega as linhas da colônia 3; depois, separa essas linhas em um grupo para cada status; por fim, cada grupo vira uma linha do resultado.
+
+```sql
+SELECT status, COUNT(*) FROM habitante WHERE colonia_id = 3 GROUP BY status;
+```
+
 ```{=latex}
 \begin{figure}[H]
 \centering
@@ -123,7 +129,7 @@ SELECT status, COUNT(*) FROM habitante GROUP BY status;
 \draw[seta] (ga.east) to[out=0, in=180] node[pos=0.35, below, font=\ttfamily\footnotesize, text=kalyxcristal] {amigavel} (ra.west);
 \draw[seta] (gh.east) to[out=0, in=180] node[pos=0.25, below right, font=\ttfamily\footnotesize, text=kalyxalerta] {hostil} (rh.west);
 \end{tikzpicture}
-\caption{Como o \texttt{GROUP BY} funciona, na consulta \texttt{SELECT status, COUNT(*) FROM habitante WHERE colonia\_id = 3 GROUP BY status}: as linhas são separadas em grupos pelo valor de \texttt{status}, e cada grupo vira uma linha do resultado.}
+\caption{Como o \texttt{GROUP BY} funciona.}
 \label{fig-group-by}
 \end{figure}
 ```

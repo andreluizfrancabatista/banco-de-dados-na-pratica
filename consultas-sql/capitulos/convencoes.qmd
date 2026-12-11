@@ -84,6 +84,6 @@ No fim de cada capítulo, este bloco indica quais missões do SQL Planet usam o 
 
 ## Imagens do jogo
 
-![O modo livre do SQL Planet, onde você pode fazer os exercícios deste livro sem alterar o seu progresso no jogo.](../figuras/capturas/modo-livre.png){width=100%}
+![O modo livre do SQL Planet.](../figuras/capturas/modo-livre.png){width=100%}
 
 As imagens das telas do SQL Planet foram capturadas da versão do jogo de dezembro de 2026. Se a aparência do jogo mudar um pouco em versões futuras, as missões e os comandos continuam os mesmos.

@@ -71,3 +71,8 @@
 \end{tcolorbox}}
 \newenvironment{personagens}{\par\noindent\begin{minipage}{\linewidth}\begin{tcbraster}[raster columns=4, raster equal height=rows,
   raster column skip=3mm, raster row skip=3mm, raster before skip=8pt, raster after skip=10pt]}{\end{tcbraster}\end{minipage}\par\medskip}
+
+% Sem hifenização em todo o livro (palavras nunca são partidas no fim da linha)
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em

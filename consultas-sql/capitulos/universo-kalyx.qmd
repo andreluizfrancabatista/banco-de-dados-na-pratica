@@ -47,13 +47,11 @@ Um detalhe que evita muitos erros: os **valores** gravados no banco não têm ac
 
 ## Os dados no início da aventura
 
-As tabelas abaixo mostram o banco de dados exatamente como ele está quando a Andorinha cai. Ao longo da aventura, você vai mudar esses dados: vai se cadastrar como habitante, ganhar e gastar créditos e trocar itens de dono.
+As tabelas abaixo mostram o banco de dados exatamente como ele está quando a Andorinha cai. Ao longo da aventura, você vai mudar esses dados: vai se cadastrar como habitante, ganhar e gastar créditos e trocar itens de dono. Uma célula com *NULL* está vazia: o item não tem dono. O Capítulo 1 explica o que isso significa.
 
 ```{=latex}
 \Needspace{75mm}
 ```
-
-### Tabelas `colonia` e `item`
 
 ```{=latex}
 \begingroup\ttfamily\small\noindent
@@ -103,7 +101,9 @@ binoculo & 19 \\
 \Needspace{45mm}
 ```
 
-### Tabela `habitante`
+```{=latex}
+{\fontetitulo\bfseries\normalsize\color{kalyxlinha} habitante\par}\vspace{2mm}
+```
 
 ::: dados
 | `id` | `nome` | `colonia_id` | `especie` | `profissao` | `creditos` | `status` |
@@ -128,5 +128,3 @@ binoculo & 19 \\
 | 18 | Yara Lunis | 3 | humano | piloto | 310 | hostil |
 | 19 | Oskar Venn | 1 | humano | xerife | 380 | amigavel |
 :::
-
-Uma célula com *NULL* está vazia: o item não tem dono. O Capítulo 1 explica o que isso significa.

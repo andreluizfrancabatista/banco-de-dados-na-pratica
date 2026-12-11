@@ -159,12 +159,12 @@ Juntando tudo o que você viu até aqui, o banco de Kalyx pode ser desenhado ass
 \draw[liga] ([yshift=4mm]col.east) -- node[rotulo, above=1mm] {lider\_id} ([yshift=4mm]hab.west);
 \draw[liga] ([yshift=-2mm]ite.west) -- node[rotulo, above=1mm] {proprietario\_id} ([yshift=-2mm]hab.east);
 \end{tikzpicture}
-\caption{As três tabelas do banco de Kalyx. As colunas sublinhadas são as chaves primárias; cada seta sai da tabela que tem a chave estrangeira e aponta para a tabela referenciada.}
+\caption{As três tabelas do banco de Kalyx.}
 \label{fig-banco-kalyx}
 \end{figure}
 ```
 
-Leia o desenho seguindo as setas. Cada habitante aponta para a colônia onde mora. Cada colônia aponta para o habitante que a governa. Cada item aponta para o seu dono, quando tem um.
+Na figura, as colunas sublinhadas são as chaves primárias. Cada seta sai da tabela que tem a chave estrangeira e aponta para a tabela referenciada. Leia o desenho seguindo as setas. Cada habitante aponta para a colônia onde mora. Cada colônia aponta para o habitante que a governa. Cada item aponta para o seu dono, quando tem um.
 
 No começo da aventura, o banco tem 3 colônias, 19 habitantes e 18 itens. Seis desses itens não têm dono. Os dados completos estão em "O universo de Kalyx", no início do livro.
 
@@ -210,7 +210,9 @@ Verifique, para cada uma das três colônias, se o seu líder mora na colônia q
 Abra o SQL Planet em <https://andrebatista.dev.br/sql-planet/>, escolha um nome e a aparência do seu astronauta e comece o jogo. Antes de resolver a primeira missão, explore a tela: encontre o **painel do banco de dados**, com as três tabelas e as suas colunas, e o **caderno de bordo**, onde o jogo guarda os conceitos que você aprender. Depois, ative o **modo livre**: é nele que você vai fazer os exercícios dos próximos capítulos, sem mexer no seu progresso.
 :::
 
-![A tela do SQL Planet no início da aventura. À direita, o painel do banco de dados mostra as três tabelas de Kalyx e as suas colunas.](../figuras/capturas/cap2-missao01.png){width=100%}
+Na tela do jogo, o painel do banco de dados fica à direita e mostra as três tabelas de Kalyx e as suas colunas.
+
+![A tela do SQL Planet no início da aventura.](../figuras/capturas/cap2-missao01.png){width=100%}
 
 ## Resumo do capítulo
 

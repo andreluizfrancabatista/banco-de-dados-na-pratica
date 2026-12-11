@@ -139,7 +139,9 @@ WHERE colonia_id = 2 AND especie = 'zorgoniano' AND profissao = 'minerador';
 
 Cada condição a mais deixa o filtro mais rigoroso. Por isso, quanto mais condições ligadas por `AND`, menos linhas costumam aparecer no resultado.
 
-![O modo livre do SQL Planet com a consulta dos robôs. O resultado aparece abaixo do terminal.](../figuras/capturas/modo-livre.png){width=100%}
+A figura abaixo mostra a consulta dos robôs executada no modo livre do SQL Planet. O resultado aparece abaixo do terminal.
+
+![A consulta dos robôs no modo livre.](../figuras/capturas/modo-livre.png){width=100%}
 
 ::: ia
 Peça a uma IA generativa: "Escreva uma consulta SQL que mostre os habitantes hostis da Cratera Rubra". Sem conhecer o banco de Kalyx, a IA provavelmente vai inventar colunas, como `WHERE colonia = 'Cratera Rubra'`. Esse comando não funciona: a tabela `habitante` não tem uma coluna `colonia`, e sim `colonia_id`, que guarda o número 2. Agora repita o pedido informando as tabelas e as colunas de Kalyx e confira a resposta executando-a no modo livre. A lição vale para todo o livro: a IA não conhece o seu banco; quem conhece é você.
