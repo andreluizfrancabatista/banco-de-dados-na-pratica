@@ -10,10 +10,11 @@
 % Rótulo no alto de cada bloco: símbolo + nome em versalete espaçado
 \newcommand{\rotulobloco}[2]{{\fontetitulo\bfseries\small\addfontfeatures{LetterSpace=6}{\fontesimbolos #1}\hspace{0.5em}\MakeUppercase{#2}}}
 
-% Estilo base: faixa colorida à esquerda, fundo claro, rótulo em cima
+% Estilo base: faixa colorida à esquerda, fundo claro, rótulo em cima.
+% Os blocos não quebram de página: se não couberem, vão inteiros para a página seguinte.
 \tcbset{
   blocobase/.style={
-    enhanced, breakable,
+    enhanced,
     colback=#1!7!white, colframe=#1, coltitle=#1!60!black,
     boxrule=0pt, leftrule=3pt, arc=0pt, outer arc=0pt,
     left=10pt, right=10pt, top=6pt, bottom=8pt,
@@ -50,7 +51,7 @@
 
 % Código SQL: o Pandoc gera o ambiente Shaded; aqui ele vira uma caixa com rótulo
 \renewenvironment{Shaded}{%
-  \begin{tcolorbox}[enhanced, breakable, colback=corcodigofundo, colframe=corcodigofundo,
+  \begin{tcolorbox}[enhanced, colback=corcodigofundo, colframe=corcodigofundo,
     boxrule=0pt, arc=1.5mm, left=10pt, right=10pt, top=8pt, bottom=6pt,
     before skip=10pt, after skip=10pt,
     overlay={\node[anchor=north east, inner sep=4pt, font=\fontetitulo\bfseries\scriptsize, text=corcodigotexto!55!corcodigofundo] at (frame.north east) {SQL};}]

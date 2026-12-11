@@ -201,7 +201,7 @@ Agora as consultas começam a ter várias partes. Antes de escrever, separe a pe
 ![O início do capítulo "Negócios" do SQL Planet.](../figuras/capturas/cap4-missao13.png){width=100%}
 
 ::: ia
-Peça a uma IA generativa: "Escreva uma consulta SQL para listar os habitantes da colônia 3 que são robôs ou zorgonianos". Confira se ela usou parênteses. Se não usou, execute o comando dela no modo livre e veja se aparecem habitantes de outras colônias. Esse é um erro que a IA também comete, e que só aparece para quem confere o resultado com atenção.
+Peça a uma IA generativa: "Escreva uma consulta SQL para listar os habitantes da colônia 3 que são robôs ou zorgonianos". Confira se ela usou parênteses. Se não usou, execute o comando no modo livre e veja se aparecem habitantes de outras colônias. A IA também comete esse erro.
 :::
 
 ::: {.pare-e-pense momento="depois"}
