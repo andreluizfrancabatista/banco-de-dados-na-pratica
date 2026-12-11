@@ -129,7 +129,7 @@ local function CodeBlock(el)
   local linhas_res = 2
   if r.linhas then linhas_res = #r.linhas end
   if limite and limite < linhas_res then linhas_res = limite end
-  local altura = linhas_codigo + linhas_res + 7
+  local altura = linhas_codigo + linhas_res + 5
   return {latex("\\Needspace{" .. altura .. "\\baselineskip}"), el,
           latex("\\resultadoaposcodigo"), bloco_resultado(r, limite)}
 end

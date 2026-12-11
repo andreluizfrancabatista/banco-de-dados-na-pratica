@@ -1,17 +1,9 @@
 # O universo de Kalyx {.unnumbered}
 
-Este livro conta uma história em partes, uma no começo de cada capítulo. Ela é a mesma história do jogo SQL Planet, e você é o protagonista: um astronauta que viaja na nave **Andorinha**, acompanhado por ARIA, o computador de bordo. A viagem não vai terminar como o planejado. A Andorinha cai em **Kalyx**, um planeta distante, e a única ferramenta que resta para voltar para casa é o banco de dados do planeta.
-
-Esta página apresenta o cenário. Volte a ela sempre que precisar lembrar quem é quem ou o que existe em cada tabela.
-
-## O planeta e as colônias
-
-Kalyx tem três colônias. O **Vale Cristal** é a mais próxima do local da queda e é onde vive a maior parte dos habitantes amigáveis. A **Cratera Rubra** é governada por zorgonianos que não recebem bem os forasteiros. As **Dunas de Prata** são terra de comerciantes, mineradores e pilotos.
-
-Os habitantes de Kalyx são de quatro espécies: humanos, zorgonianos, robôs e drones. Cada um tem uma profissão, um saldo de créditos (a moeda do planeta) e um status, que diz como ele trata os forasteiros: amigável, hostil ou capturado.
+Este livro conta uma história em partes, uma no começo de cada capítulo. Ela é a mesma história do jogo SQL Planet, e você é o protagonista: um astronauta que viaja na nave **Andorinha**, acompanhado por ARIA, o computador de bordo. A viagem não vai terminar como o planejado. A Andorinha cai em **Kalyx**, um planeta distante, e a única ferramenta que resta para voltar para casa é o banco de dados do planeta. Esta página apresenta o cenário. Volte a ela sempre que precisar lembrar quem é quem ou o que existe em cada tabela.
 
 ```{=latex}
-\Needspace{140mm}
+\Needspace{95mm}
 ```
 
 ## Quem você vai encontrar
@@ -30,6 +22,12 @@ Os habitantes de Kalyx são de quatro espécies: humanos, zorgonianos, robôs e 
 ```
 
 Os retratos são os mesmos personagens do SQL Planet. No jogo, você escolhe a aparência do seu astronauta; o retrato acima é apenas uma das opções.
+
+## O planeta e as colônias
+
+Kalyx tem três colônias. O **Vale Cristal** é a mais próxima do local da queda e é onde vive a maior parte dos habitantes amigáveis. A **Cratera Rubra** é governada por zorgonianos que não recebem bem os forasteiros. As **Dunas de Prata** são terra de comerciantes, mineradores e pilotos.
+
+Os habitantes de Kalyx são de quatro espécies: humanos, zorgonianos, robôs e drones. Cada um tem uma profissão, um saldo de créditos (a moeda do planeta) e um status, que diz como ele trata os forasteiros: amigável, hostil ou capturado.
 
 ## O banco de dados do planeta
 

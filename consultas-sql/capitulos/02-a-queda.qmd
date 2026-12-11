@@ -1,7 +1,7 @@
 # A queda
 
 ::: abertura
-Um tranco, um clarão, e depois silêncio. Quando a poeira baixa, as luzes de emergência piscam no painel e a voz de ARIA ecoa na cabine: "Alerta! A Andorinha caiu no planeta Kalyx. O casco rachou, mas eu sobrevivi e me conectei ao banco de dados do planeta." A tela está trincada, o propulsor parou de responder e você não faz ideia de onde está. Mas existe um banco de dados. E agora você sabe fazer perguntas a ele.
+Um tranco, um clarão, e depois silêncio. A voz de ARIA ecoa na cabine: "Alerta! A Andorinha caiu no planeta Kalyx. O casco rachou, mas eu sobrevivi e me conectei ao banco de dados do planeta." Você não faz ideia de onde está. Mas existe um banco de dados, e agora você sabe fazer perguntas a ele.
 :::
 
 ## Objetivos do capítulo
@@ -18,7 +18,7 @@ Ao terminar este capítulo, você será capaz de:
 
 A forma mais simples de consultar um banco de dados é pedir tudo o que existe numa tabela:
 
-```{.sql .resultado linhas="8"}
+```{.sql .resultado linhas="5"}
 SELECT * FROM item;
 ```
 

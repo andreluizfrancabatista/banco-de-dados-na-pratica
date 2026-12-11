@@ -62,12 +62,12 @@
 \begin{tcolorbox}[enhanced, colback=white, colframe=kalyxlinha!35, boxrule=0.6pt, arc=2mm,
   left=5pt, right=5pt, top=5pt, bottom=6pt, halign=center]
 \begin{tcolorbox}[enhanced, colback=kalyxespaco, colframe=kalyxespaco, boxrule=0pt, arc=1.5mm,
-  left=0pt, right=0pt, top=0pt, bottom=0pt, before skip=0pt, after skip=4pt]
-\includegraphics[width=\linewidth]{#1}
+  left=0pt, right=0pt, top=0pt, bottom=0pt, before skip=0pt, after skip=4pt, halign=center]
+\includegraphics[width=0.72\linewidth]{#1}
 \end{tcolorbox}
 {\fontetitulo\bfseries\normalsize\color{kalyxespaco}#2\par}
 {\fontetitulo\footnotesize\color{kalyxcristal}#3\par}\vspace{2pt}
 {\footnotesize\linespread{1}\selectfont #4\par}
 \end{tcolorbox}}
-\newenvironment{personagens}{\begin{tcbraster}[raster columns=4, raster equal height=rows,
-  raster column skip=3mm, raster row skip=3mm, raster before skip=8pt, raster after skip=10pt]}{\end{tcbraster}}
+\newenvironment{personagens}{\par\noindent\begin{minipage}{\linewidth}\begin{tcbraster}[raster columns=4, raster equal height=rows,
+  raster column skip=3mm, raster row skip=3mm, raster before skip=8pt, raster after skip=10pt]}{\end{tcbraster}\end{minipage}\par\medskip}

@@ -52,7 +52,7 @@ Veja um trecho da tabela `habitante`:
 | 5 | Bip-42 | 1 | robo | comerciante | 760 | amigavel |
 | 6 | Vex Draal | 2 | zorgoniano | governante | 1800 | hostil |
 
-: Quatro linhas da tabela `habitante`. A tabela completa está em "O universo de Kalyx". {#tbl-trecho-habitante}
+: Trecho da tabela `habitante`. {#tbl-trecho-habitante}
 :::
 
 Cada **coluna** guarda um tipo de dado sobre o assunto da tabela: o nome, a espécie, a profissão. Toda coluna tem um nome, que aparece no cabeçalho. Cada **linha** guarda os dados de um único habitante. Na primeira linha da tabela acima estão todos os dados de Aurora Nunes.
