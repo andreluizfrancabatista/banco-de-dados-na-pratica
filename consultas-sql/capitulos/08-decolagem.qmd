@@ -1,31 +1,172 @@
 # Decolagem
 
 ::: abertura
-*[Abertura narrativa em produção]*
+Mira Solano está livre, o cristal de energia está nas mãos de Tobias e o propulsor quase pronto. Mira olha para a Andorinha e franze a testa: "Essa nave não decola com peso extra." Faltam os últimos preparativos, e cada um deles vai exigir tudo o que você aprendeu em Kalyx. Antes de partir, vale a pena olhar para trás e organizar a bagagem.
 :::
 
 ## Objetivos do capítulo
 
-*[Em produção]*
+Ao terminar este capítulo, você será capaz de:
+
+- reconhecer todos os comandos e cláusulas estudados no livro e saber para que serve cada um;
+- explicar a diferença entre a ordem em que uma consulta é escrita e a ordem em que é executada;
+- seguir um método para transformar uma pergunta em português numa consulta SQL;
+- construir consultas complexas aos poucos, testando cada parte;
+- conferir se uma consulta, sua ou de uma IA, responde à pergunta.
 
 ## Revisão integrada
 
-*[Em produção]*
+Em sete capítulos, você aprendeu a consultar e a alterar um banco de dados relacional. O quadro abaixo reúne tudo.
+
+| Comando ou cláusula | Para que serve | Capítulo |
+|---|---|---|
+| `SELECT ... FROM` | escolher colunas de uma tabela | 2 |
+| `DISTINCT` | eliminar linhas repetidas | 2 |
+| `WHERE` com `AND` | filtrar linhas | 2 |
+| `IS NULL`, `IS NOT NULL` | testar campos vazios | 3 |
+| `INSERT INTO ... VALUES` | criar linhas | 3 |
+| `UPDATE ... SET ... WHERE` | alterar linhas | 3 e 7 |
+| `OR`, `IN`, `LIKE`, `>`, `<`, `<>` | escrever condições mais ricas | 4 |
+| `ORDER BY`, `LIMIT` | ordenar e limitar o resultado | 4 |
+| `COUNT`, `SUM`, `AVG`, `MAX`, `MIN` | resumir várias linhas num valor | 5 |
+| `GROUP BY`, `HAVING` | agrupar linhas e filtrar grupos | 5 |
+| `JOIN ... ON` | combinar tabelas ligadas | 6 |
+| `DELETE FROM ... WHERE` | apagar linhas | 7 |
+
+: Os comandos e as cláusulas estudados no livro. {#tbl-revisao}
+
+Uma consulta completa pode usar quase todas essas peças ao mesmo tempo. Elas sempre são **escritas** nesta ordem:
+
+```sql
+SELECT    colunas
+FROM      tabela JOIN outra_tabela ON ligacao
+WHERE     condicao_sobre_linhas
+GROUP BY  colunas_do_grupo
+HAVING    condicao_sobre_grupos
+ORDER BY  colunas
+LIMIT     quantidade;
+```
+
+Mas, como você viu no Capítulo 5, o banco as **executa** em outra ordem:
+
+| Ordem | Cláusula | O que acontece |
+|---|---|---|
+| 1 | `FROM` e `JOIN` | as tabelas são lidas e combinadas |
+| 2 | `WHERE` | as linhas são filtradas |
+| 3 | `GROUP BY` | as linhas restantes são agrupadas |
+| 4 | `HAVING` | os grupos são filtrados |
+| 5 | `SELECT` | as colunas do resultado são montadas |
+| 6 | `ORDER BY` | o resultado é ordenado |
+| 7 | `LIMIT` | o resultado é cortado |
+
+: A ordem de execução de uma consulta. {#tbl-ordem-execucao}
+
+A ordem de execução explica muitas regras que você aprendeu. O `WHERE` não pode usar `COUNT(*)` porque, quando ele é executado, os grupos ainda não existem. O `ORDER BY` pode usar os apelidos criados no `SELECT` porque vem depois dele. E o `LIMIT` só faz sentido com `ORDER BY` porque corta o resultado já ordenado.
 
 ## Da pergunta à consulta: um método passo a passo
 
-*[Em produção]*
+As perguntas que aparecem no trabalho real não vêm com o nome das cláusulas. Ninguém pede "um `JOIN` com `GROUP BY` e `HAVING`"; pedem "quais colônias têm mais gente rica e amigável?". Transformar a pergunta em consulta é a parte mais importante do trabalho, e ela pode ser feita com método. O método abaixo segue os três momentos do Ciclo Reflexivo de Programação (BATISTA, 2027): antes, durante e depois de escrever o comando.
+
+**Antes de escrever:**
+
+1. **Entenda a pergunta.** Reescreva-a com as suas palavras. O que a resposta deve mostrar? Quantas linhas, mais ou menos, você espera?
+2. **Localize os dados.** Em quais tabelas estão as informações que a pergunta pede e as que ela usa como filtro? Se forem várias, qual ligação as une?
+3. **Separe as condições.** Quais condições falam de cada linha (vão para o `WHERE`) e quais falam de grupos (vão para o `HAVING`)? Há resumos (`COUNT`, `SUM`...)? Há ordem ou limite?
+
+**Durante a escrita:**
+
+4. **Construa aos poucos.** Comece pelo `FROM` e pelos `JOIN`, com `SELECT *`. Execute. Acrescente o `WHERE`. Execute de novo. Depois o agrupamento, e assim por diante. A cada passo, confira se o resultado parcial faz sentido. Quando algo der errado, você saberá exatamente qual parte causou o problema.
+
+**Depois de executar:**
+
+5. **Confira a resposta.** O resultado responde à pergunta original, e não a uma parecida? Bate com a estimativa do passo 1? Escolha uma linha do resultado e confira-a nas tabelas, à mão.
+
+### O método na prática
+
+Aplique o método a esta pergunta: **"Em quais colônias moram habitantes amigáveis com mais de 400 créditos, e quantos são em cada uma? Mostre o nome da colônia, começando pela que tem mais."**
+
+*Passo 1: entender.* A resposta é uma lista de colônias, com o nome e uma contagem. Como são só três colônias, o resultado terá no máximo três linhas.
+
+*Passo 2: localizar.* O status e os créditos estão em `habitante`; o nome da colônia está em `colonia`. A ligação é `habitante.colonia_id = colonia.id`.
+
+*Passo 3: separar.* "Amigáveis" e "mais de 400 créditos" falam de cada habitante: vão para o `WHERE`. "Quantos são em cada uma" pede `COUNT(*)` com `GROUP BY` pelo nome da colônia. "Começando pela que tem mais" pede `ORDER BY` decrescente. Não há condição sobre grupos, então não há `HAVING`.
+
+*Passo 4: construir aos poucos.* Primeiro, a junção com o filtro, para ver quais habitantes entram na conta:
+
+```{.sql .resultado}
+SELECT h.nome, h.status, h.creditos, c.nome AS colonia
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE h.status = 'amigavel' AND h.creditos > 400;
+```
+
+Seis habitantes, todos amigáveis e com mais de 400 créditos. Kael Zorn, com 410, entrou; correto, porque 410 é mais que 400. Agora, o agrupamento e a ordem:
+
+```{.sql .resultado}
+SELECT c.nome AS colonia, COUNT(*) AS quantidade
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE h.status = 'amigavel' AND h.creditos > 400
+GROUP BY c.nome
+ORDER BY quantidade DESC;
+```
+
+*Passo 5: conferir.* Na lista do passo anterior, quatro habitantes eram do Vale Cristal e dois das Dunas de Prata: as contagens batem. A Cratera Rubra não aparece porque nenhum habitante de lá satisfaz as duas condições, o que também faz sentido, porque quase todos lá são hostis.
+
+::: {.pare-e-pense momento="durante"}
+No exemplo, a primeira versão da consulta mostrou os habitantes antes de contá-los. Esse resultado intermediário não fazia parte da resposta, mas foi ele que permitiu conferir a contagem final. Quando você escreve uma consulta de uma vez, sem passos intermediários, como saberia se ela está certa?
+:::
+
+::: dica
+O método também serve para comandos que alteram o banco. Num `UPDATE` ou `DELETE`, os passos 1 a 4 terminam com um `SELECT` que mostra exatamente as linhas que serão alteradas. Só depois de conferir essas linhas você troca o `SELECT` pelo comando de alteração.
+:::
+
+![A tela final do SQL Planet.](../figuras/capturas/final.png){width=100%}
+
+::: ia
+Uma IA generativa escreve consultas rapidamente, mas quem decide se a consulta responde à pergunta é você. Um princípio do Ciclo Reflexivo de Programação ajuda aqui: delegue apenas o que você consegue regular (BATISTA, 2027). Faça o teste: peça a uma IA a consulta da pergunta resolvida acima, informando as tabelas de Kalyx. Depois, compare a resposta com os passos do método. Ela colocou as condições no lugar certo? Agrupou pela coluna certa? Ordenou como a pergunta pede? Se você consegue responder a essas perguntas, pode usar a IA como ajudante. Se não consegue, ainda não pode.
+:::
+
+::: {.pare-e-pense momento="depois"}
+Volte ao Capítulo 2 e releia a primeira consulta que você fez. Compare com a consulta do método na prática. O que mudou no seu jeito de pensar uma consulta, além dos comandos novos? Escreva duas ou três frases sobre isso. Esse registro é a melhor medida do quanto você aprendeu.
+:::
 
 ## Exercícios
 
-*[Em produção]*
+Faça os exercícios no modo livre do SQL Planet, aplicando o método. Os exercícios usam só dados que não mudam durante o jogo.
+
+::: {.exercicio nivel="2"}
+Mostre o nome de cada colônia e quantos zorgonianos hostis moram nela, da colônia que tem mais para a que tem menos.
+:::
+
+::: {.exercicio nivel="2"}
+Quem são os dois humanos mais ricos das Dunas de Prata? Mostre o nome, os créditos e o nome da colônia.
+:::
+
+::: {.exercicio nivel="2"}
+Para cada espécie, exceto humanos e drones, mostre a média de créditos (com uma casa decimal) e o maior saldo.
+:::
+
+::: {.exercicio nivel="2"}
+Os zorgonianos amigáveis vão receber 50 créditos e passar a trabalhar como `'diplomata'`. Antes de alterar o banco, liste quem será afetado. Depois, faça a alteração com um único comando.
+:::
+
+::: {.exercicio nivel="3"}
+Quais profissões aparecem em mais de uma colônia? Mostre cada profissão e em quantas colônias diferentes ela aparece.
+:::
+
+::: {.exercicio nivel="3"}
+Mostre o nome de cada colônia, o nome do seu líder e quantos zorgonianos moram nela. Considere só as colônias que têm pelo menos um zorgoniano.
+:::
 
 ## Missão no jogo
 
 ::: {.missao missoes="Missões 39 a 41"}
-*[Em produção]*
+Jogue o capítulo "Decolagem" do SQL Planet. Você vai aliviar o peso da nave, entregar as peças a Tobias e confirmar a tripulação antes de partir. As missões revisam `DELETE`, `UPDATE` com `IN` e `SELECT` com várias condições. Depois da última missão, a Andorinha decola.
 :::
 
 ## Resumo do capítulo
 
-*[Em produção]*
+- Uma consulta é escrita na ordem `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, mas é executada na ordem `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`, `LIMIT`.
+- Para transformar uma pergunta em consulta: entenda a pergunta, localize os dados, separe as condições, construa aos poucos e confira a resposta.
+- Construir a consulta em partes, executando cada uma, mostra onde está o erro quando algo dá errado.
+- Para comandos que alteram o banco, o método termina com um `SELECT` que mostra as linhas que serão alteradas.
+- Use a IA só para o que você consegue conferir.

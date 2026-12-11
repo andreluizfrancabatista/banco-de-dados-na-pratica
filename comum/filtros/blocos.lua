@@ -196,7 +196,10 @@ local function Table(t)
   for i, spec in ipairs(t.colspecs) do
     t.colspecs[i] = {spec[1], pandoc.ColWidthDefault}
   end
-  return t
+  -- tabelas não quebram de página: reserva espaço para todas as linhas
+  local n = 0
+  for _, b in ipairs(t.bodies) do n = n + #b.body end
+  return {latex("\\Needspace{" .. (n + 5) .. "\\baselineskip}"), t}
 end
 
 return {

@@ -340,3 +340,69 @@ DELETE FROM habitante WHERE id = 3;
 SELECT * FROM item WHERE nome = 'detector de minerais';
 ```
 :::
+
+## Capítulo 8
+
+::: {.resposta exercicio="8.1"}
+```{.sql .resultado}
+SELECT c.nome AS colonia, COUNT(*) AS zorgonianos_hostis
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE h.especie = 'zorgoniano' AND h.status = 'hostil'
+GROUP BY c.nome
+ORDER BY zorgonianos_hostis DESC;
+```
+:::
+
+::: {.resposta exercicio="8.2"}
+```{.sql .resultado}
+SELECT h.nome, h.creditos, c.nome AS colonia
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE c.nome = 'Dunas de Prata' AND h.especie = 'humano'
+ORDER BY h.creditos DESC
+LIMIT 2;
+```
+:::
+
+::: {.resposta exercicio="8.3"}
+```{.sql .resultado}
+SELECT especie, ROUND(AVG(creditos), 1) AS media, MAX(creditos) AS maior
+FROM habitante
+WHERE especie NOT IN ('humano', 'drone')
+GROUP BY especie;
+```
+:::
+
+::: {.resposta exercicio="8.4"}
+```{.sql .resultado}
+SELECT * FROM habitante WHERE especie = 'zorgoniano' AND status = 'amigavel';
+```
+
+```{.sql .resultado}
+UPDATE habitante SET creditos = creditos + 50, profissao = 'diplomata'
+WHERE especie = 'zorgoniano' AND status = 'amigavel';
+```
+:::
+
+::: {.resposta exercicio="8.5"}
+```{.sql .resultado}
+SELECT profissao, COUNT(DISTINCT colonia_id) AS colonias
+FROM habitante
+GROUP BY profissao
+HAVING COUNT(DISTINCT colonia_id) > 1;
+```
+
+O `DISTINCT` dentro do `COUNT` é essencial: sem ele, a consulta contaria habitantes, e não colônias diferentes.
+:::
+
+::: {.resposta exercicio="8.6"}
+A consulta precisa da tabela `habitante` duas vezes: uma para encontrar o líder da colônia e outra para contar os zorgonianos que moram nela. Cada uso recebe um apelido diferente (`l` e `z`), e o banco trata os dois como se fossem tabelas separadas.
+
+```{.sql .resultado}
+SELECT c.nome AS colonia, l.nome AS lider, COUNT(*) AS zorgonianos
+FROM colonia AS c
+JOIN habitante AS l ON c.lider_id = l.id
+JOIN habitante AS z ON z.colonia_id = c.id
+WHERE z.especie = 'zorgoniano'
+GROUP BY c.nome, l.nome;
+```
+:::
