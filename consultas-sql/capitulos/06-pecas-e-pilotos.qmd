@@ -1,39 +1,229 @@
 # Peças e pilotos
 
 ::: abertura
-*[Abertura narrativa em produção]*
+Com o cristal de energia nas mãos, Tobias finalmente pode consertar o propulsor. Mas ele traz outra notícia: para sair de Kalyx, a Andorinha precisa atravessar um cinturão de asteroides, e você vai precisar de um piloto experiente. O banco sabe quem são os pilotos, mas guarda as colônias como números. Para descobrir onde cada um mora, vai ser preciso juntar tabelas.
 :::
 
 ## Objetivos do capítulo
 
-*[Em produção]*
+Ao terminar este capítulo, você será capaz de:
+
+- explicar por que uma consulta precisa juntar tabelas;
+- combinar duas tabelas com `JOIN ... ON`;
+- usar nomes qualificados (`tabela.coluna`) para evitar ambiguidades;
+- dar apelidos às tabelas para escrever consultas mais curtas;
+- juntar três tabelas na mesma consulta;
+- combinar `JOIN` com `GROUP BY`.
 
 ## Por que juntar tabelas
 
-*[Em produção]*
+Quais robôs existem em Kalyx, e onde eles moram? Com o que você já sabe, a consulta seria esta:
+
+```{.sql .resultado}
+SELECT nome, colonia_id FROM habitante WHERE especie = 'robo';
+```
+
+A resposta está certa, mas não é a que você queria. "Colônia 1" não diz nada a quem não conhece o banco. O nome da colônia está em outra tabela, a `colonia`. Para montar uma resposta com o nome do robô e o nome da colônia, a consulta precisa buscar dados nas duas tabelas ao mesmo tempo.
+
+Foi para isso que as chaves estrangeiras foram criadas. Como você viu no Capítulo 1, a coluna `habitante.colonia_id` guarda o `id` de uma linha da tabela `colonia`. Essa ligação é o caminho que a consulta vai seguir.
 
 ## Juntando tabelas: JOIN ... ON
 
-*[Em produção]*
+O operador `JOIN` combina as linhas de duas tabelas. A condição que diz **como** as linhas se combinam vem depois de `ON`:
+
+```{.sql .resultado}
+SELECT habitante.nome, colonia.nome
+FROM habitante JOIN colonia ON habitante.colonia_id = colonia.id
+WHERE habitante.especie = 'robo';
+```
+
+Leia o `FROM` assim: "pegue a tabela `habitante`, junte com a tabela `colonia`, combinando cada habitante com a colônia cujo `id` é igual ao `colonia_id` do habitante". Para cada linha de `habitante`, o banco procura em `colonia` a linha que satisfaz a condição do `ON` e junta as duas numa linha só. Depois, o `WHERE` filtra as linhas combinadas, e o `SELECT` escolhe as colunas que vão aparecer.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cel/.style={draw=#1, fill=#1!12, font=\ttfamily\small, minimum height=5.5mm, inner sep=2pt, anchor=north west, align=left, execute at begin node={\hyphenpenalty=10000}},
+  cab/.style={draw=kalyxlinha, fill=white, font=\ttfamily\small\bfseries, minimum height=5.5mm, inner sep=2pt, anchor=north west, align=left},
+  tit/.style={font=\fontetitulo\bfseries\small, text=kalyxlinha, anchor=south west},
+  liga/.style={line width=0.9pt, draw=#1, -{Stealth[length=2.2mm]}}]
+\node[tit] at (0,0.1) {habitante};
+\node[cab, minimum width=20mm, text width=18mm] at (0,0) {nome};
+\node[cab, minimum width=22mm, text width=20mm] at (2,0) {colonia\_id};
+\foreach \n/\c/\k [count=\i] in {Bip-42/1/kalyxcristal, Unit-7/3/kalyxenxofre, Pip/1/kalyxcristal} {
+  \node[cel=\k, minimum width=20mm, text width=18mm] at (0,{-\i*0.6}) {\n};
+  \node[cel=\k, minimum width=22mm, text width=20mm] (h\i) at (2,{-\i*0.6}) {\c};
+}
+\node[tit] at (5.6,0.1) {colonia};
+\node[cab, minimum width=8mm, text width=6mm] at (5.6,0) {id};
+\node[cab, minimum width=30mm, text width=28mm] at (6.4,0) {nome};
+\foreach \n/\c/\k [count=\i] in {1/Vale Cristal/kalyxcristal, 2/Cratera Rubra/kalyxapagado, 3/Dunas de Prata/kalyxenxofre} {
+  \node[cel=\k, minimum width=8mm, text width=6mm] (c\i) at (5.6,{-\i*0.6}) {\n};
+  \node[cel=\k, minimum width=30mm, text width=28mm] at (6.4,{-\i*0.6}) {\c};
+}
+\draw[liga=kalyxcristal] (h1.east) -- (c1.west);
+\draw[liga=kalyxcristal] (h3.east) to[out=0, in=180] (c1.west);
+\draw[liga=kalyxenxofre] (h2.east) to[out=0, in=180] (c3.west);
+\node[tit] at (10.2,0.1) {resultado};
+\node[cab, minimum width=20mm, text width=18mm] at (10.2,0) {nome};
+\node[cab, minimum width=30mm, text width=28mm] at (12.2,0) {nome};
+\foreach \n/\c/\k [count=\i] in {Bip-42/Vale Cristal/kalyxcristal, Unit-7/Dunas de Prata/kalyxenxofre, Pip/Vale Cristal/kalyxcristal} {
+  \node[cel=\k, minimum width=20mm, text width=18mm] at (10.2,{-\i*0.6}) {\n};
+  \node[cel=\k, minimum width=30mm, text width=28mm] at (12.2,{-\i*0.6}) {\c};
+}
+\end{tikzpicture}
+\caption{Como o \texttt{JOIN} combina as linhas.}
+\label{fig-join}
+\end{figure}
+```
+
+Na figura, cada robô da tabela `habitante` é ligado à linha da tabela `colonia` cujo `id` é igual ao seu `colonia_id`. Bip-42 e Pip apontam para a colônia 1; Unit-7, para a colônia 3. A Cratera Rubra não aparece no resultado, porque nenhum robô aponta para ela.
+
+::: erro-comum
+Esquecer o `ON`. No SQLite, `JOIN` sem `ON` não dá erro: o banco combina **cada** linha da primeira tabela com **todas** as linhas da segunda.
+
+```{.sql .resultado}
+SELECT COUNT(*) FROM habitante JOIN colonia;
+```
+
+São 19 habitantes vezes 3 colônias: 57 linhas, quase todas sem sentido, como Aurora Nunes morando ao mesmo tempo nas três colônias. Se o resultado de um `JOIN` tiver muito mais linhas do que você esperava, confira o `ON`.
+:::
 
 ## Nomes qualificados e apelidos
 
-*[Em produção]*
+As tabelas `habitante` e `colonia` têm, as duas, colunas chamadas `id` e `nome`. Numa consulta que junta as duas, escrever só `nome` é ambíguo: de qual tabela? O banco não adivinha:
+
+```{.sql .resultado}
+SELECT nome FROM habitante JOIN colonia ON colonia_id = id;
+```
+
+A mensagem *ambiguous column name* quer dizer "nome de coluna ambíguo". A solução é usar **nomes qualificados**, no formato `tabela.coluna`: `habitante.nome`, `colonia.nome`. Colunas que só existem numa das tabelas, como `especie` e `colonia_id`, não precisam ser qualificadas, mas qualificar todas deixa a consulta mais clara.
+
+### Apelidos de tabela
+
+Escrever `habitante.` e `colonia.` várias vezes deixa a consulta longa. Assim como as colunas, as tabelas podem receber apelidos com `AS`, e o apelido passa a valer em toda a consulta:
+
+```{.sql .resultado}
+SELECT h.nome AS habitante, c.nome AS colonia
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE h.especie = 'robo';
+```
+
+Aqui, `h` é a tabela `habitante` e `c` é a tabela `colonia`. Os apelidos de coluna (`AS habitante`, `AS colonia`) também ajudam: sem eles, as duas colunas do resultado se chamariam `nome`. A palavra `AS` pode ser omitida (`FROM habitante h`), mas, neste livro, ela aparece sempre.
+
+### Outras ligações
+
+O `ON` pode usar qualquer uma das ligações do banco. Usando `colonia.lider_id`, você descobre o nome do líder de cada colônia:
+
+```{.sql .resultado}
+SELECT c.nome AS colonia, h.nome AS lider
+FROM colonia AS c JOIN habitante AS h ON c.lider_id = h.id;
+```
+
+E, usando `item.proprietario_id`, descobre quem é o dono de cada item. Os itens dos engenheiros:
+
+```{.sql .resultado}
+SELECT i.nome AS item, h.nome AS dono
+FROM item AS i JOIN habitante AS h ON i.proprietario_id = h.id
+WHERE h.profissao = 'engenheiro';
+```
+
+Itens sem dono nunca aparecem num `JOIN` como esse: o `proprietario_id` deles é `NULL`, e `NULL` não é igual a nenhum `id`. O Capítulo 9 apresenta um tipo de junção que mantém essas linhas.
+
+### Juntando três tabelas
+
+Um `JOIN` pode vir depois de outro. Para listar os itens cujos donos moram nas Dunas de Prata, com o nome do item, do dono e da colônia, a consulta segue duas ligações: do item para o dono, e do dono para a colônia.
+
+```{.sql .resultado}
+SELECT i.nome AS item, h.nome AS dono, c.nome AS colonia
+FROM item AS i
+JOIN habitante AS h ON i.proprietario_id = h.id
+JOIN colonia AS c ON h.colonia_id = c.id
+WHERE c.nome = 'Dunas de Prata';
+```
+
+Repare que o `WHERE` usa o nome da colônia, e não o número. Com o `JOIN`, você pode filtrar por dados de qualquer tabela da consulta.
+
+::: {.pare-e-pense momento="antes"}
+Antes de escrever um `JOIN`, desenhe o caminho no papel. Em quais tabelas estão os dados que a pergunta pede? Qual coluna liga uma tabela à outra? Olhe a Figura 1.1 e trace as setas que a consulta vai seguir. Se você não conseguir desenhar o caminho, ainda não está pronto para escrever o `ON`.
+:::
 
 ## JOIN com GROUP BY
 
-*[Em produção]*
+`JOIN` e `GROUP BY` funcionam juntos. Primeiro as tabelas são combinadas; depois, as linhas combinadas são agrupadas. Quantos robôs moram em cada colônia, pelo nome da colônia?
+
+```{.sql .resultado}
+SELECT c.nome AS colonia, COUNT(*) AS robos
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE h.especie = 'robo'
+GROUP BY c.nome;
+```
+
+E quantos itens tem cada habitante das Dunas de Prata que é dono de algum item?
+
+```{.sql .resultado}
+SELECT h.nome AS dono, COUNT(*) AS itens
+FROM item AS i JOIN habitante AS h ON i.proprietario_id = h.id
+WHERE h.colonia_id = 3
+GROUP BY h.nome;
+```
+
+A ordem de execução que você viu no Capítulo 5 continua valendo, com o `JOIN` dentro do `FROM`: primeiro o `FROM` monta as linhas combinadas, depois vêm `WHERE`, `GROUP BY`, `HAVING` e, por fim, `SELECT`.
+
+![Nix Altair no capítulo "Peças e pilotos" do SQL Planet.](../figuras/capturas/cap6-missao28.png){width=100%}
+
+::: ia
+Peça a uma IA generativa: "Escreva uma consulta que mostre o nome de cada item e o nome da colônia onde mora o dono", informando as três tabelas de Kalyx e as suas colunas. Confira duas coisas na resposta: se cada `ON` liga as colunas certas (seguindo as setas da Figura 1.1) e se as colunas com nomes repetidos, como `nome`, estão qualificadas. Depois, execute no modo livre e compare o número de linhas do resultado com o número de itens que têm dono.
+:::
+
+::: {.pare-e-pense momento="depois"}
+Qual parte do `JOIN` foi mais difícil para você: decidir quais tabelas juntar, escrever o `ON` ou qualificar as colunas? Identificar a parte difícil é o primeiro passo para praticá-la de propósito nos exercícios.
+:::
 
 ## Exercícios
 
-*[Em produção]*
+Faça os exercícios no modo livre do SQL Planet. Os exercícios usam só dados que não mudam durante o jogo.
+
+::: {.exercicio nivel="1"}
+Mostre o nome de cada zorgoniano e o nome da colônia onde ele mora.
+:::
+
+::: {.exercicio nivel="1"}
+Mostre o nome de cada colônia e o nome do seu líder, com os apelidos de coluna `colonia` e `lider`.
+:::
+
+::: {.exercicio nivel="2"}
+Mostre o nome e os créditos dos habitantes que moram nas Dunas de Prata. No `WHERE`, use o nome da colônia, e não o número.
+:::
+
+::: {.exercicio nivel="2"}
+Explique por que o comando abaixo não funciona e corrija-o, usando apelidos de tabela.
+
+```sql
+SELECT nome FROM habitante JOIN colonia ON colonia_id = id;
+```
+:::
+
+::: {.exercicio nivel="2"}
+Mostre o nome de cada colônia e quantos zorgonianos moram nela.
+:::
+
+::: {.exercicio nivel="3"}
+Mostre o nome de cada colônia, o nome do seu líder e os créditos do líder, do líder mais rico para o mais pobre.
+:::
 
 ## Missão no jogo
 
 ::: {.missao missoes="Missões 28 a 34"}
-*[Em produção]*
+Jogue o capítulo "Peças e pilotos" do SQL Planet. Você vai comprar o cristal de energia, procurar um piloto e descobrir quem manda na Cratera Rubra. As missões usam `JOIN`, nomes qualificados e `JOIN` com `GROUP BY`.
 :::
 
 ## Resumo do capítulo
 
-*[Em produção]*
+- Quando os dados de uma resposta estão em tabelas diferentes, a consulta precisa juntar as tabelas.
+- `FROM a JOIN b ON a.chave = b.id` combina cada linha de `a` com a linha de `b` que satisfaz a condição do `ON`.
+- Sem `ON`, o banco combina cada linha de uma tabela com todas as linhas da outra.
+- Colunas com o mesmo nome em tabelas diferentes devem ser qualificadas: `tabela.coluna`.
+- Apelidos de tabela (`FROM habitante AS h`) deixam a consulta mais curta.
+- Um `JOIN` pode seguir outro, para juntar três ou mais tabelas.
+- `JOIN` e `GROUP BY` funcionam juntos: primeiro as tabelas são combinadas, depois as linhas são agrupadas.

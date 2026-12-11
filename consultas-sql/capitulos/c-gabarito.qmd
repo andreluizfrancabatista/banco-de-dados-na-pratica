@@ -233,3 +233,53 @@ GROUP BY colonia_id
 HAVING COUNT(*) >= 2;
 ```
 :::
+
+## Capítulo 6
+
+::: {.resposta exercicio="6.1"}
+```{.sql .resultado}
+SELECT h.nome AS habitante, c.nome AS colonia
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE h.especie = 'zorgoniano';
+```
+:::
+
+::: {.resposta exercicio="6.2"}
+```{.sql .resultado}
+SELECT c.nome AS colonia, h.nome AS lider
+FROM colonia AS c JOIN habitante AS h ON c.lider_id = h.id;
+```
+:::
+
+::: {.resposta exercicio="6.3"}
+```{.sql .resultado}
+SELECT h.nome, h.creditos
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE c.nome = 'Dunas de Prata';
+```
+:::
+
+::: {.resposta exercicio="6.4"}
+As duas tabelas têm colunas chamadas `nome` e `id`, e o banco não sabe de qual tabela é cada uma. A mensagem é *ambiguous column name: nome*. A correção qualifica as colunas; com apelidos de tabela:
+
+```{.sql .resultado}
+SELECT h.nome FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id;
+```
+:::
+
+::: {.resposta exercicio="6.5"}
+```{.sql .resultado}
+SELECT c.nome AS colonia, COUNT(*) AS zorgonianos
+FROM habitante AS h JOIN colonia AS c ON h.colonia_id = c.id
+WHERE h.especie = 'zorgoniano'
+GROUP BY c.nome;
+```
+:::
+
+::: {.resposta exercicio="6.6"}
+```{.sql .resultado}
+SELECT c.nome AS colonia, h.nome AS lider, h.creditos
+FROM colonia AS c JOIN habitante AS h ON c.lider_id = h.id
+ORDER BY h.creditos DESC;
+```
+:::
