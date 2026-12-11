@@ -1,47 +1,254 @@
 # O relatório
 
 ::: abertura
-*[Abertura narrativa em produção]*
+Aurora Nunes, a governante do Vale Cristal, tem uma proposta: "Preciso de um relatório sobre Kalyx, e ninguém aqui sabe consultar o banco. Faça o relatório e eu pago 150 créditos." Ela não quer listas de nomes. Quer números: quantos, quanto, qual a média, quem tem mais. Hora de resumir os dados.
 :::
 
 ## Objetivos do capítulo
 
-*[Em produção]*
+Ao terminar este capítulo, você será capaz de:
+
+- contar linhas com `COUNT`;
+- somar e calcular médias com `SUM` e `AVG`;
+- encontrar o maior e o menor valor com `MAX` e `MIN`;
+- dar nomes às colunas do resultado com `AS`;
+- agrupar linhas com `GROUP BY` e calcular um resumo para cada grupo;
+- filtrar grupos com `HAVING` e explicar a diferença entre `WHERE` e `HAVING`.
 
 ## Contando linhas: COUNT
 
-*[Em produção]*
+Até agora, cada linha do resultado correspondia a uma linha da tabela. As **funções de agregação** fazem algo diferente: resumem várias linhas num único valor. A mais simples é `COUNT(*)`, que conta as linhas:
+
+```{.sql .resultado}
+SELECT COUNT(*) FROM item;
+```
+
+O banco não mostrou os itens: mostrou quantos são. As funções de agregação combinam com `WHERE`. O filtro é aplicado primeiro, e a conta é feita só com as linhas que sobraram:
+
+```{.sql .resultado}
+SELECT COUNT(*) FROM habitante WHERE status = 'hostil';
+```
+
+### COUNT(*) e COUNT(coluna)
+
+Dentro dos parênteses, você pode escrever o nome de uma coluna em vez do asterisco. Há uma diferença importante: `COUNT(coluna)` conta só as linhas em que a coluna **não** é `NULL`.
+
+```{.sql .resultado}
+SELECT COUNT(*), COUNT(proprietario_id), COUNT(DISTINCT proprietario_id) FROM item;
+```
+
+Leia o resultado assim: existem 18 itens; 12 deles têm dono; e esses 12 itens pertencem a 11 habitantes diferentes, porque alguém tem mais de um item. Com `DISTINCT` dentro dos parênteses, cada valor é contado uma única vez.
 
 ## Somando e calculando médias: SUM e AVG
 
-*[Em produção]*
+`SUM(coluna)` soma os valores de uma coluna numérica, e `AVG(coluna)` calcula a média (do inglês *average*):
+
+```{.sql .resultado}
+SELECT SUM(creditos), AVG(creditos) FROM habitante WHERE colonia_id = 3;
+```
+
+Os seis habitantes da colônia 3 têm, juntos, 3080 créditos, uma média de 513,33 por habitante. Repare que o banco escreve números com ponto no lugar da vírgula e mostra muitas casas decimais. Para arredondar, use `ROUND(valor, casas)`:
+
+```{.sql .resultado}
+SELECT ROUND(AVG(creditos), 1) FROM habitante WHERE especie = 'zorgoniano';
+```
 
 ## Maior e menor valor: MAX e MIN
 
-*[Em produção]*
+`MAX(coluna)` e `MIN(coluna)` devolvem o maior e o menor valor de uma coluna. Várias funções podem aparecer no mesmo `SELECT`, separadas por vírgula:
+
+```{.sql .resultado}
+SELECT MAX(creditos), MIN(creditos) FROM habitante WHERE colonia_id = 1;
+```
+
+`MAX` e `MIN` também funcionam com textos. Nesse caso, valem a ordem alfabética: `MIN(nome)` é o nome que viria primeiro num dicionário.
+
+### Dando nomes às colunas: AS
+
+Os cabeçalhos `MAX(creditos)` e `MIN(creditos)` funcionam, mas não são bonitos num relatório. Com `AS`, você dá um nome (um **apelido**) a qualquer coluna do resultado:
+
+```{.sql .resultado}
+SELECT MAX(creditos) AS mais_rico, MIN(creditos) AS mais_pobre
+FROM habitante WHERE colonia_id = 1;
+```
+
+O apelido muda só o cabeçalho do resultado. Nada é alterado no banco. Use nomes sem espaços e sem acentos, como os nomes de colunas.
+
+::: {.pare-e-pense momento="antes"}
+Antes de executar uma consulta com `SUM`, `AVG`, `MAX` ou `MIN`, faça uma estimativa. Olhe os dados e pergunte: o resultado deve ficar perto de quanto? Uma média de créditos dos habitantes não pode ser maior que o maior saldo do planeta. Se o resultado ficar muito longe da sua estimativa, um dos dois está errado: a estimativa ou a consulta. Descobrir qual é parte do trabalho.
+:::
 
 ## Agrupando: GROUP BY
 
-*[Em produção]*
+Aurora quer saber quantos habitantes há em cada status. Você poderia fazer três consultas, uma com `WHERE status = 'amigavel'`, outra com `'hostil'` e outra com `'capturado'`. Mas existe um jeito melhor: `GROUP BY`.
+
+```{.sql .resultado}
+SELECT status, COUNT(*) FROM habitante GROUP BY status;
+```
+
+`GROUP BY status` separa as linhas da tabela em grupos, um para cada valor diferente de `status`. Em seguida, a função de agregação é calculada **para cada grupo**. O resultado tem uma linha por grupo.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cel/.style={draw=#1, fill=#1!12, font=\ttfamily\small, minimum height=5.5mm, inner sep=2pt, anchor=north west, align=left, execute at begin node={\hyphenpenalty=10000}},
+  tit/.style={font=\fontetitulo\bfseries\small, text=kalyxlinha, anchor=south west},
+  grupo/.style={draw=#1, line width=0.9pt, rounded corners=2pt, inner sep=3pt},
+  seta/.style={-{Stealth[length=2.5mm]}, line width=0.9pt, draw=kalyxlinha}]
+% 1. linhas
+\node[tit] at (0,0.1) {1. Linhas da colônia 3};
+\foreach \n/\s/\c [count=\i] in {Selene Okafor/amigavel/kalyxcristal, Nix Altair/amigavel/kalyxcristal, Unit-7/amigavel/kalyxcristal, Zeta Quorn/hostil/kalyxalerta, Ravi Castelo/amigavel/kalyxcristal, Yara Lunis/hostil/kalyxalerta} {
+  \node[cel=\c, minimum width=28mm, text width=26mm] at (0,{-(\i-1)*0.6}) {\n};
+  \node[cel=\c, minimum width=18mm, text width=16mm] at (2.8,{-(\i-1)*0.6}) {\s};
+}
+% 2. grupos
+\node[tit] at (6.1,0.1) {2. Grupos por status};
+\foreach \n [count=\i] in {Selene Okafor, Nix Altair, Unit-7, Ravi Castelo}
+  \node[cel=kalyxcristal, minimum width=28mm, text width=26mm] (a\i) at (6.1,{-(\i-1)*0.6}) {\n};
+\foreach \n [count=\i] in {Zeta Quorn, Yara Lunis}
+  \node[cel=kalyxalerta, minimum width=28mm, text width=26mm] (h\i) at (6.1,{-2.9-(\i-1)*0.6}) {\n};
+\node[grupo=kalyxcristal, fit=(a1)(a4)] (ga) {};
+\node[grupo=kalyxalerta, fit=(h1)(h2)] (gh) {};
+% 3. resultado
+\node[tit] at (11.5,0.1) {3. Resultado};
+\node[cel=kalyxlinha, fill=white, minimum width=20mm, text width=18mm, font=\ttfamily\small\bfseries] at (11.5,0) {status};
+\node[cel=kalyxlinha, fill=white, minimum width=18mm, text width=16mm, font=\ttfamily\small\bfseries] at (13.5,0) {COUNT(*)};
+\node[cel=kalyxcristal, minimum width=20mm, text width=18mm] (ra) at (11.5,-0.6) {amigavel};
+\node[cel=kalyxcristal, minimum width=18mm, text width=16mm] at (13.5,-0.6) {4};
+\node[cel=kalyxalerta, minimum width=20mm, text width=18mm] (rh) at (11.5,-1.2) {hostil};
+\node[cel=kalyxalerta, minimum width=18mm, text width=16mm] at (13.5,-1.2) {2};
+% setas
+\draw[seta] (4.75,-1.8) -- (5.95,-1.8);
+\draw[seta] (ga.east) to[out=0, in=180] node[pos=0.35, below, font=\ttfamily\footnotesize, text=kalyxcristal] {amigavel} (ra.west);
+\draw[seta] (gh.east) to[out=0, in=180] node[pos=0.25, below right, font=\ttfamily\footnotesize, text=kalyxalerta] {hostil} (rh.west);
+\end{tikzpicture}
+\caption{Como o \texttt{GROUP BY} funciona, na consulta \texttt{SELECT status, COUNT(*) FROM habitante WHERE colonia\_id = 3 GROUP BY status}: as linhas são separadas em grupos pelo valor de \texttt{status}, e cada grupo vira uma linha do resultado.}
+\label{fig-group-by}
+\end{figure}
+```
+
+A mesma ideia vale para qualquer função de agregação. A média de créditos de cada colônia:
+
+```{.sql .resultado}
+SELECT colonia_id, ROUND(AVG(creditos), 1) AS media
+FROM habitante
+GROUP BY colonia_id;
+```
+
+Também é possível agrupar por mais de uma coluna. Cada combinação diferente de valores forma um grupo:
+
+```{.sql .resultado}
+SELECT colonia_id, especie, COUNT(*) AS quantidade
+FROM habitante
+GROUP BY colonia_id, especie;
+```
+
+::: erro-comum
+Colocar no `SELECT` uma coluna que não está no `GROUP BY` e não está dentro de uma função de agregação. Veja:
+
+```{.sql .resultado}
+SELECT especie, nome, COUNT(*) FROM habitante GROUP BY especie;
+```
+
+O grupo dos humanos tem nove habitantes. Qual nome deveria aparecer na linha do grupo? Não há resposta certa. O SQLite escolhe um nome qualquer e não avisa; outros SGBDs, como o PostgreSQL, recusam o comando com uma mensagem de erro. Regra prática: num `SELECT` com `GROUP BY`, cada coluna deve estar no `GROUP BY` ou dentro de uma função de agregação.
+:::
 
 ## Filtrando grupos: HAVING
 
-*[Em produção]*
+Agora Aurora quer só as colônias com média de créditos acima de 500. A média só existe depois que os grupos são formados. Por isso, o filtro não pode ir no `WHERE`. Veja o que acontece:
+
+```{.sql .resultado}
+SELECT colonia_id, AVG(creditos) FROM habitante
+WHERE AVG(creditos) > 500
+GROUP BY colonia_id;
+```
+
+A mensagem *misuse of aggregate* quer dizer "uso indevido de uma função de agregação". Para filtrar grupos, existe o `HAVING`, escrito depois do `GROUP BY`:
+
+```{.sql .resultado}
+SELECT colonia_id, ROUND(AVG(creditos), 1) AS media
+FROM habitante
+GROUP BY colonia_id
+HAVING AVG(creditos) > 500;
+```
 
 ## WHERE ou HAVING?
 
-*[Em produção]*
+Os dois filtram, mas em momentos diferentes:
+
+- `WHERE` filtra **linhas**, antes de os grupos serem formados;
+- `HAVING` filtra **grupos**, depois de as funções de agregação serem calculadas.
+
+Uma consulta pode ter os dois. Quais colônias têm pelo menos quatro habitantes amigáveis?
+
+```{.sql .resultado}
+SELECT colonia_id, COUNT(*) AS amigaveis
+FROM habitante
+WHERE status = 'amigavel'
+GROUP BY colonia_id
+HAVING COUNT(*) >= 4;
+```
+
+O banco executa esta consulta em etapas:
+
+1. `FROM`: pega as linhas da tabela `habitante`;
+2. `WHERE`: fica só com os habitantes amigáveis;
+3. `GROUP BY`: separa os amigáveis por colônia;
+4. `HAVING`: fica só com as colônias que têm quatro ou mais;
+5. `SELECT`: monta as colunas do resultado.
+
+A ordem em que o comando é **escrito** (`SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`) não é a ordem em que o banco o **executa**. Pensar na ordem de execução ajuda a decidir onde cada filtro deve ficar.
+
+![Aurora Nunes encomenda o relatório no SQL Planet.](../figuras/capturas/cap5-missao20.png){width=100%}
+
+::: ia
+Peça a uma IA generativa: "Explique a diferença entre WHERE e HAVING em SQL, com um exemplo". A explicação geral costuma estar certa. Agora peça que ela escreva uma consulta para "as espécies com média de créditos acima de 400, considerando só os habitantes amigáveis", informando as colunas da tabela `habitante`. Confira se o filtro de status ficou no `WHERE` e o da média no `HAVING`, e execute a consulta no modo livre para ver se o resultado faz sentido.
+:::
+
+::: {.pare-e-pense momento="depois"}
+Pense em como você decidiu, nos exemplos deste capítulo, se um filtro ia no `WHERE` ou no `HAVING`. Que pergunta você se fez? Se a resposta for "a condição fala de uma linha ou de um grupo?", você já tem um critério que vai usar em todas as consultas daqui para a frente.
+:::
 
 ## Exercícios
 
-*[Em produção]*
+Faça os exercícios no modo livre do SQL Planet. Os exercícios usam só dados que não mudam durante o jogo.
+
+::: {.exercicio nivel="1"}
+Quantos habitantes moram na colônia 3?
+:::
+
+::: {.exercicio nivel="1"}
+Mostre o maior e o menor saldo de créditos entre os zorgonianos, com os apelidos `maior` e `menor`.
+:::
+
+::: {.exercicio nivel="2"}
+Calcule a média de créditos dos robôs, arredondada para uma casa decimal.
+:::
+
+::: {.exercicio nivel="2"}
+Mostre quantos habitantes de cada espécie moram na colônia 3.
+:::
+
+::: {.exercicio nivel="2"}
+Para cada espécie, mostre a soma dos créditos dos habitantes da colônia 3, mas apenas das espécies cuja soma passa de 500.
+:::
+
+::: {.exercicio nivel="3"}
+Para cada colônia, mostre quantos zorgonianos moram nela e a média de créditos deles, arredondada para uma casa decimal. Mostre apenas as colônias com pelo menos dois zorgonianos.
+:::
 
 ## Missão no jogo
 
 ::: {.missao missoes="Missões 20 a 27"}
-*[Em produção]*
+Jogue o capítulo "O relatório" do SQL Planet. Responda às perguntas de Aurora Nunes sobre Kalyx e receba o pagamento prometido. As missões usam `COUNT`, `SUM`, `AVG`, `MAX`, `MIN`, `GROUP BY` e `HAVING`.
 :::
 
 ## Resumo do capítulo
 
-*[Em produção]*
+- Funções de agregação resumem várias linhas num único valor: `COUNT`, `SUM`, `AVG`, `MAX` e `MIN`.
+- `COUNT(*)` conta linhas; `COUNT(coluna)` ignora os `NULL`; `COUNT(DISTINCT coluna)` conta valores diferentes.
+- `ROUND(valor, casas)` arredonda; `AS` dá um apelido a uma coluna do resultado.
+- `GROUP BY` separa as linhas em grupos e calcula a função de agregação para cada grupo.
+- Num `SELECT` com `GROUP BY`, cada coluna deve estar no `GROUP BY` ou dentro de uma função de agregação.
+- `WHERE` filtra linhas antes do agrupamento; `HAVING` filtra grupos depois dele.

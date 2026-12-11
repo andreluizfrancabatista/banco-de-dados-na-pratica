@@ -183,3 +183,53 @@ SELECT nome, creditos FROM habitante WHERE especie = 'robo' ORDER BY creditos;
 
 O gabarito repete o `UPDATE` para que o resultado mostre o novo saldo de Pip; no modo livre, basta a consulta.
 :::
+
+## Capítulo 5
+
+::: {.resposta exercicio="5.1"}
+```{.sql .resultado}
+SELECT COUNT(*) FROM habitante WHERE colonia_id = 3;
+```
+:::
+
+::: {.resposta exercicio="5.2"}
+```{.sql .resultado}
+SELECT MAX(creditos) AS maior, MIN(creditos) AS menor
+FROM habitante WHERE especie = 'zorgoniano';
+```
+:::
+
+::: {.resposta exercicio="5.3"}
+```{.sql .resultado}
+SELECT ROUND(AVG(creditos), 1) FROM habitante WHERE especie = 'robo';
+```
+:::
+
+::: {.resposta exercicio="5.4"}
+```{.sql .resultado}
+SELECT especie, COUNT(*) FROM habitante
+WHERE colonia_id = 3
+GROUP BY especie;
+```
+:::
+
+::: {.resposta exercicio="5.5"}
+```{.sql .resultado}
+SELECT especie, SUM(creditos) FROM habitante
+WHERE colonia_id = 3
+GROUP BY especie
+HAVING SUM(creditos) > 500;
+```
+
+O filtro da colônia fica no `WHERE`, porque fala de cada linha; o filtro da soma fica no `HAVING`, porque fala de cada grupo.
+:::
+
+::: {.resposta exercicio="5.6"}
+```{.sql .resultado}
+SELECT colonia_id, COUNT(*) AS zorgonianos, ROUND(AVG(creditos), 1) AS media
+FROM habitante
+WHERE especie = 'zorgoniano'
+GROUP BY colonia_id
+HAVING COUNT(*) >= 2;
+```
+:::
