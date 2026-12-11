@@ -59,7 +59,12 @@ local function executar(sql)
     return nil, "banco-inicial não definido no _quarto.yml"
   end
   local script = caminho_projeto("../comum/ferramentas/executar_sql.py")
-  local ok, saida = pcall(pandoc.pipe, "python3", {script, caminho_projeto(banco_inicial)}, sql)
+  -- "python3" no Linux e no macOS; "python" ou "py" no Windows
+  local ok, saida
+  for _, py in ipairs({"python3", "python", "py"}) do
+    ok, saida = pcall(pandoc.pipe, py, {script, caminho_projeto(banco_inicial)}, sql)
+    if ok then break end
+  end
   if not ok then return nil, tostring(saida) end
   return pandoc.json.decode(saida, false)
 end

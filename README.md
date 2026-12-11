@@ -10,6 +10,8 @@ Cada volume é independente e acompanha um jogo: o livro traz a teoria, o jogo p
 
 Autor: André Luiz França Batista. Ituiutaba, 2027. Licença: [CC BY-NC-SA 4.0](LICENSE.md).
 
+Para editar textos, ajustar a posição dos blocos e gerar o PDF, veja o [Guia de edição](GUIA-DE-EDICAO.md).
+
 ## Organização
 
 ```

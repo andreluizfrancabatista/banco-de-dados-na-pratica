@@ -72,6 +72,8 @@ format:
       - BoldFont=JetBrainsMono-Bold.ttf
       - ItalicFont=JetBrainsMono-Italic.ttf
       - Scale=0.92
+      - Contextuals=NoAlternate
+      - Ligatures=NoCommon
     linestretch: 1.15
     toc: true
     toc-depth: 1
@@ -82,7 +84,6 @@ format:
     fig-pos: "H"
     include-in-header: tema.tex
     include-before-body: pre-textuais.tex
-    latex-auto-install: false
 
 crossref:
   chapters: true

@@ -1,51 +1,258 @@
 # Negócios
 
 ::: abertura
-*[Abertura narrativa em produção]*
+Você tem uma mochila cheia de itens e nenhum crédito no bolso. Tobias dá a ideia: "Venda alguma coisa. Comerciantes e mineradores compram de tudo, mas só negocie com quem for amigável." Para fazer bons negócios em Kalyx, as perguntas que você faz ao banco vão precisar ficar mais espertas.
 :::
 
 ## Objetivos do capítulo
 
-*[Em produção]*
+Ao terminar este capítulo, você será capaz de:
+
+- combinar condições com `OR` e usar parênteses para misturar `AND` e `OR`;
+- testar se um valor está numa lista com `IN`;
+- fazer contas no `SET` de um `UPDATE`;
+- procurar textos por padrões com `LIKE`;
+- ordenar o resultado com `ORDER BY` e limitá-lo com `LIMIT`;
+- comparar números com `>`, `<`, `>=`, `<=` e `<>`.
 
 ## Uma ou outra condição: OR e o uso de parênteses
 
-*[Em produção]*
+No Capítulo 2, o `AND` exigia que todas as condições fossem verdadeiras. O `OR` é mais tolerante: basta que **pelo menos uma** das condições seja verdadeira para a linha entrar no resultado.
+
+```{.sql .resultado}
+SELECT nome, especie FROM habitante WHERE especie = 'robo' OR especie = 'drone';
+```
+
+Cada linha do resultado satisfaz uma das condições: ou é robô, ou é drone.
+
+### Misturando AND e OR
+
+Quando `AND` e `OR` aparecem no mesmo `WHERE`, é preciso cuidado. Imagine que você queira os robôs e os zorgonianos que moram na colônia 3. Uma primeira tentativa:
+
+```{.sql .resultado}
+SELECT nome, especie, colonia_id FROM habitante
+WHERE colonia_id = 3 AND especie = 'robo' OR especie = 'zorgoniano';
+```
+
+Apareceram zorgonianos das colônias 1 e 2. O que houve? O banco resolve o `AND` antes do `OR`, assim como, na matemática, a multiplicação vem antes da soma. O comando foi entendido como: "(robôs da colônia 3) **ou** (zorgonianos de qualquer colônia)".
+
+Para dizer ao banco o que deve ser resolvido primeiro, use parênteses:
+
+```{.sql .resultado}
+SELECT nome, especie, colonia_id FROM habitante
+WHERE colonia_id = 3 AND (especie = 'robo' OR especie = 'zorgoniano');
+```
+
+Agora sim: primeiro o banco decide se a espécie é robô ou zorgoniano; depois, exige que a colônia seja a 3.
+
+::: dica
+Sempre que misturar `AND` e `OR`, use parênteses, mesmo quando achar que não precisa. Eles deixam a sua intenção clara para o banco e para quem lê o comando.
+:::
 
 ## Listas de valores: IN
 
-*[Em produção]*
+Quando você quer comparar uma coluna com vários valores, uma sequência de `OR` fica longa:
+
+```sql
+WHERE profissao = 'medico' OR profissao = 'cozinheiro' OR profissao = 'piloto'
+```
+
+O operador `IN` faz o mesmo de forma mais curta. Ele testa se o valor está numa lista, escrita entre parênteses:
+
+```{.sql .resultado}
+SELECT nome, profissao FROM habitante
+WHERE profissao IN ('medico', 'cozinheiro', 'piloto');
+```
+
+O `IN` também funciona com números e em qualquer `WHERE`, inclusive no de um `UPDATE`. O comando abaixo dá dois itens de uma vez para Selene Okafor (habitante 12):
+
+```{.sql .resultado}
+UPDATE item SET proprietario_id = 12 WHERE nome IN ('radio antigo', 'binoculo');
+```
+
+Para o contrário, "o valor **não** está na lista", use `NOT IN`:
+
+```{.sql .resultado}
+SELECT nome, especie FROM habitante WHERE colonia_id = 3 AND especie NOT IN ('humano', 'zorgoniano');
+```
 
 ## Contas dentro do SET
 
-*[Em produção]*
+No Capítulo 3, o `SET` recebia um valor fixo, como `SET proprietario_id = 3`. Mas o novo valor também pode ser uma conta que usa o valor atual da coluna. Vex Draal pagou 100 créditos por um serviço; para tirar 100 do saldo dele, não é preciso saber quanto ele tem:
+
+```{.sql .resultado}
+UPDATE habitante SET creditos = creditos - 100 WHERE nome = 'Vex Draal';
+SELECT nome, creditos FROM habitante WHERE nome = 'Vex Draal';
+```
+
+Leia `creditos = creditos - 100` como "o novo valor de créditos é o valor atual menos 100". Ele tinha 1800; agora tem 1700. As operações disponíveis são as da matemática: `+`, `-`, `*` (multiplicação) e `/` (divisão).
+
+::: erro-comum
+Escrever o valor final em vez da conta: `SET creditos = 1700`. Funciona só se você souber exatamente o saldo atual, e só naquele instante. Se o saldo mudar antes do seu comando, o resultado fica errado. Com `creditos - 100`, o banco faz a conta com o valor que estiver gravado no momento.
+:::
+
+As contas também podem aparecer num `SELECT`. Nesse caso, nada é alterado no banco: a conta só aparece no resultado.
+
+```{.sql .resultado}
+SELECT nome, creditos, creditos * 2 FROM habitante WHERE colonia_id = 3;
+```
 
 ## Padrões de texto: LIKE
 
-*[Em produção]*
+Às vezes você não sabe o texto exato. Talvez lembre só o começo de um nome, ou uma palavra que aparece nele. Para isso existe o `LIKE`, que compara o texto com um **padrão**. No padrão, dois símbolos têm um significado especial:
+
+- `%` representa qualquer sequência de caracteres, inclusive nenhuma;
+- `_` representa exatamente um caractere.
+
+Itens cujo nome começa com "sucata":
+
+```{.sql .resultado}
+SELECT nome FROM item WHERE nome LIKE 'sucata%';
+```
+
+Habitantes cujo nome contém "or" em qualquer posição:
+
+```{.sql .resultado}
+SELECT nome FROM habitante WHERE nome LIKE '%or%';
+```
+
+Agora o `_`. O padrão `'Drone X-_'` exige exatamente um caractere depois de `X-`:
+
+```{.sql .resultado}
+SELECT nome FROM habitante WHERE nome LIKE 'Drone X-_';
+```
+
+O Drone X-10 ficou de fora, porque tem dois caracteres depois de `X-`. Com `'Drone X-%'`, os dois apareceriam.
+
+::: dica
+No SQLite, o `LIKE` não diferencia maiúsculas de minúsculas: `LIKE 'bip%'` encontra `'Bip-42'`. Já o `=` diferencia: `nome = 'bip-42'` não encontra ninguém. Outros SGBDs podem se comportar de forma diferente; o Capítulo 9 volta a esse assunto.
+:::
 
 ## Ordenando o resultado: ORDER BY
 
-*[Em produção]*
+Até agora, as linhas apareceram na ordem em que estão gravadas. Para escolher a ordem, use `ORDER BY` no fim da consulta:
+
+```{.sql .resultado}
+SELECT nome, creditos FROM habitante WHERE colonia_id = 3 ORDER BY nome;
+```
+
+A ordem padrão é crescente: de A a Z nos textos e do menor para o maior nos números. Para inverter, acrescente `DESC` (do inglês *descending*, decrescente). Também existe `ASC` (crescente), mas como é o padrão, ninguém precisa escrevê-lo.
+
+```{.sql .resultado}
+SELECT nome, creditos FROM habitante WHERE colonia_id = 3 ORDER BY creditos DESC;
+```
+
+Você pode ordenar por mais de uma coluna. O banco ordena pela primeira e, quando houver empate, usa a segunda:
+
+```{.sql .resultado}
+SELECT colonia_id, nome, creditos FROM habitante
+WHERE especie = 'zorgoniano'
+ORDER BY colonia_id, creditos DESC;
+```
+
+Os zorgonianos aparecem agrupados por colônia; dentro de cada colônia, do mais rico para o mais pobre.
 
 ## Limitando o resultado: LIMIT
 
-*[Em produção]*
+`LIMIT n`, escrito no fim da consulta, mostra apenas as `n` primeiras linhas do resultado. Junto com `ORDER BY`, responde a perguntas como "quais são os dois itens que vêm primeiro na ordem alfabética?":
+
+```{.sql .resultado}
+SELECT nome FROM item ORDER BY nome LIMIT 2;
+```
+
+A ordem das partes da consulta importa: `SELECT`, `FROM`, `WHERE`, `ORDER BY` e, por último, `LIMIT`.
+
+::: erro-comum
+Usar `LIMIT` sem `ORDER BY` quando a pergunta envolve "os maiores" ou "os primeiros". Sem ordenação, o banco devolve as primeiras linhas que encontrar, que não são necessariamente as maiores, as menores ou as primeiras do alfabeto.
+:::
 
 ## Comparações: >, <, >=, <= e <>
 
-*[Em produção]*
+Além do `=`, o `WHERE` aceita outros operadores de comparação:
+
+| Operador | Significado | Exemplo |
+|---|---|---|
+| `>` | maior que | `creditos > 500` |
+| `<` | menor que | `creditos < 100` |
+| `>=` | maior ou igual a | `creditos >= 410` |
+| `<=` | menor ou igual a | `creditos <= 60` |
+| `<>` | diferente de | `status <> 'hostil'` |
+
+: Operadores de comparação. {#tbl-comparacoes}
+
+Habitantes da colônia 1 com pelo menos 410 créditos:
+
+```{.sql .resultado}
+SELECT nome, creditos FROM habitante WHERE colonia_id = 1 AND creditos >= 410;
+```
+
+Kael Zorn, com exatamente 410, entrou no resultado. Com `>` em vez de `>=`, ele ficaria de fora. Esse é um engano frequente: preste atenção se a pergunta diz "mais de" (`>`) ou "pelo menos" (`>=`).
+
+O `<>` funciona também com textos:
+
+```{.sql .resultado}
+SELECT nome, status FROM habitante WHERE colonia_id = 3 AND status <> 'amigavel';
+```
+
+::: {.pare-e-pense momento="antes"}
+Agora as consultas começam a ter várias partes. Antes de escrever, separe a pergunta em pedaços e associe cada pedaço a uma parte do comando: o que mostrar (`SELECT`), de onde (`FROM`), quais linhas (`WHERE`), em que ordem (`ORDER BY`) e quantas (`LIMIT`). Que palavras da pergunta indicam cada parte? "Do mais rico para o mais pobre" é uma ordem; "os três primeiros" é um limite; "amigáveis" é uma condição.
+:::
+
+![O início do capítulo "Negócios" do SQL Planet.](../figuras/capturas/cap4-missao13.png){width=100%}
+
+::: ia
+Peça a uma IA generativa: "Escreva uma consulta SQL para listar os habitantes da colônia 3 que são robôs ou zorgonianos". Confira se ela usou parênteses. Se não usou, execute o comando dela no modo livre e veja se aparecem habitantes de outras colônias. Esse é um erro que a IA também comete, e que só aparece para quem confere o resultado com atenção.
+:::
+
+::: {.pare-e-pense momento="depois"}
+Escolha uma das consultas deste capítulo e explique a um colega, parte por parte, o que ela faz. Se você travar em alguma parte, é ela que precisa de mais estudo.
+:::
 
 ## Exercícios
 
-*[Em produção]*
+Faça os exercícios no modo livre do SQL Planet.
+
+::: {.exercicio nivel="1"}
+Liste o nome e os créditos dos habitantes da colônia 3 com mais de 500 créditos.
+:::
+
+::: {.exercicio nivel="1"}
+Liste o nome e a profissão dos habitantes que são governantes ou xerifes. Escreva duas versões: uma com `OR` e outra com `IN`.
+:::
+
+::: {.exercicio nivel="1"}
+Liste os itens cujo nome começa com a palavra "chave".
+:::
+
+::: {.exercicio nivel="2"}
+Mostre o nome e os créditos dos três zorgonianos mais ricos, do mais rico para o menos rico.
+:::
+
+::: {.exercicio nivel="2"}
+Um colega queria os humanos e os robôs da colônia 3 e escreveu o comando abaixo. Explique o que ele devolve e corrija-o.
+
+```sql
+SELECT nome, especie FROM habitante
+WHERE especie = 'humano' OR especie = 'robo' AND colonia_id = 3;
+```
+:::
+
+::: {.exercicio nivel="3"}
+Pip vendeu comida e ganhou 120 créditos. Atualize o saldo dele usando uma conta e confira o resultado. Depois, mostre o nome e os créditos de todos os robôs, do mais pobre para o mais rico.
+:::
 
 ## Missão no jogo
 
 ::: {.missao missoes="Missões 13 a 19"}
-*[Em produção]*
+Jogue o capítulo "Negócios" do SQL Planet. Você vai vender itens, receber pelo que vendeu e descobrir quanto custa a peça que falta para consertar a Andorinha. As missões usam `OR`, `IN`, contas no `SET`, `LIKE`, `ORDER BY`, `LIMIT` e comparações.
 :::
 
 ## Resumo do capítulo
 
-*[Em produção]*
+- `OR` exige que pelo menos uma das condições seja verdadeira. Quando misturar `AND` e `OR`, use parênteses: o `AND` é resolvido primeiro.
+- `IN (lista)` testa se um valor está numa lista; `NOT IN`, se não está.
+- O `SET` aceita contas que usam o valor atual da coluna: `SET creditos = creditos + 10`.
+- `LIKE` compara textos com padrões: `%` vale qualquer sequência de caracteres; `_`, exatamente um.
+- `ORDER BY coluna` ordena o resultado em ordem crescente; `DESC` inverte a ordem.
+- `LIMIT n`, no fim da consulta, mostra só as `n` primeiras linhas.
+- Os operadores de comparação são `=`, `<>`, `>`, `<`, `>=` e `<=`. "Mais de" é `>`; "pelo menos" é `>=`.

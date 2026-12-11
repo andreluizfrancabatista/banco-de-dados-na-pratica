@@ -123,3 +123,63 @@ SELECT * FROM habitante WHERE nome = 'Pip';
 UPDATE habitante SET profissao = 'chef' WHERE nome = 'Pip';
 ```
 :::
+
+## Capítulo 4
+
+::: {.resposta exercicio="4.1"}
+```{.sql .resultado}
+SELECT nome, creditos FROM habitante WHERE colonia_id = 3 AND creditos > 500;
+```
+:::
+
+::: {.resposta exercicio="4.2"}
+```sql
+SELECT nome, profissao FROM habitante
+WHERE profissao = 'governante' OR profissao = 'xerife';
+```
+
+```{.sql .resultado}
+SELECT nome, profissao FROM habitante
+WHERE profissao IN ('governante', 'xerife');
+```
+
+As duas versões devolvem o mesmo resultado.
+:::
+
+::: {.resposta exercicio="4.3"}
+```{.sql .resultado}
+SELECT nome FROM item WHERE nome LIKE 'chave%';
+```
+:::
+
+::: {.resposta exercicio="4.4"}
+```{.sql .resultado}
+SELECT nome, creditos FROM habitante
+WHERE especie = 'zorgoniano'
+ORDER BY creditos DESC
+LIMIT 3;
+```
+:::
+
+::: {.resposta exercicio="4.5"}
+Como o `AND` é resolvido antes do `OR`, o comando devolve todos os humanos de qualquer colônia e mais os robôs da colônia 3. A correção usa parênteses:
+
+```{.sql .resultado}
+SELECT nome, especie FROM habitante
+WHERE (especie = 'humano' OR especie = 'robo') AND colonia_id = 3;
+```
+:::
+
+::: {.resposta exercicio="4.6"}
+```{.sql .resultado}
+UPDATE habitante SET creditos = creditos + 120 WHERE nome = 'Pip';
+SELECT nome, creditos FROM habitante WHERE nome = 'Pip';
+```
+
+```{.sql .resultado}
+UPDATE habitante SET creditos = creditos + 120 WHERE nome = 'Pip';
+SELECT nome, creditos FROM habitante WHERE especie = 'robo' ORDER BY creditos;
+```
+
+O gabarito repete o `UPDATE` para que o resultado mostre o novo saldo de Pip; no modo livre, basta a consulta.
+:::
