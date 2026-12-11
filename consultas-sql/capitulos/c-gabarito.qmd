@@ -283,3 +283,60 @@ FROM colonia AS c JOIN habitante AS h ON c.lider_id = h.id
 ORDER BY h.creditos DESC;
 ```
 :::
+
+## Capítulo 7
+
+::: {.resposta exercicio="7.1"}
+```{.sql .resultado}
+DELETE FROM item WHERE nome = 'detector de minerais';
+```
+
+```{.sql .resultado}
+DELETE FROM item WHERE nome = 'detector de minerais';
+SELECT * FROM item WHERE nome = 'detector de minerais';
+```
+
+A consulta devolve zero linhas: o item não existe mais. O gabarito repete o `DELETE` para que o resultado apareça; no modo livre, basta a consulta.
+:::
+
+::: {.resposta exercicio="7.2"}
+```{.sql .resultado}
+UPDATE habitante SET profissao = 'mecanico', creditos = 200 WHERE nome = 'Unit-7';
+```
+:::
+
+::: {.resposta exercicio="7.3"}
+```{.sql .resultado}
+SELECT * FROM habitante WHERE colonia_id = 3 AND status = 'hostil';
+```
+
+```{.sql .resultado}
+DELETE FROM habitante WHERE colonia_id = 3 AND status = 'hostil';
+```
+:::
+
+::: {.resposta exercicio="7.4"}
+```{.sql .resultado}
+UPDATE habitante SET status = 'amigavel', colonia_id = 1, creditos = creditos + 100
+WHERE nome = 'Rok Tarn';
+SELECT nome, status, colonia_id, creditos FROM habitante WHERE nome = 'Rok Tarn';
+```
+:::
+
+::: {.resposta exercicio="7.5"}
+O item continuaria no banco, com `proprietario_id` igual a 13. Como não existiria mais nenhum habitante com `id` 13, o item ficaria com uma referência órfã: o banco diria que ele tem dono, mas o dono não existe. Num `JOIN` entre `item` e `habitante`, o cristal deixaria de aparecer.
+:::
+
+::: {.resposta exercicio="7.6"}
+Kael Zorn não é líder de nenhuma colônia (`SELECT * FROM colonia WHERE lider_id = 3;` não devolve nada), mas é dono de um item. Primeiro, deixe o item sem dono; depois, apague a linha dele:
+
+```{.sql .resultado}
+SELECT * FROM item WHERE proprietario_id = 3;
+```
+
+```{.sql .resultado}
+UPDATE item SET proprietario_id = NULL WHERE proprietario_id = 3;
+DELETE FROM habitante WHERE id = 3;
+SELECT * FROM item WHERE nome = 'detector de minerais';
+```
+:::

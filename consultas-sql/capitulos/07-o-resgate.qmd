@@ -1,35 +1,160 @@
 # O resgate
 
 ::: abertura
-*[Abertura narrativa em produção]*
+A piloto de que você precisa existe: Mira Solano. O problema é que ela está presa na Cratera Rubra, numa cela vigiada por drones, e a chave está com Vex Draal, o governante zorgoniano. ARIA tem um plano: "Se os drones sumirem do banco de dados, eles param de patrulhar." Até agora, você criou e alterou linhas. Agora vai apagar algumas. E apagar é o comando mais perigoso de todos.
 :::
 
 ## Objetivos do capítulo
 
-*[Em produção]*
+Ao terminar este capítulo, você será capaz de:
+
+- apagar linhas com `DELETE`;
+- conferir, antes de apagar, quais linhas serão afetadas;
+- alterar várias colunas de uma vez com `UPDATE`;
+- explicar o que acontece com as linhas que apontavam para uma linha apagada;
+- apagar uma linha sem deixar referências soltas no banco.
 
 ## Apagando linhas: DELETE
 
-*[Em produção]*
+O comando `DELETE` apaga linhas de uma tabela:
+
+```{.sql .resultado}
+DELETE FROM item WHERE nome = 'radio antigo';
+```
+
+Ele tem só duas partes: `DELETE FROM item` diz de qual tabela as linhas serão apagadas, e o `WHERE` diz **quais** linhas. É o mesmo `WHERE` que você usa desde o Capítulo 2, com todos os recursos que já conhece: `AND`, `OR`, `IN`, `LIKE`, comparações.
+
+```{.sql .resultado}
+DELETE FROM item WHERE nome LIKE 'cristal%' OR nome = 'traje termico';
+```
+
+Repare que não existe lista de colunas: o `DELETE` apaga linhas inteiras. Para apagar só o valor de uma coluna, deixando a linha no banco, use `UPDATE ... SET coluna = NULL`.
+
+::: erro-comum
+Esquecer o `WHERE` num `DELETE`. Sem ele, o banco apaga **todas** as linhas da tabela:
+
+```{.sql .resultado}
+DELETE FROM item;
+```
+
+A tabela continua existindo, com as suas colunas, mas vazia. Assim como no `UPDATE`, o banco não pede confirmação e não tem botão de desfazer. No modo livre do SQL Planet, basta sair e entrar de novo para recuperar os dados. Num sistema real, só uma cópia de segurança salvaria o dia.
+:::
+
+::: {.pare-e-pense momento="antes"}
+O hábito do Capítulo 3 vale ainda mais aqui. Antes de um `DELETE`, execute um `SELECT` com o mesmo `WHERE` e conte as linhas. Pergunte a você mesmo: são exatamente essas as linhas que eu quero apagar? Alguma delas não deveria estar aí? Só então troque `SELECT *` por `DELETE`.
+
+```sql
+SELECT * FROM item WHERE nome LIKE 'cristal%';
+DELETE FROM item WHERE nome LIKE 'cristal%';
+```
+:::
+
+::: dica
+Não confunda `DELETE` com `DROP`. `DELETE FROM item` apaga as linhas e mantém a tabela; `DROP TABLE item` apaga a própria tabela, com estrutura e tudo. O `DROP` é um comando de definição (DDL), e o SQL Planet não o aceita.
+:::
 
 ## Alterando várias colunas de uma vez
 
-*[Em produção]*
+No Capítulo 3, cada `UPDATE` alterava uma coluna. Um mesmo `UPDATE` pode alterar várias, separadas por vírgula no `SET`:
+
+```{.sql .resultado}
+UPDATE habitante SET profissao = 'vigia', status = 'amigavel' WHERE nome = 'Rok Tarn';
+SELECT nome, profissao, status FROM habitante WHERE nome = 'Rok Tarn';
+```
+
+Cada coluna recebe o seu valor, e todas as alterações valem para as mesmas linhas, as escolhidas pelo `WHERE`. As contas do Capítulo 4 também podem entrar na lista:
+
+```{.sql .resultado}
+UPDATE habitante SET creditos = creditos + 50, colonia_id = 1 WHERE nome = 'Grax';
+SELECT nome, colonia_id, creditos FROM habitante WHERE nome = 'Grax';
+```
+
+Fazer tudo num comando só, em vez de dois `UPDATE` seguidos, garante que as alterações acontecem juntas: não existe um instante em que Grax já mudou de colônia, mas ainda não recebeu os créditos.
 
 ## O que acontece com quem apontava para a linha apagada
 
-*[Em produção]*
+Imagine que Selene Okafor, governante das Dunas de Prata, deixe o planeta e seja apagada do banco:
+
+```{.sql .resultado}
+DELETE FROM habitante WHERE nome = 'Selene Okafor';
+```
+
+O banco apagou a linha sem reclamar. Mas Selene não era uma linha isolada. Duas outras linhas apontavam para ela: a colônia 3 tem `lider_id` igual a 12, e o item `'mapa estelar'` tem `proprietario_id` igual a 12. Veja como ficaram:
+
+```{.sql .resultado}
+DELETE FROM habitante WHERE nome = 'Selene Okafor';
+SELECT * FROM colonia WHERE lider_id = 12;
+```
+
+A colônia continua dizendo que o seu líder é o habitante 12, que não existe mais. Uma chave estrangeira que aponta para uma linha inexistente é chamada de **referência órfã**, e o banco fica **inconsistente**: os dados contradizem uns aos outros. Num `JOIN`, a colônia 3 simplesmente desapareceria da lista de líderes, porque não há mais com quem combinar.
+
+### Integridade referencial
+
+A regra "toda chave estrangeira aponta para uma linha que existe" tem um nome: **integridade referencial**. Os SGBDs podem cuidar dela sozinhos, desde que as chaves estrangeiras sejam declaradas quando a tabela é criada, com `FOREIGN KEY`. Com a chave declarada, o banco recusa um `DELETE` que deixaria referências órfãs, ou então apaga ou esvazia automaticamente as linhas que apontavam para a linha apagada, conforme o que foi configurado.
+
+O banco de Kalyx não declara as suas chaves estrangeiras: as ligações existem nos dados, mas o SQLite não sabe delas. Por isso ele aceitou apagar Selene. Isso acontece em sistemas reais também, e o cuidado fica por conta de quem escreve os comandos.
+
+### Apagando sem deixar órfãos
+
+Para apagar uma linha sem deixar referências órfãs, cuide primeiro das linhas que apontam para ela. Com Selene, seriam três passos: dar outro líder às Dunas de Prata, decidir o que fazer com o mapa estelar e, só então, apagar a linha dela.
+
+```sql
+UPDATE colonia SET lider_id = 13 WHERE id = 3;
+UPDATE item SET proprietario_id = NULL WHERE proprietario_id = 12;
+DELETE FROM habitante WHERE id = 12;
+```
+
+Para descobrir quais linhas apontam para um habitante, use as ligações da Figura 1.1: procure o `id` dele em `colonia.lider_id` e em `item.proprietario_id`.
+
+![O início do capítulo "O resgate" do SQL Planet.](../figuras/capturas/cap7-missao35.png){width=100%}
+
+::: ia
+Peça a uma IA generativa: "Escreva o comando SQL para remover o habitante Kael Zorn do banco", informando as três tabelas de Kalyx. Repare se ela se preocupa com o item que pertence a Kael. Muitas vezes a resposta é só um `DELETE`, correto na sintaxe e descuidado com o resto do banco. Pergunte em seguida: "O que acontece com as linhas que apontavam para ele?". A IA sabe responder, mas só se você souber perguntar.
+:::
+
+::: {.pare-e-pense momento="depois"}
+Pense nos comandos que alteram o banco: `INSERT`, `UPDATE` e `DELETE`. Que verificações você passou a fazer antes e depois de executá-los? Escreva a sua lista. Ela é o seu protocolo pessoal de segurança, e vale para qualquer banco de dados com que você trabalhar.
+:::
 
 ## Exercícios
 
-*[Em produção]*
+Faça os exercícios no modo livre, na ordem. Lembre que sair do modo livre desfaz todas as alterações.
+
+::: {.exercicio nivel="1"}
+Apague o item `'detector de minerais'` e confirme, com uma consulta, que ele não existe mais.
+:::
+
+::: {.exercicio nivel="1"}
+Com um único comando, mude a profissão de Unit-7 para `'mecanico'` e os créditos dele para 200.
+:::
+
+::: {.exercicio nivel="2"}
+Os habitantes hostis da colônia 3 vão ser expulsos do banco. Antes de apagá-los, liste quais seriam apagados. Depois, apague.
+:::
+
+::: {.exercicio nivel="2"}
+Rok Tarn virou amigável, mudou-se para o Vale Cristal e ganhou 100 créditos de boas-vindas. Registre tudo isso com um único comando, usando uma conta para os créditos.
+:::
+
+::: {.exercicio nivel="2"}
+No banco do início da aventura, o item `'cristal de energia'` pertence a Nix Altair (habitante 13). Explique o que aconteceria com esse item se a linha de Nix fosse apagada.
+:::
+
+::: {.exercicio nivel="3"}
+Remova Kael Zorn (habitante 3) do banco sem deixar referências órfãs. Antes, descubra quais linhas apontam para ele.
+:::
 
 ## Missão no jogo
 
 ::: {.missao missoes="Missões 35 a 38"}
-*[Em produção]*
+Jogue o capítulo "O resgate" do SQL Planet. Você vai desativar os vigias da prisão, pegar a chave da cela e libertar Mira Solano. As missões usam `DELETE` e `UPDATE` de várias colunas.
 :::
 
 ## Resumo do capítulo
 
-*[Em produção]*
+- `DELETE FROM tabela WHERE condição` apaga as linhas que satisfazem a condição. Sem `WHERE`, apaga todas.
+- Antes de um `DELETE`, execute um `SELECT` com o mesmo `WHERE`.
+- `DELETE` apaga linhas; `DROP TABLE` apaga a tabela inteira.
+- Um `UPDATE` pode alterar várias colunas: `SET col1 = valor1, col2 = valor2`.
+- Apagar uma linha pode deixar **referências órfãs**: chaves estrangeiras que apontam para linhas que não existem mais.
+- A **integridade referencial** garante que toda chave estrangeira aponte para uma linha existente. Com `FOREIGN KEY` declarada, o SGBD cuida dela; sem isso, o cuidado é de quem escreve os comandos.
