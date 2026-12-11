@@ -1,3 +1,96 @@
 # O universo de Kalyx {.unnumbered}
 
-*[Em produção]*
+Este livro conta uma história em pedaços, um no começo de cada capítulo. Ela é a mesma história do jogo SQL Planet, e você é o protagonista: um astronauta que viaja na nave **Andorinha**, acompanhado por ARIA, o computador de bordo. A viagem não vai terminar como o planejado. A Andorinha cai em **Kalyx**, um planeta distante, e a única ferramenta que resta para voltar para casa é o banco de dados do planeta.
+
+Esta página apresenta o cenário. Volte a ela sempre que precisar lembrar quem é quem ou o que existe em cada tabela.
+
+## O planeta e as colônias
+
+Kalyx tem três colônias. O **Vale Cristal** é a mais próxima do local da queda e é onde vive a maior parte dos habitantes amigáveis. A **Cratera Rubra** é governada por zorgonianos que não recebem bem os forasteiros. As **Dunas de Prata** são terra de comerciantes, mineradores e pilotos.
+
+Os habitantes de Kalyx são de quatro espécies: humanos, zorgonianos, robôs e drones. Cada um tem uma profissão, um saldo de créditos (a moeda do planeta) e um status, que diz como ele trata os forasteiros: amigável, hostil ou capturado.
+
+## Quem você vai encontrar
+
+- **ARIA**, o computador de bordo da Andorinha. Sobreviveu à queda e se conectou ao banco de dados do planeta. É quem propõe muitas das suas tarefas.
+- **Tobias Ferraz**, engenheiro do Vale Cristal. Talvez consiga consertar a sua nave.
+- **Oskar Venn**, o xerife do Vale Cristal. Ninguém pega nada no vale sem estar registrado no banco de dados.
+- **Bip-42**, um robô comerciante. Compra, vende e fala em bipes.
+- **Aurora Nunes**, governante do Vale Cristal.
+- **Nix Altair**, comerciante das Dunas de Prata.
+- **Mira Solano**, uma piloto que você só vai conhecer mais adiante.
+
+## O banco de dados do planeta
+
+O banco de dados de Kalyx tem três tabelas. Elas já existem quando a história começa; você vai consultá-las e alterar os dados, mas não vai criar tabelas novas.
+
+| Tabela | O que guarda | Colunas |
+|---|---|---|
+| `colonia` | as colônias do planeta | `id`, `nome`, `lider_id` |
+| `habitante` | os habitantes, um por linha | `id`, `nome`, `colonia_id`, `especie`, `profissao`, `creditos`, `status` |
+| `item` | os objetos espalhados pelo planeta | `nome`, `proprietario_id` |
+
+As tabelas se ligam por números de identificação. A coluna `colonia_id` diz em que colônia o habitante mora; `lider_id` diz qual habitante governa a colônia; `proprietario_id` diz qual habitante é dono do item. O Capítulo 1 explica essas ligações em detalhes.
+
+Um detalhe que evita muitos erros: os **valores** gravados no banco não têm acentos. A profissão de Lia Moura está gravada como `'medico'`, e o status dos habitantes amigáveis, como `'amigavel'`. Os textos da história têm acentuação normal.
+
+## Os dados no início da aventura
+
+As tabelas abaixo mostram o banco de dados exatamente como ele está quando a Andorinha cai. Ao longo da aventura, você vai mudar esses dados: vai se cadastrar como habitante, ganhar e gastar créditos e trocar itens de dono.
+
+### Tabela `colonia`
+
+| `id` | `nome` | `lider_id` |
+|---|---|---|
+| 1 | Vale Cristal | 1 |
+| 2 | Cratera Rubra | 6 |
+| 3 | Dunas de Prata | 12 |
+
+### Tabela `habitante`
+
+| `id` | `nome` | `colonia_id` | `especie` | `profissao` | `creditos` | `status` |
+|---|---|---|---|---|---|---|
+| 1 | Aurora Nunes | 1 | humano | governante | 950 | amigavel |
+| 2 | Tobias Ferraz | 1 | humano | engenheiro | 280 | amigavel |
+| 3 | Kael Zorn | 1 | zorgoniano | minerador | 410 | amigavel |
+| 4 | Lia Moura | 1 | humano | medico | 520 | amigavel |
+| 5 | Bip-42 | 1 | robo | comerciante | 760 | amigavel |
+| 6 | Vex Draal | 2 | zorgoniano | governante | 1800 | hostil |
+| 7 | Rok Tarn | 2 | zorgoniano | engenheiro | 330 | hostil |
+| 8 | Drone X-9 | 2 | drone | vigia | 0 | hostil |
+| 9 | Drone X-10 | 2 | drone | vigia | 0 | hostil |
+| 10 | Mira Solano | 2 | humano | piloto | 90 | capturado |
+| 11 | Grax | 2 | zorgoniano | minerador | 640 | hostil |
+| 12 | Selene Okafor | 3 | humano | governante | 1100 | amigavel |
+| 13 | Nix Altair | 3 | humano | comerciante | 870 | amigavel |
+| 14 | Unit-7 | 3 | robo | engenheiro | 150 | amigavel |
+| 15 | Zeta Quorn | 3 | zorgoniano | comerciante | 430 | hostil |
+| 16 | Ravi Castelo | 3 | humano | minerador | 220 | amigavel |
+| 17 | Pip | 1 | robo | cozinheiro | 60 | amigavel |
+| 18 | Yara Lunis | 3 | humano | piloto | 310 | hostil |
+| 19 | Oskar Venn | 1 | humano | xerife | 380 | amigavel |
+
+### Tabela `item`
+
+| `nome` | `proprietario_id` |
+|---|---|
+| chave de plasma | *NULL* |
+| bussola quantica | *NULL* |
+| lanterna de fotons | *NULL* |
+| kit de reparo | *NULL* |
+| sucata de titanio | *NULL* |
+| sucata de cobre | *NULL* |
+| cristal de energia | 13 |
+| cristal opaco | 16 |
+| celula de combustivel | 5 |
+| traje termico | 4 |
+| mapa estelar | 12 |
+| chave da cela | 6 |
+| coroa de obsidiana | 6 |
+| escudo de energia | 7 |
+| gerador portatil | 11 |
+| detector de minerais | 3 |
+| radio antigo | 17 |
+| binoculo | 19 |
+
+Uma célula com *NULL* está vazia: o item não tem dono. O Capítulo 1 explica o que isso significa.

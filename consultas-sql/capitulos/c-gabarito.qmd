@@ -1,3 +1,29 @@
 # Gabarito dos exercícios
 
-*[Em produção]*
+As respostas abaixo são uma forma de resolver cada exercício. Nos exercícios com comandos SQL, outras soluções podem estar igualmente corretas: o que importa é que o resultado seja o mesmo. Tente resolver sozinho antes de consultar.
+
+## Capítulo 1
+
+::: {.resposta exercicio="1.1"}
+A tabela `item` tem 18 linhas e 2 colunas (`nome` e `proprietario_id`). A chave primária é `nome`.
+:::
+
+::: {.resposta exercicio="1.2"}
+Consulta (DQL): `SELECT`. Manipulação (DML): `INSERT`, `UPDATE` e `DELETE`. Definição (DDL): `CREATE` e `DROP`.
+:::
+
+::: {.resposta exercicio="1.3"}
+O dono é Nix Altair, que mora nas Dunas de Prata. Caminho: na tabela `item`, a coluna `proprietario_id` do cristal de energia vale 13; na tabela `habitante`, a linha com `id` 13 é Nix Altair, com `colonia_id` igual a 3; na tabela `colonia`, a linha com `id` 3 é Dunas de Prata.
+:::
+
+::: {.resposta exercicio="1.4"}
+O 0 é um valor conhecido: sabemos quantos créditos o Drone X-9 tem, e são zero. O `NULL` indica ausência de valor: a chave de plasma não tem dono, e nenhum número de habitante seria correto ali. Usar 0 no lugar de `NULL` seria afirmar que o dono é o habitante de número 0, que não existe.
+:::
+
+::: {.resposta exercicio="1.5"}
+Na tabela `habitante`, dois habitantes diferentes podem ter o mesmo nome, e então o nome não identificaria cada linha sem ambiguidade. Por isso a tabela usa um número, o `id`. Na tabela `item`, cada item tem um nome diferente de todos os outros, e assim o próprio nome identifica a linha.
+:::
+
+::: {.resposta exercicio="1.6"}
+Sim, nas três colônias o líder mora na colônia que governa. Caminho: para cada linha de `colonia`, pegue o `lider_id`, encontre o habitante com esse `id` e compare o `colonia_id` dele com o `id` da colônia. Vale Cristal (`id` 1) tem `lider_id` 1, Aurora Nunes, com `colonia_id` 1. Cratera Rubra (`id` 2) tem `lider_id` 6, Vex Draal, com `colonia_id` 2. Dunas de Prata (`id` 3) tem `lider_id` 12, Selene Okafor, com `colonia_id` 3.
+:::

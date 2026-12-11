@@ -42,9 +42,9 @@ local function caminho_projeto(rel)
 end
 
 local momentos = {
-  antes = "Antes da consulta",
-  durante = "Durante a consulta",
-  depois = "Depois da consulta",
+  antes = "Antes",
+  durante = "Durante",
+  depois = "Depois",
 }
 
 local function plural(n, s, p) return tostring(n) .. " " .. (n == 1 and s or p) end
@@ -158,7 +158,17 @@ local function Div(div)
   end
 end
 
+-- Tabelas: largura natural das colunas (o Pandoc divide a largura por igual
+-- quando alguma linha do Markdown é longa, o que quebra nomes em duas linhas)
+local function Table(t)
+  if not quarto.doc.is_format("latex") then return nil end
+  for i, spec in ipairs(t.colspecs) do
+    t.colspecs[i] = {spec[1], pandoc.ColWidthDefault}
+  end
+  return t
+end
+
 return {
   {Meta = Meta},
-  {CodeBlock = CodeBlock, Div = Div},
+  {CodeBlock = CodeBlock, Div = Div, Table = Table},
 }

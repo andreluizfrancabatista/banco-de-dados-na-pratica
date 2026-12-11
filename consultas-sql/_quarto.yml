@@ -52,6 +52,7 @@ format:
       - oneside
       - open=any
       - chapterprefix=true
+      - numbers=noenddot
     geometry:
       - a4paper
       - top=25mm
