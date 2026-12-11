@@ -44,6 +44,7 @@ Os bancos de dados que estudamos neste livro são chamados de **bancos de dados 
 
 Veja um trecho da tabela `habitante`:
 
+::: dados
 | `id` | `nome` | `colonia_id` | `especie` | `profissao` | `creditos` | `status` |
 |---|---|---|---|---|---|---|
 | 1 | Aurora Nunes | 1 | humano | governante | 950 | amigavel |
@@ -52,6 +53,7 @@ Veja um trecho da tabela `habitante`:
 | 6 | Vex Draal | 2 | zorgoniano | governante | 1800 | hostil |
 
 : Quatro linhas da tabela `habitante`. A tabela completa está em "O universo de Kalyx". {#tbl-trecho-habitante}
+:::
 
 Cada **coluna** guarda um tipo de dado sobre o assunto da tabela: o nome, a espécie, a profissão. Toda coluna tem um nome, que aparece no cabeçalho. Cada **linha** guarda os dados de um único habitante. Na primeira linha da tabela acima estão todos os dados de Aurora Nunes.
 

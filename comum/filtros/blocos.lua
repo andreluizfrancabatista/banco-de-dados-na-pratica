@@ -10,6 +10,8 @@ No texto (Markdown do Quarto):
   ::: {.missao missoes="1 a 6"}         Missão no jogo
   ::: ia                                IA na prática
   ::: abertura                          Abertura narrativa do capítulo
+  ::: dados                             Tabela com dados do banco, toda na fonte de código
+  ::: {.larguras valores="18,32,50"}    Larguras relativas (%) das colunas da tabela dentro do bloco
   ::: {.resposta exercicio="2.1"}       Resposta no gabarito (apêndice)
 
   ```sql                                só o código
@@ -148,6 +150,19 @@ local function Div(div)
   elseif c:includes("missao") then
     local m = escapar(div.attributes["missoes"] or "")
     return envolver(div, "\\begin{blocomissao}{" .. m .. "}", "\\end{blocomissao}")
+  elseif c:includes("larguras") then
+    -- ::: {.larguras valores="18,32,50"} em volta de uma tabela: larguras relativas das colunas (%)
+    local v = {}
+    for n in (div.attributes["valores"] or ""):gmatch("[%d%.]+") do table.insert(v, tonumber(n) / 100) end
+    return pandoc.walk_block(div, {Table = function(t)
+      for i, spec in ipairs(t.colspecs) do
+        if v[i] then t.colspecs[i] = {spec[1], v[i]} end
+      end
+      return t
+    end}).content
+  elseif c:includes("dados") then
+    -- ::: dados em volta de uma tabela com dados do banco: tudo na fonte de código, como no Resultado
+    return envolver(div, "\\begingroup\\ttfamily\\small", "\\endgroup")
   elseif c:includes("abertura") then
     return envolver(div, "\\begin{abertura}", "\\end{abertura}")
   elseif c:includes("ia") then

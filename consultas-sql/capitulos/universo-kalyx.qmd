@@ -1,6 +1,6 @@
 # O universo de Kalyx {.unnumbered}
 
-Este livro conta uma história em pedaços, um no começo de cada capítulo. Ela é a mesma história do jogo SQL Planet, e você é o protagonista: um astronauta que viaja na nave **Andorinha**, acompanhado por ARIA, o computador de bordo. A viagem não vai terminar como o planejado. A Andorinha cai em **Kalyx**, um planeta distante, e a única ferramenta que resta para voltar para casa é o banco de dados do planeta.
+Este livro conta uma história em partes, uma no começo de cada capítulo. Ela é a mesma história do jogo SQL Planet, e você é o protagonista: um astronauta que viaja na nave **Andorinha**, acompanhado por ARIA, o computador de bordo. A viagem não vai terminar como o planejado. A Andorinha cai em **Kalyx**, um planeta distante, e a única ferramenta que resta para voltar para casa é o banco de dados do planeta.
 
 Esta página apresenta o cenário. Volte a ela sempre que precisar lembrar quem é quem ou o que existe em cada tabela.
 
@@ -10,25 +10,38 @@ Kalyx tem três colônias. O **Vale Cristal** é a mais próxima do local da que
 
 Os habitantes de Kalyx são de quatro espécies: humanos, zorgonianos, robôs e drones. Cada um tem uma profissão, um saldo de créditos (a moeda do planeta) e um status, que diz como ele trata os forasteiros: amigável, hostil ou capturado.
 
+```{=latex}
+\Needspace{140mm}
+```
+
 ## Quem você vai encontrar
 
-- **ARIA**, o computador de bordo da Andorinha. Sobreviveu à queda e se conectou ao banco de dados do planeta. É quem propõe muitas das suas tarefas.
-- **Tobias Ferraz**, engenheiro do Vale Cristal. Talvez consiga consertar a sua nave.
-- **Oskar Venn**, o xerife do Vale Cristal. Ninguém pega nada no vale sem estar registrado no banco de dados.
-- **Bip-42**, um robô comerciante. Compra, vende e fala em bipes.
-- **Aurora Nunes**, governante do Vale Cristal.
-- **Nix Altair**, comerciante das Dunas de Prata.
-- **Mira Solano**, uma piloto que você só vai conhecer mais adiante.
+```{=latex}
+\begin{personagens}
+\cartapersonagem{figuras/personagens/astronauta.png}{Você}{astronauta}{Viajava na Andorinha quando ela caiu em Kalyx. Precisa voltar para casa.}
+\cartapersonagem{figuras/personagens/aria.png}{ARIA}{computador de bordo}{Sobreviveu à queda e se conectou ao banco do planeta. Propõe muitas das suas tarefas.}
+\cartapersonagem{figuras/personagens/tobias.png}{Tobias Ferraz}{engenheiro}{Mora no Vale Cristal. Talvez consiga consertar a sua nave.}
+\cartapersonagem{figuras/personagens/oskar.png}{Oskar Venn}{xerife}{Ninguém pega nada no Vale Cristal sem estar registrado no banco.}
+\cartapersonagem{figuras/personagens/bip.png}{Bip-42}{robô comerciante}{Compra, vende e fala em bipes.}
+\cartapersonagem{figuras/personagens/aurora.png}{Aurora Nunes}{governante}{Governa o Vale Cristal.}
+\cartapersonagem{figuras/personagens/nix.png}{Nix Altair}{comerciante}{Negocia nas Dunas de Prata.}
+\cartapersonagem{figuras/personagens/mira.png}{Mira Solano}{piloto}{Você só vai conhecê-la mais adiante.}
+\end{personagens}
+```
+
+Os retratos são os mesmos personagens do SQL Planet. No jogo, você escolhe a aparência do seu astronauta; o retrato acima é apenas uma das opções.
 
 ## O banco de dados do planeta
 
 O banco de dados de Kalyx tem três tabelas. Elas já existem quando a história começa; você vai consultá-las e alterar os dados, mas não vai criar tabelas novas.
 
+::: {.larguras valores="18,32,50"}
 | Tabela | O que guarda | Colunas |
 |---|---|---|
 | `colonia` | as colônias do planeta | `id`, `nome`, `lider_id` |
 | `habitante` | os habitantes, um por linha | `id`, `nome`, `colonia_id`, `especie`, `profissao`, `creditos`, `status` |
 | `item` | os objetos espalhados pelo planeta | `nome`, `proprietario_id` |
+:::
 
 As tabelas se ligam por números de identificação. A coluna `colonia_id` diz em que colônia o habitante mora; `lider_id` diz qual habitante governa a colônia; `proprietario_id` diz qual habitante é dono do item. O Capítulo 1 explica essas ligações em detalhes.
 
@@ -38,16 +51,27 @@ Um detalhe que evita muitos erros: os **valores** gravados no banco não têm ac
 
 As tabelas abaixo mostram o banco de dados exatamente como ele está quando a Andorinha cai. Ao longo da aventura, você vai mudar esses dados: vai se cadastrar como habitante, ganhar e gastar créditos e trocar itens de dono.
 
+```{=latex}
+\Needspace{45mm}
+```
+
 ### Tabela `colonia`
 
+::: dados
 | `id` | `nome` | `lider_id` |
 |---|---|---|
 | 1 | Vale Cristal | 1 |
 | 2 | Cratera Rubra | 6 |
 | 3 | Dunas de Prata | 12 |
+:::
+
+```{=latex}
+\Needspace{45mm}
+```
 
 ### Tabela `habitante`
 
+::: dados
 | `id` | `nome` | `colonia_id` | `especie` | `profissao` | `creditos` | `status` |
 |---|---|---|---|---|---|---|
 | 1 | Aurora Nunes | 1 | humano | governante | 950 | amigavel |
@@ -69,9 +93,15 @@ As tabelas abaixo mostram o banco de dados exatamente como ele está quando a An
 | 17 | Pip | 1 | robo | cozinheiro | 60 | amigavel |
 | 18 | Yara Lunis | 3 | humano | piloto | 310 | hostil |
 | 19 | Oskar Venn | 1 | humano | xerife | 380 | amigavel |
+:::
+
+```{=latex}
+\Needspace{45mm}
+```
 
 ### Tabela `item`
 
+::: dados
 | `nome` | `proprietario_id` |
 |---|---|
 | chave de plasma | *NULL* |
@@ -92,5 +122,6 @@ As tabelas abaixo mostram o banco de dados exatamente como ele está quando a An
 | detector de minerais | 3 |
 | radio antigo | 17 |
 | binoculo | 19 |
+:::
 
 Uma célula com *NULL* está vazia: o item não tem dono. O Capítulo 1 explica o que isso significa.
