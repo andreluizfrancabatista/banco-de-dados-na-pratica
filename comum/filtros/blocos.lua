@@ -178,7 +178,7 @@ local function Div(div)
     end}).content
   elseif c:includes("dados") then
     -- ::: dados em volta de uma tabela com dados do banco: tudo na fonte de código, como no Resultado
-    return envolver(div, "\\begingroup\\ttfamily\\small\\setlength{\\LTleft}{0pt}\\setlength{\\LTright}{\\fill}", "\\endgroup")
+    return envolver(div, "\\begingroup\\ttfamily\\small\\setlength{\\LTleft}{0pt}\\setlength{\\LTright}{\\fill}\\setlength{\\LTpre}{0pt}", "\\endgroup")
   elseif c:includes("abertura") then
     return envolver(div, "\\begin{abertura}", "\\end{abertura}")
   elseif c:includes("ia") then
