@@ -1,0 +1,25 @@
+{
+  "jogo": "SQL Planet (repositório sql-planet, commit 0e92f15, dez/2026)",
+  "saida": "figuras/capturas",
+  "largura": 1440,
+  "altura": 900,
+  "escala": 2,
+  "css": "#test-banner{display:none !important}",
+  "substituir": [["state.playerName = 'Teste'", "state.playerName = 'Astronauta'"]],
+  "capturas": [
+    {"arquivo": "inicio.png", "espera": "#start-dialog"},
+    {"arquivo": "cap2-missao01.png", "url": "?missao=1", "espera": "#sql-input"},
+    {"arquivo": "cap3-missao07.png", "url": "?missao=7", "espera": "#sql-input"},
+    {"arquivo": "cap4-missao13.png", "url": "?missao=13", "espera": "#sql-input"},
+    {"arquivo": "cap5-missao20.png", "url": "?missao=20", "espera": "#sql-input"},
+    {"arquivo": "cap6-missao28.png", "url": "?missao=28", "espera": "#sql-input"},
+    {"arquivo": "cap7-missao35.png", "url": "?missao=35", "espera": "#sql-input"},
+    {"arquivo": "cap8-missao39.png", "url": "?missao=39", "espera": "#sql-input"},
+    {"arquivo": "final.png", "url": "?missao=42", "pausa_final": 1200},
+    {"arquivo": "modo-livre.png", "url": "?missao=1", "espera": "#sql-input", "pagina_inteira": true,
+     "acoes": [{"clicar": "#btn-sandbox"},
+               {"digitar": ["#sql-input", "SELECT nome, especie FROM habitante WHERE especie = 'robo';"]},
+               {"clicar": "#btn-run"}, {"pausa": 500}]},
+    {"arquivo": "painel-banco.png", "url": "?missao=1", "espera": "#schema", "recorte": {"seletor": "#schema"}}
+  ]
+}

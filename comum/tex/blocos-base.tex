@@ -1,0 +1,77 @@
+% Estrutura comum dos blocos da série "Banco de Dados na prática".
+% As cores e fontes vêm do tema de cada volume (por exemplo, consultas-sql/tema.tex),
+% que precisa definir: corfundo, cortexto, cordestaque, corcodigofundo, corcodigotexto,
+% cordica, corerro, corpense, corexercicio, cormissao, coria, corresultado
+% e as famílias \fontetitulo e \fontesimbolos.
+\usepackage[most]{tcolorbox}
+\usepackage{needspace}
+\tcbuselibrary{skins,breakable}
+
+% Rótulo no alto de cada bloco: símbolo + nome em versalete espaçado
+\newcommand{\rotulobloco}[2]{{\fontetitulo\bfseries\small\addfontfeatures{LetterSpace=6}{\fontesimbolos #1}\hspace{0.5em}\MakeUppercase{#2}}}
+
+% Estilo base: faixa colorida à esquerda, fundo claro, rótulo em cima
+\tcbset{
+  blocobase/.style={
+    enhanced, breakable,
+    colback=#1!7!white, colframe=#1, coltitle=#1!60!black,
+    boxrule=0pt, leftrule=3pt, arc=0pt, outer arc=0pt,
+    left=10pt, right=10pt, top=6pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    attach title to upper, after title={\par\smallskip},
+    fonttitle=\normalfont, fontupper=\normalsize,
+    parbox=false,
+  }
+}
+
+\newtcolorbox{blocodica}{blocobase=cordica,
+  title={\rotulobloco{✦}{Dica}}}
+\newtcolorbox{blocoerro}{blocobase=corerro,
+  title={\rotulobloco{⚠}{Erro comum}}}
+\newtcolorbox{blocopense}[1]{blocobase=corpense,
+  title={\rotulobloco{◐}{Pare e pense}\ifx\relax#1\relax\else\hspace{0.6em}{\fontetitulo\small·\hspace{0.6em}#1}\fi}}
+\newtcolorbox{blocoia}{blocobase=coria,
+  title={\rotulobloco{◈}{IA na prática}}}
+\newtcolorbox{blocomissao}[1]{blocobase=cormissao, leftrule=0pt, boxrule=1.2pt, arc=2mm,
+  colback=cormissao!10!white,
+  title={\rotulobloco{➤}{Missão no jogo}\hfill{\fontetitulo\bfseries\small #1}}}
+
+% Exercícios: numerados por capítulo (Exercício 2.3), com nível de 1 a 3 estrelas
+\newcounter{exercicio}[chapter]
+\renewcommand{\theexercicio}{\thechapter.\arabic{exercicio}}
+\newcommand{\estrelas}[1]{{\fontesimbolos\ifcase#1\or★☆☆\or★★☆\or★★★\fi}}
+\newtcolorbox{caixaexercicio}[1]{blocobase=corexercicio,
+  title={\rotulobloco{✎}{Exercício \theexercicio}\hfill\estrelas{#1}}}
+\newenvironment{blocoexercicio}[1]{\refstepcounter{exercicio}\begin{caixaexercicio}{#1}}{\end{caixaexercicio}}
+
+% Respostas (apêndice de gabarito)
+\newtcolorbox{blocoresposta}[1]{blocobase=corexercicio, colback=white,
+  title={\rotulobloco{✓}{Resposta do exercício #1}}}
+
+% Código SQL: o Pandoc gera o ambiente Shaded; aqui ele vira uma caixa com rótulo
+\renewenvironment{Shaded}{%
+  \begin{tcolorbox}[enhanced, breakable, colback=corcodigofundo, colframe=corcodigofundo,
+    boxrule=0pt, arc=1.5mm, left=10pt, right=10pt, top=8pt, bottom=6pt,
+    before skip=10pt, after skip=10pt,
+    overlay={\node[anchor=north east, inner sep=4pt, font=\fontetitulo\bfseries\scriptsize, text=corcodigotexto!55!corcodigofundo] at (frame.north east) {SQL};}]
+  \color{corcodigotexto}\small}{\end{tcolorbox}}
+
+% Resultado de uma consulta, logo abaixo do código que o gerou
+\newcommand{\resultadoaposcodigo}{\vspace{-8pt}}
+\newcommand{\cabecalhoresultado}[1]{\textbf{#1}}
+\newcommand{\nuloresultado}{{\color{cortexto!45!white}\itshape NULL}}
+\newtcolorbox{resultado}[1]{enhanced, breakable, colback=white, colframe=corresultado,
+  boxrule=0.8pt, arc=1.5mm, left=10pt, right=10pt, top=6pt, bottom=14pt,
+  before skip=0pt, after skip=12pt,
+  fontupper=\ttfamily\small,
+  title={\rotulobloco{▦}{Resultado}}, attach title to upper, after title={\par\smallskip},
+  coltitle=corresultado!70!black, fonttitle=\normalfont,
+  lowerbox=ignored,
+  overlay={\ifx\relax#1\relax\else\node[anchor=south east, inner sep=4pt, font=\fontetitulo\scriptsize, text=corresultado!70!black] at (frame.south east) {#1};\fi}}
+
+% Mensagem de erro devolvida pelo banco
+\newtcolorbox{mensagemerro}{enhanced, colback=corerro!8!white, colframe=corerro,
+  boxrule=0.8pt, arc=1.5mm, left=10pt, right=10pt, top=6pt, bottom=6pt,
+  before skip=0pt, after skip=12pt, fontupper=\ttfamily\small,
+  title={\rotulobloco{⚠}{Mensagem do banco}}, attach title to upper, after title={\par\smallskip},
+  coltitle=corerro!70!black, fonttitle=\normalfont}

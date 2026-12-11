@@ -1,0 +1,56 @@
+% Tema visual do volume "Consultas SQL": paleta e fontes do SQL Planet.
+% Kalyx: noite índigo, cristais do vale e enxofre das dunas.
+\definecolor{kalyxespaco}{HTML}{1B1638}
+\definecolor{kalyxcasco}{HTML}{251F4D}
+\definecolor{kalyxlinha}{HTML}{433A85}
+\definecolor{kalyxestrela}{HTML}{ECE8FF}
+\definecolor{kalyxapagado}{HTML}{A9A2D6}
+\definecolor{kalyxcristal}{HTML}{2BA89A}   % cristal escurecido para ler bem em fundo branco
+\definecolor{kalyxenxofre}{HTML}{D99A1E}   % enxofre escurecido
+\definecolor{kalyxalerta}{HTML}{E0604E}
+\definecolor{kalyxok}{HTML}{3FA65A}
+
+% Nomes usados pela estrutura comum (comum/tex/blocos-base.tex)
+\colorlet{cortexto}{kalyxespaco}
+\colorlet{cordestaque}{kalyxcristal}
+\colorlet{corcodigofundo}{kalyxespaco}
+\colorlet{corcodigotexto}{kalyxestrela}
+\colorlet{cordica}{kalyxcristal}
+\colorlet{corerro}{kalyxalerta}
+\colorlet{corpense}{kalyxlinha}
+\colorlet{corexercicio}{kalyxcasco}
+\colorlet{cormissao}{kalyxenxofre}
+\colorlet{coria}{kalyxok}
+\colorlet{corresultado}{kalyxcristal}
+
+% Fontes do jogo: Chakra Petch (títulos), Atkinson Hyperlegible (texto), JetBrains Mono (código)
+\newfontfamily\fontetitulo{Chakra Petch}[UprightFont=*-Medium, BoldFont=*-Bold]
+\newfontfamily\fontesimbolos{DejaVu Sans}
+
+\input{../comum/tex/blocos-base.tex}
+
+% Títulos
+\setkomafont{disposition}{\fontetitulo\bfseries\color{kalyxespaco}}
+\setkomafont{chapter}{\fontetitulo\bfseries\Huge\color{kalyxespaco}}
+\setkomafont{chapterprefix}{\fontetitulo\bfseries\large\color{kalyxcristal}}
+\setkomafont{section}{\fontetitulo\bfseries\Large\color{kalyxespaco}}
+\setkomafont{subsection}{\fontetitulo\bfseries\large\color{kalyxlinha}}
+\setkomafont{part}{\fontetitulo\bfseries\Huge\color{kalyxespaco}}
+\setkomafont{pageheadfoot}{\fontetitulo\small\color{kalyxapagado!70!black}}
+\setkomafont{pagenumber}{\fontetitulo\bfseries\small\color{kalyxespaco}}
+\renewcommand*{\chapterformat}{\MakeUppercase{Capítulo}~\thechapter\autodot\par\vspace{2mm}}
+\RedeclareSectionCommand[beforeskip=0pt, afterskip=14mm]{chapter}
+\renewcommand*{\chapterheadstartvskip}{\vspace*{6mm}}
+\renewcommand*{\chapterheadendvskip}{\vspace{4mm}{\color{kalyxcristal}\rule{25mm}{2.5pt}}\par\vspace{10mm}}
+
+% Abertura narrativa de capítulo (fala em segunda pessoa, como no jogo)
+\newtcolorbox{abertura}{enhanced, colback=kalyxespaco, colframe=kalyxespaco, coltext=kalyxestrela,
+  boxrule=0pt, arc=2mm, left=14pt, right=14pt, top=10pt, bottom=10pt, before skip=4pt, after skip=14pt,
+  fontupper=\itshape}
+
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\raggedbottom
+\renewcommand{\maketitle}{}
+\usepackage{pdfpages}

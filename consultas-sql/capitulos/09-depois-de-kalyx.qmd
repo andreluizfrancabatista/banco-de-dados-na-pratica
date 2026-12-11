@@ -1,0 +1,33 @@
+# Depois de Kalyx: SQL no mundo real
+
+::: abertura
+*[Abertura narrativa em produção]*
+:::
+
+## Objetivos do capítulo
+
+*[Em produção]*
+
+## O SQLite do jogo e outros bancos
+
+*[Em produção]*
+
+## Instalando um banco de verdade
+
+*[Em produção]*
+
+## O que vem depois
+
+*[Em produção]*
+
+## Próxima parada: a colônia Vega-3
+
+*[Em produção]*
+
+## Exercícios
+
+*[Em produção]*
+
+## Resumo do capítulo
+
+*[Em produção]*

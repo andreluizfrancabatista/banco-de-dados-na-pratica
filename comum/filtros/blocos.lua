@@ -1,0 +1,164 @@
+--[[
+Blocos especiais da série "Banco de Dados na prática".
+
+No texto (Markdown do Quarto):
+
+  ::: dica                              Dica
+  ::: erro-comum                        Erro comum
+  ::: {.pare-e-pense momento="antes"}   Pare e pense (antes | durante | depois), do Ciclo Reflexivo de Programação
+  ::: {.exercicio nivel="2"}            Exercício com nível de 1 a 3 (numerado por capítulo)
+  ::: {.missao missoes="1 a 6"}         Missão no jogo
+  ::: ia                                IA na prática
+  ::: abertura                          Abertura narrativa do capítulo
+  ::: {.resposta exercicio="2.1"}       Resposta no gabarito (apêndice)
+
+  ```sql                                só o código
+  ```{.sql .resultado}                  código + resultado gerado executando o comando
+  ```{.sql .resultado linhas="5"}       mostra no máximo 5 linhas do resultado
+
+O resultado é calculado na hora da renderização: o comando roda num banco novo, criado
+pelo script indicado em `banco-inicial` no _quarto.yml do volume (o mesmo banco do jogo).
+Assim o livro nunca mostra um resultado inventado ou desatualizado.
+
+A aparência de cada bloco (cores, fontes) é definida no tema de cada volume;
+a estrutura (nomes, ordem, rótulos) é a mesma em toda a série.
+]]
+
+local banco_inicial = nil
+
+local function latex(s) return pandoc.RawBlock("latex", s) end
+
+local function escapar(s)
+  s = s:gsub("\\", "\\textbackslash{}")
+  s = s:gsub("([%%&#_%$%{%}])", "\\%1")
+  s = s:gsub("%^", "\\^{}")
+  s = s:gsub("~", "\\textasciitilde{}")
+  return s
+end
+
+local function caminho_projeto(rel)
+  local base = (quarto.project and quarto.project.directory) or "."
+  return pandoc.path.join({base, rel})
+end
+
+local momentos = {
+  antes = "Antes da consulta",
+  durante = "Durante a consulta",
+  depois = "Depois da consulta",
+}
+
+local function plural(n, s, p) return tostring(n) .. " " .. (n == 1 and s or p) end
+
+local function executar(sql)
+  if not banco_inicial then
+    return nil, "banco-inicial não definido no _quarto.yml"
+  end
+  local script = caminho_projeto("../comum/ferramentas/executar_sql.py")
+  local ok, saida = pcall(pandoc.pipe, "python3", {script, caminho_projeto(banco_inicial)}, sql)
+  if not ok then return nil, tostring(saida) end
+  return pandoc.json.decode(saida, false)
+end
+
+local function tabela_resultado(r, limite)
+  local cols = r.colunas
+  local total = #r.linhas
+  local mostrar = total
+  if limite and limite < total then mostrar = limite end
+  local spec = string.rep("l", #cols)
+  local t = {}
+  table.insert(t, "\\begin{tabular}{" .. spec .. "}")
+  local cab = {}
+  for _, c in ipairs(cols) do table.insert(cab, "\\cabecalhoresultado{" .. escapar(c) .. "}") end
+  table.insert(t, table.concat(cab, " & ") .. " \\\\ \\hline")
+  for i = 1, mostrar do
+    local cel = {}
+    for _, v in ipairs(r.linhas[i]) do
+      if v == "NULL" then
+        table.insert(cel, "\\nuloresultado")
+      else
+        table.insert(cel, escapar(v))
+      end
+    end
+    table.insert(t, table.concat(cel, " & ") .. " \\\\")
+  end
+  table.insert(t, "\\end{tabular}")
+  local rodape = plural(total, "linha", "linhas")
+  if mostrar < total then
+    rodape = "mostrando " .. mostrar .. " de " .. total .. " linhas"
+  end
+  return table.concat(t, "\n"), rodape
+end
+
+local function bloco_resultado(r, limite)
+  if r.erro then
+    return latex("\\begin{mensagemerro}" .. escapar(r.erro) .. "\\end{mensagemerro}")
+  end
+  if #r.colunas == 0 then
+    local n = r.alteradas or 0
+    return latex("\\begin{resultado}{}\\textit{" ..
+      plural(n, "linha alterada", "linhas alteradas") .. "}\\end{resultado}")
+  end
+  if #r.linhas == 0 then
+    return latex("\\begin{resultado}{0 linhas}\\textit{(nenhuma linha)}\\end{resultado}")
+  end
+  local tab, rodape = tabela_resultado(r, limite)
+  return latex("\\begin{resultado}{" .. rodape .. "}\n" .. tab .. "\n\\end{resultado}")
+end
+
+local function Meta(m)
+  if m["banco-inicial"] then
+    banco_inicial = pandoc.utils.stringify(m["banco-inicial"])
+  end
+end
+
+local function CodeBlock(el)
+  if not el.classes:includes("resultado") then return nil end
+  if not quarto.doc.is_format("latex") then return nil end
+  local limite = tonumber(el.attributes["linhas"])
+  el.classes = el.classes:filter(function(c) return c ~= "resultado" end)
+  el.attributes["linhas"] = nil
+  local r, erro = executar(el.text)
+  if not r then
+    io.stderr:write("[blocos.lua] falha ao executar SQL: " .. tostring(erro) .. "\n")
+    return {el, latex("\\begin{mensagemerro}Falha ao gerar o resultado.\\end{mensagemerro}")}
+  end
+  return {el, latex("\\resultadoaposcodigo"), bloco_resultado(r, limite)}
+end
+
+local function envolver(div, inicio, fim)
+  local blocos = {latex(inicio)}
+  for _, b in ipairs(div.content) do table.insert(blocos, b) end
+  table.insert(blocos, latex(fim))
+  return blocos
+end
+
+local function Div(div)
+  if not quarto.doc.is_format("latex") then return nil end
+  local c = div.classes
+  if c:includes("dica") then
+    return envolver(div, "\\begin{blocodica}", "\\end{blocodica}")
+  elseif c:includes("erro-comum") then
+    return envolver(div, "\\begin{blocoerro}", "\\end{blocoerro}")
+  elseif c:includes("pare-e-pense") then
+    local m = momentos[div.attributes["momento"] or ""] or ""
+    return envolver(div, "\\begin{blocopense}{" .. m .. "}", "\\end{blocopense}")
+  elseif c:includes("exercicio") then
+    local n = tonumber(div.attributes["nivel"]) or 1
+    return envolver(div, "\\begin{blocoexercicio}{" .. n .. "}", "\\end{blocoexercicio}")
+  elseif c:includes("missao") then
+    local m = escapar(div.attributes["missoes"] or "")
+    return envolver(div, "\\begin{blocomissao}{" .. m .. "}", "\\end{blocomissao}")
+  elseif c:includes("abertura") then
+    return envolver(div, "\\begin{abertura}", "\\end{abertura}")
+  elseif c:includes("ia") then
+    return envolver(div, "\\begin{blocoia}", "\\end{blocoia}")
+  elseif c:includes("resposta") then
+    local e = escapar(div.attributes["exercicio"] or "")
+    return envolver(div, "\\begin{blocoresposta}{" .. e .. "}", "\\end{blocoresposta}")
+  end
+end
+
+return {
+  {Meta = Meta},
+  {CodeBlock = CodeBlock, Div = Div},
+}

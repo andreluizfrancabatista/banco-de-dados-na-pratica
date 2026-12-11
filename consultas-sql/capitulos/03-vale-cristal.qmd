@@ -1,0 +1,35 @@
+# Vale Cristal
+
+::: abertura
+*[Abertura narrativa em produção]*
+:::
+
+## Objetivos do capítulo
+
+*[Em produção]*
+
+## Campos vazios: IS NULL e IS NOT NULL
+
+*[Em produção]*
+
+## Criando linhas: INSERT
+
+*[Em produção]*
+
+## Alterando linhas: UPDATE
+
+*[Em produção]*
+
+## Exercícios
+
+*[Em produção]*
+
+## Missão no jogo
+
+::: {.missao missoes="Missões 7 a 12"}
+*[Em produção]*
+:::
+
+## Resumo do capítulo
+
+*[Em produção]*

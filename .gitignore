@@ -1,0 +1,6 @@
+_livro/
+*.log
+*.aux
+*.toc
+.quarto/
+__pycache__/

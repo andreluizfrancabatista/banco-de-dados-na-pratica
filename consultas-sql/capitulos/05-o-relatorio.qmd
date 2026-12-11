@@ -1,0 +1,47 @@
+# O relatório
+
+::: abertura
+*[Abertura narrativa em produção]*
+:::
+
+## Objetivos do capítulo
+
+*[Em produção]*
+
+## Contando linhas: COUNT
+
+*[Em produção]*
+
+## Somando e calculando médias: SUM e AVG
+
+*[Em produção]*
+
+## Maior e menor valor: MAX e MIN
+
+*[Em produção]*
+
+## Agrupando: GROUP BY
+
+*[Em produção]*
+
+## Filtrando grupos: HAVING
+
+*[Em produção]*
+
+## WHERE ou HAVING?
+
+*[Em produção]*
+
+## Exercícios
+
+*[Em produção]*
+
+## Missão no jogo
+
+::: {.missao missoes="Missões 20 a 27"}
+*[Em produção]*
+:::
+
+## Resumo do capítulo
+
+*[Em produção]*

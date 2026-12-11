@@ -1,0 +1,89 @@
+# Convenções usadas neste livro {.unnumbered}
+
+Este livro usa alguns blocos especiais para separar o que é explicação, o que é código, o que é prática e o que é hora de jogar. Cada bloco tem sempre a mesma cor e o mesmo símbolo, do primeiro ao último capítulo. Vale a pena conhecê-los antes de começar.
+
+## Texto, comandos e nomes
+
+No meio do texto, palavras da linguagem SQL, nomes de tabelas e nomes de colunas aparecem em fonte de largura fixa: `SELECT`, `habitante`, `colonia_id`. Os comandos SQL aparecem em letras maiúsculas para ficarem fáceis de reconhecer, mas o banco de dados aceita também letras minúsculas.
+
+## Código SQL
+
+Os comandos que você pode digitar aparecem numa caixa escura, parecida com o terminal do jogo, com o rótulo SQL no canto:
+
+```sql
+SELECT nome, profissao FROM habitante;
+```
+
+As cores ajudam a ler o comando: palavras da linguagem em amarelo, textos entre aspas em verde-água, números em salmão.
+
+## Resultado
+
+Quando um comando devolve dados, o resultado aparece logo abaixo do código, numa caixa branca com o rótulo Resultado. No canto inferior aparece quantas linhas o banco devolveu:
+
+```{.sql .resultado}
+SELECT nome, profissao FROM habitante WHERE especie = 'robo';
+```
+
+Todos os resultados deste livro foram gerados executando o comando no mesmo banco de dados que você encontra no início do jogo. Por isso, se você digitar o comando no modo livre do SQL Planet logo no começo da aventura, deve ver o mesmo resultado. Mais adiante no jogo, os dados mudam (habitantes ganham créditos, itens trocam de dono), e alguns resultados podem ficar um pouco diferentes.
+
+Quando o resultado é muito longo, o livro mostra só as primeiras linhas e avisa quantas existem no total:
+
+```{.sql .resultado linhas="4"}
+SELECT nome, creditos FROM habitante;
+```
+
+Um campo vazio aparece como *NULL*, em cinza.
+
+## Mensagem do banco
+
+Quando um comando tem um erro, o banco não devolve dados: devolve uma mensagem explicando o problema. No livro, ela aparece numa caixa vermelha:
+
+```{.sql .resultado}
+SELECT nome, idade FROM habitante;
+```
+
+As mensagens do banco são escritas em inglês. O Apêndice B traduz e explica as mais comuns.
+
+## Dica
+
+::: dica
+Uma dica é um atalho, um cuidado ou uma forma mais fácil de fazer alguma coisa. Por exemplo: no painel do banco de dados do jogo, um clique no nome de uma tabela ou coluna escreve esse nome no terminal para você.
+:::
+
+## Erro comum
+
+::: erro-comum
+Um erro comum mostra um engano que muitos estudantes cometem, por que ele acontece e como corrigir. Por exemplo: escrever um texto sem aspas, como em `WHERE especie = robo`. Sem as aspas, o banco entende `robo` como o nome de uma coluna, e não como um valor.
+:::
+
+## Pare e pense
+
+::: {.pare-e-pense momento="antes"}
+Um bloco Pare e pense pede que você pare a leitura por um instante e pense sobre o seu próprio jeito de resolver o problema. As perguntas seguem o Ciclo Reflexivo de Programação (BATISTA, 2027), que organiza a reflexão em três momentos: antes, durante e depois de escrever o comando. O momento aparece ao lado do título do bloco.
+
+Por exemplo, antes de escrever uma consulta: que tabela tem a informação que eu procuro? Como vou saber se o resultado está certo?
+:::
+
+## Exercício
+
+::: {.exercicio nivel="1"}
+Os exercícios aparecem no fim de cada capítulo, numerados pelo capítulo (o Exercício 2.3 é o terceiro exercício do Capítulo 2). As estrelas indicam a dificuldade: uma estrela para aplicar diretamente o que foi explicado, duas para combinar ideias e três para desafios. As respostas estão no Apêndice C. Faça os exercícios no modo livre do SQL Planet, que não altera o seu progresso no jogo.
+:::
+
+## IA na prática
+
+::: ia
+Este bloco mostra como uma inteligência artificial generativa pode ajudar a estudar SQL, e também onde ela erra. Uma IA pode escrever uma consulta que parece correta e devolve o resultado errado. Por isso, a regra deste livro é: use a IA só para aquilo que você consegue conferir.
+:::
+
+## Missão no jogo
+
+::: {.missao missoes="Missões 1 a 6"}
+No fim de cada capítulo, este bloco indica quais missões do SQL Planet usam o que você acabou de estudar. O jogo está em <https://andrebatista.dev.br/sql-planet/>. Ele funciona no navegador, sem instalação e sem cadastro, e salva o seu progresso no próprio computador.
+:::
+
+## Imagens do jogo
+
+![O modo livre do SQL Planet, onde você pode fazer os exercícios deste livro sem alterar o seu progresso no jogo.](../figuras/capturas/modo-livre.png){width=100%}
+
+As imagens das telas do SQL Planet foram capturadas da versão do jogo de dezembro de 2026. Se a aparência do jogo mudar um pouco em versões futuras, as missões e os comandos continuam os mesmos.

@@ -1,0 +1,43 @@
+# A queda
+
+::: abertura
+*[Abertura narrativa em produção]*
+:::
+
+## Objetivos do capítulo
+
+*[Em produção]*
+
+## Mostrando uma tabela inteira: SELECT *
+
+*[Em produção]*
+
+## Escolhendo colunas
+
+*[Em produção]*
+
+## Eliminando repetições: DISTINCT
+
+*[Em produção]*
+
+## Filtrando linhas: WHERE
+
+*[Em produção]*
+
+## Combinando condições: AND
+
+*[Em produção]*
+
+## Exercícios
+
+*[Em produção]*
+
+## Missão no jogo
+
+::: {.missao missoes="Missões 1 a 6"}
+*[Em produção]*
+:::
+
+## Resumo do capítulo
+
+*[Em produção]*

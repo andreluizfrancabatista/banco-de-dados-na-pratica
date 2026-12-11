@@ -1,0 +1,86 @@
+# Banco de Dados na prática: Consultas SQL
+# Renderizar (a partir da raiz do repositório):  quarto render consultas-sql
+# Saída: consultas-sql/_livro/consultas-sql.pdf
+project:
+  type: book
+  output-dir: _livro
+
+lang: pt-BR
+
+# Banco usado para gerar os blocos "Resultado": o mesmo banco inicial do SQL Planet
+# (copiado de public/js/content/pt-BR/seed.js; veja dados/LEIAME.md)
+banco-inicial: dados/kalyx.sql
+
+book:
+  title: "Banco de Dados na prática"
+  subtitle: "Consultas SQL"
+  author: "André Luiz França Batista"
+  date: "2027"
+  output-file: "consultas-sql"
+  chapters:
+    - index.qmd
+    - capitulos/como-usar.qmd
+    - capitulos/convencoes.qmd
+    - capitulos/universo-kalyx.qmd
+    - capitulos/01-antes-da-queda.qmd
+    - capitulos/02-a-queda.qmd
+    - capitulos/03-vale-cristal.qmd
+    - capitulos/04-negocios.qmd
+    - capitulos/05-o-relatorio.qmd
+    - capitulos/06-pecas-e-pilotos.qmd
+    - capitulos/07-o-resgate.qmd
+    - capitulos/08-decolagem.qmd
+    - capitulos/09-depois-de-kalyx.qmd
+    - capitulos/referencias.qmd
+  appendices:
+    - capitulos/a-referencia-rapida.qmd
+    - capitulos/b-mensagens-de-erro.qmd
+    - capitulos/c-gabarito.qmd
+    - capitulos/d-glossario.qmd
+
+filters:
+  - ../comum/filtros/blocos.lua
+
+number-sections: true
+
+format:
+  pdf:
+    documentclass: scrbook
+    classoption:
+      - paper=a4
+      - fontsize=11pt
+      - oneside
+      - open=any
+      - chapterprefix=true
+    geometry:
+      - a4paper
+      - top=25mm
+      - bottom=25mm
+      - left=25mm
+      - right=25mm
+    pdf-engine: xelatex
+    mainfont: "Atkinson Hyperlegible"
+    monofont: "JetBrains Mono"
+    monofontoptions:
+      - Scale=0.92
+    linestretch: 1.15
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: "black"
+    urlcolor: "black"
+    highlight-style: kalyx.theme
+    fig-pos: "H"
+    include-in-header: tema.tex
+    include-before-body: pre-textuais.tex
+    latex-auto-install: false
+
+crossref:
+  chapters: true
+  fig-title: "Figura"
+  tbl-title: "Tabela"
+
+language:
+  toc-title-document: "Sumário"
+  crossref-ch-prefix: "Capítulo"
+  section-title-appendices: "Apêndices"

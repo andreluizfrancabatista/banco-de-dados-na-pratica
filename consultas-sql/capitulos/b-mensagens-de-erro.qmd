@@ -1,0 +1,3 @@
+# Mensagens de erro comuns
+
+*[Em produção]*

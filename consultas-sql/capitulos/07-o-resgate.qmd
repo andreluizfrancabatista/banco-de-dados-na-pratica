@@ -1,0 +1,35 @@
+# O resgate
+
+::: abertura
+*[Abertura narrativa em produção]*
+:::
+
+## Objetivos do capítulo
+
+*[Em produção]*
+
+## Apagando linhas: DELETE
+
+*[Em produção]*
+
+## Alterando várias colunas de uma vez
+
+*[Em produção]*
+
+## O que acontece com quem apontava para a linha apagada
+
+*[Em produção]*
+
+## Exercícios
+
+*[Em produção]*
+
+## Missão no jogo
+
+::: {.missao missoes="Missões 35 a 38"}
+*[Em produção]*
+:::
+
+## Resumo do capítulo
+
+*[Em produção]*

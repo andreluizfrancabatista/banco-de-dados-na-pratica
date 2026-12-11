@@ -1,0 +1,55 @@
+# Antes da queda: o que é um banco de dados
+
+::: abertura
+*[Abertura narrativa em produção]*
+:::
+
+## Objetivos do capítulo
+
+*[Em produção]*
+
+## Dados e informação
+
+*[Em produção]*
+
+## Banco de dados e SGBD
+
+*[Em produção]*
+
+## Tabelas, linhas e colunas
+
+*[Em produção]*
+
+## Tipos de dados
+
+*[Em produção]*
+
+## Chave primária e chave estrangeira
+
+*[Em produção]*
+
+## O valor NULL
+
+*[Em produção]*
+
+## O que é SQL e como os comandos se dividem
+
+*[Em produção]*
+
+## O banco de Kalyx: colonia, habitante e item
+
+*[Em produção]*
+
+## Exercícios
+
+*[Em produção]*
+
+## Missão no jogo
+
+::: {.missao missoes="Exploração"}
+Abrir o jogo, explorar o painel do banco e o modo livre. *[Em produção]*
+:::
+
+## Resumo do capítulo
+
+*[Em produção]*
