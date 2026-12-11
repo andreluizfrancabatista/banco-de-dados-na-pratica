@@ -1,33 +1,150 @@
 # Depois de Kalyx: SQL no mundo real
 
 ::: abertura
-*[Abertura narrativa em produção]*
+O propulsor ruge, Mira assume os controles e a Andorinha atravessa o cinturão de asteroides. Kalyx fica para trás, cada vez menor na janela. ARIA quebra o silêncio: "Bom trabalho. Mas você sabe que os bancos de dados lá fora não são todos iguais ao de Kalyx, não sabe?" Antes que você responda, um sinal fraco chega pelo rádio. Vem de uma colônia chamada Vega-3.
 :::
 
 ## Objetivos do capítulo
 
-*[Em produção]*
+Ao terminar este capítulo, você será capaz de:
+
+- reconhecer as principais diferenças entre o SQLite do jogo e outros SGBDs;
+- instalar um SGBD no seu computador e recriar nele o banco de Kalyx;
+- conhecer os próximos assuntos de estudo: `LEFT JOIN`, subconsultas, `UNION`, criação de tabelas, transações e índices;
+- saber onde continuar estudando.
 
 ## O SQLite do jogo e outros bancos
 
-*[Em produção]*
+Tudo o que você aprendeu neste livro faz parte do padrão da linguagem SQL e funciona, com poucas mudanças, em qualquer SGBD relacional. As diferenças aparecem nos detalhes. Os SGBDs mais usados, além do SQLite, são o MySQL, o MariaDB (um derivado do MySQL), o PostgreSQL, o SQL Server e o Oracle.
+
+O quadro abaixo mostra as diferenças que você tem mais chance de encontrar.
+
+::: {.larguras valores="20,30,50"}
+| Assunto | SQLite (o jogo) | Outros SGBDs |
+|---|---|---|
+| Primeiras linhas | `LIMIT 3` | `LIMIT 3` no MySQL e no PostgreSQL; `TOP 3` no SQL Server; `FETCH FIRST 3 ROWS ONLY` no padrão e no Oracle |
+| Tipos de dados | poucos e flexíveis: `INTEGER`, `TEXT`, `REAL` | muitos e rígidos: `INT`, `VARCHAR(50)`, `DECIMAL(10,2)`, `DATE`, `BOOLEAN` |
+| `id` automático | `AUTOINCREMENT` | `AUTO_INCREMENT` no MySQL; `SERIAL` ou `IDENTITY` no PostgreSQL |
+| `LIKE` com maiúsculas | não diferencia | o PostgreSQL diferencia (e tem `ILIKE`, que não diferencia) |
+| Coluna fora do `GROUP BY` | aceita e escolhe um valor qualquer | PostgreSQL e versões recentes do MySQL recusam |
+| Chaves estrangeiras | só são verificadas quando ativadas | verificadas sempre que declaradas |
+
+: Diferenças comuns entre o SQLite e outros SGBDs. {#tbl-diferencas-sgbd}
+:::
+
+Uma consequência prática: uma consulta escrita para o SQL Planet quase sempre funciona no MySQL ou no PostgreSQL. Quando não funcionar, a mensagem de erro costuma apontar exatamente para um desses detalhes.
+
+::: dica
+Cada SGBD tem a sua documentação oficial, com todos os comandos e exemplos. Quando um comando funcionar num banco e não em outro, a documentação do banco que você está usando é o melhor lugar para procurar a resposta.
+:::
 
 ## Instalando um banco de verdade
 
-*[Em produção]*
+O jeito mais simples de continuar praticando fora do jogo é usar o próprio SQLite, agora no seu computador. O programa **DB Browser for SQLite** (<https://sqlitebrowser.org>) é gratuito, funciona no Windows, no macOS e no Linux e tem uma interface gráfica parecida com o painel do SQL Planet: você vê as tabelas, as colunas e os dados, e executa comandos numa aba própria.
+
+Para recriar o banco de Kalyx:
+
+1. Instale o DB Browser for SQLite e abra o programa.
+2. Crie um banco novo (menu Arquivo, opção Novo banco de dados) e salve-o com o nome `kalyx.db`.
+3. Baixe o script que cria as tabelas e os dados de Kalyx: <https://github.com/andreluizfrancabatista/banco-de-dados-na-pratica/blob/main/consultas-sql/dados/kalyx.sql>.
+4. Abra a aba de execução de SQL, cole o conteúdo do script e execute.
+5. Salve as alterações. Agora você tem o banco do início da aventura no seu computador, e ele não é apagado quando você fecha o programa.
+
+O script é o mesmo que o SQL Planet usa para criar o banco no navegador. Lendo o arquivo, você verá os comandos `CREATE TABLE` de cada tabela e um `INSERT` para cada linha de dados.
+
+Quando quiser conhecer um SGBD maior, o PostgreSQL e o MySQL têm instaladores gratuitos nos seus sites oficiais. Existem também sites que executam SQL no navegador, em vários SGBDs diferentes, sem instalar nada.
+
+::: {.pare-e-pense momento="antes"}
+Antes de estudar os assuntos da próxima seção, pergunte a você mesmo: o que eu já sei que pode me ajudar? O `LEFT JOIN` é um parente do `JOIN`; a subconsulta é uma consulta como as que você já escreve, só que dentro de outra. Aprender algo novo fica mais fácil quando você encontra a ponte com o que já sabe.
+:::
 
 ## O que vem depois
 
-*[Em produção]*
+Este livro cobriu o essencial para consultar e alterar um banco de dados. Os assuntos abaixo são os próximos passos naturais. Aqui eles aparecem só como uma apresentação rápida.
+
+### LEFT JOIN
+
+No Capítulo 6, os itens sem dono não apareciam no `JOIN`. O `LEFT JOIN` mantém **todas** as linhas da tabela da esquerda, mesmo as que não têm par na outra tabela. Onde não há par, as colunas da outra tabela vêm com `NULL`:
+
+```{.sql .resultado linhas="8"}
+SELECT i.nome AS item, h.nome AS dono
+FROM item AS i LEFT JOIN habitante AS h ON i.proprietario_id = h.id;
+```
+
+### Subconsultas
+
+Uma subconsulta é um `SELECT` dentro de outro comando, entre parênteses. Quais habitantes têm mais créditos do que a média do planeta?
+
+```{.sql .resultado}
+SELECT nome, creditos FROM habitante
+WHERE creditos > (SELECT AVG(creditos) FROM habitante)
+ORDER BY creditos DESC;
+```
+
+O banco executa primeiro a subconsulta, que calcula a média, e usa o resultado na condição da consulta principal. Sem subconsulta, seriam necessárias duas consultas e uma anotação no papel.
+
+### UNION
+
+`UNION` junta os resultados de duas consultas numa lista só, eliminando as repetições. As duas consultas precisam devolver o mesmo número de colunas:
+
+```{.sql .resultado}
+SELECT nome FROM colonia
+UNION
+SELECT nome FROM habitante WHERE profissao = 'governante';
+```
+
+### Criação de tabelas, transações e índices
+
+Três assuntos completam o estudo de SQL:
+
+- **Criação de tabelas (DDL):** os comandos `CREATE TABLE`, `ALTER TABLE` e `DROP TABLE`, com tipos de dados, chaves primárias e chaves estrangeiras declaradas com `FOREIGN KEY`. Você viu um `CREATE TABLE` no Capítulo 1.
+- **Transações:** um grupo de comandos que acontece por inteiro ou não acontece. Com `BEGIN`, `COMMIT` e `ROLLBACK`, é possível, por exemplo, desfazer um `DELETE` errado antes de confirmá-lo.
+- **Índices:** estruturas que o SGBD cria para encontrar linhas mais depressa, como o índice remissivo de um livro. Em tabelas com milhões de linhas, eles fazem a diferença entre uma consulta instantânea e uma consulta lenta.
+
+E há uma pergunta que vem antes de tudo isso: como decidir quais tabelas um banco deve ter? É o assunto do projeto de banco de dados, que inclui a normalização.
 
 ## Próxima parada: a colônia Vega-3
 
-*[Em produção]*
+O sinal que a Andorinha recebeu vem da colônia Vega-3. Quem pede ajuda é Ravi, um engenheiro. Se o nome parece familiar, é porque Ravi Castelo já morou em Kalyx: era minerador nas Dunas de Prata, antes de partir para uma colônia nova em busca de trabalho. Agora ele está em apuros. O banco de dados da Vega-3 foi mal projetado: os suprimentos aparecem duplicados, os módulos somem e o oxigênio tem dois valores ao mesmo tempo.
+
+Consultar um banco bem projetado, como o de Kalyx, é o que você aprendeu neste livro. Consertar um banco mal projetado é outra habilidade: a **normalização**. Ela é o assunto do volume *Banco de Dados na prática: Normalização*, que acompanha o jogo Normaliza Aí (<https://andrebatista.dev.br/normaliza-ai/>). Os dois volumes são independentes: você pode lê-los em qualquer ordem.
+
+::: ia
+Peça a uma IA generativa que traduza uma das consultas do Capítulo 4 com `LIMIT` para o SQL Server. Ela provavelmente vai trocar o `LIMIT` por `TOP`. Agora pergunte se a tradução está certa e como você poderia confirmar sem confiar só nela. As respostas boas citam a documentação oficial ou sugerem testar a consulta no próprio SGBD. Essa é também a melhor regra para você: diante de uma diferença entre SGBDs, a palavra final é da documentação e do teste.
+:::
 
 ## Exercícios
 
-*[Em produção]*
+Os exercícios 9.3 e 9.4 podem ser feitos no modo livre do SQL Planet, que aceita `LEFT JOIN` e subconsultas.
+
+::: {.exercicio nivel="1"}
+Reescreva a consulta abaixo para o SQL Server, que não aceita `LIMIT`.
+
+```sql
+SELECT nome, creditos FROM habitante ORDER BY creditos DESC LIMIT 3;
+```
+:::
+
+::: {.exercicio nivel="1"}
+Instale o DB Browser for SQLite, crie o banco de Kalyx com o script indicado neste capítulo e confira quantos habitantes há na tabela `habitante`.
+:::
+
+::: {.exercicio nivel="2"}
+Liste o nome de todas as colônias e o nome dos robôs que moram nelas, incluindo as colônias que não têm nenhum robô.
+:::
+
+::: {.exercicio nivel="2"}
+Usando uma subconsulta, liste os zorgonianos que têm mais créditos do que a média dos zorgonianos.
+:::
+
+::: {.exercicio nivel="3"}
+Num banco PostgreSQL com as mesmas tabelas de Kalyx, a coluna `colonia.lider_id` foi declarada como chave estrangeira com `FOREIGN KEY`. Explique o que aconteceria com o comando `DELETE FROM habitante WHERE nome = 'Selene Okafor';`, e compare com o que aconteceu no Capítulo 7.
+:::
 
 ## Resumo do capítulo
 
-*[Em produção]*
+- O SQL é um padrão: o que você aprendeu funciona, com poucas mudanças, em qualquer SGBD relacional.
+- As diferenças mais comuns entre SGBDs estão em `LIMIT`, nos tipos de dados, no `id` automático, no `LIKE` e na verificação de chaves estrangeiras.
+- O DB Browser for SQLite permite recriar o banco de Kalyx no seu computador.
+- `LEFT JOIN` mantém as linhas sem par; subconsultas usam o resultado de um `SELECT` dentro de outro comando; `UNION` junta resultados.
+- Os próximos assuntos são a criação de tabelas, as transações, os índices e o projeto de bancos de dados, que inclui a normalização.

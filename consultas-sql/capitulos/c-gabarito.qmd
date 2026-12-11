@@ -406,3 +406,43 @@ WHERE z.especie = 'zorgoniano'
 GROUP BY c.nome, l.nome;
 ```
 :::
+
+## Capítulo 9
+
+::: {.resposta exercicio="9.1"}
+No SQL Server, o `TOP` vem logo depois do `SELECT`:
+
+```sql
+SELECT TOP 3 nome, creditos FROM habitante ORDER BY creditos DESC;
+```
+:::
+
+::: {.resposta exercicio="9.2"}
+Depois de executar o script, a consulta abaixo deve devolver 19:
+
+```{.sql .resultado}
+SELECT COUNT(*) FROM habitante;
+```
+:::
+
+::: {.resposta exercicio="9.3"}
+O filtro de espécie fica no `ON`, e não no `WHERE`. No `WHERE`, ele eliminaria as linhas sem par (com `NULL` na espécie), e a Cratera Rubra sumiria do resultado.
+
+```{.sql .resultado}
+SELECT c.nome AS colonia, h.nome AS robo
+FROM colonia AS c
+LEFT JOIN habitante AS h ON h.colonia_id = c.id AND h.especie = 'robo';
+```
+:::
+
+::: {.resposta exercicio="9.4"}
+```{.sql .resultado}
+SELECT nome, creditos FROM habitante
+WHERE especie = 'zorgoniano'
+  AND creditos > (SELECT AVG(creditos) FROM habitante WHERE especie = 'zorgoniano');
+```
+:::
+
+::: {.resposta exercicio="9.5"}
+Com a chave estrangeira declarada, o PostgreSQL recusaria o `DELETE` com uma mensagem de erro, porque a colônia 3 aponta para Selene (o comportamento padrão é impedir a exclusão). Para apagá-la, seria preciso antes dar outro líder às Dunas de Prata. No Capítulo 7, o SQLite do jogo aceitou o comando e deixou uma referência órfã, porque o banco de Kalyx não declara as suas chaves estrangeiras.
+:::
