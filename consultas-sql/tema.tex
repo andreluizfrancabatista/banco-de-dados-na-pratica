@@ -1,4 +1,4 @@
-% Tema visual do volume "Consultas SQL": paleta e fontes do SQL Planet.
+% Tema visual do volume "Consultas SQL": paleta do SQL Planet.
 % Kalyx: noite índigo, cristais do vale e enxofre das dunas.
 \definecolor{kalyxespaco}{HTML}{1B1638}
 \definecolor{kalyxcasco}{HTML}{251F4D}
@@ -23,8 +23,9 @@
 \colorlet{coria}{kalyxok}
 \colorlet{corresultado}{kalyxcristal}
 
-% Fontes do jogo: Chakra Petch (títulos), Atkinson Hyperlegible (texto), JetBrains Mono (código)
-\newfontfamily\fontetitulo{Chakra Petch}[UprightFont=*-Medium, BoldFont=*-Bold]
+% Fontes: Source Serif 4 (texto, no _quarto.yml), Source Sans 3 (títulos e rótulos),
+% JetBrains Mono (código, a mesma do terminal do SQL Planet). Arquivos em comum/fontes.
+\newfontfamily\fontetitulo{SourceSans3-Medium.otf}[Path=../comum/fontes/, BoldFont=SourceSans3-Bold.otf, ItalicFont=SourceSans3-MediumIt.otf, BoldItalicFont=SourceSans3-BoldIt.otf]
 \newfontfamily\fontesimbolos{DejaVu Sans}
 
 \input{../comum/tex/blocos-base.tex}

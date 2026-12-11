@@ -59,9 +59,17 @@ format:
       - left=25mm
       - right=25mm
     pdf-engine: xelatex
-    mainfont: "Atkinson Hyperlegible"
-    monofont: "JetBrains Mono"
+    mainfont: "SourceSerif4-Regular.otf"
+    mainfontoptions:
+      - Path=../comum/fontes/
+      - BoldFont=SourceSerif4-Bold.otf
+      - ItalicFont=SourceSerif4-It.otf
+      - BoldItalicFont=SourceSerif4-BoldIt.otf
+    monofont: "JetBrainsMono-Regular.ttf"
     monofontoptions:
+      - Path=../comum/fontes/
+      - BoldFont=JetBrainsMono-Bold.ttf
+      - ItalicFont=JetBrainsMono-Italic.ttf
       - Scale=0.92
     linestretch: 1.15
     toc: true

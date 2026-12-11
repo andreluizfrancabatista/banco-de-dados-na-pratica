@@ -17,7 +17,7 @@ comum/                  estrutura compartilhada pela série
   filtros/blocos.lua    blocos especiais (dica, erro comum, pare e pense, exercício, missão, IA na prática, resultado)
   tex/blocos-base.tex   estrutura LaTeX dos blocos (as cores vêm do tema de cada volume)
   ferramentas/          executar_sql.py (gera os resultados) e capturar.py (capturas de tela dos jogos)
-  fontes/               fontes usadas (Chakra Petch, Atkinson Hyperlegible, JetBrains Mono; todas OFL)
+  fontes/               fontes usadas (Source Serif 4, Source Sans 3, JetBrains Mono; todas OFL)
 consultas-sql/          volume Consultas SQL
   _quarto.yml           configuração do livro (A4, PDF)
   tema.tex              visual do volume (paleta e fontes do SQL Planet)
@@ -32,7 +32,8 @@ normalizacao/           volume Normalização (a fazer)
 ## Como gerar o PDF
 
 Requisitos: [Quarto](https://quarto.org) 1.6 ou mais novo, TeX Live com XeLaTeX e hifenização em português,
-Python 3 e as fontes de `comum/fontes/` instaladas no sistema (a fonte DejaVu Sans também é usada para os símbolos).
+Python 3 e a fonte DejaVu Sans instalada no sistema (usada nos símbolos dos blocos).
+As demais fontes são carregadas direto de `comum/fontes/`, sem instalação.
 
 ```
 quarto render consultas-sql
