@@ -208,8 +208,10 @@ local function Div(div)
   elseif c:includes("dados") then
     -- ::: dados em volta de uma tabela com dados do banco: tudo na fonte de código, como no Resultado
     -- ::: {.dados alinhamento="centro"} centraliza a tabela na página (o padrão é à esquerda)
+    -- ::: {.dados fonte="footnotesize"} usa letra menor, para tabelas largas (o padrão é small)
     local esq = div.attributes["alinhamento"] == "centro" and "\\fill" or "0pt"
-    return envolver(div, "\\begingroup\\ttfamily\\small\\setlength{\\LTleft}{" .. esq .. "}\\setlength{\\LTright}{\\fill}\\setlength{\\LTpre}{0pt}\\zebrafalse", "\\endgroup")
+    local fonte = (div.attributes["fonte"] or "small"):gsub("[^%a]", "")
+    return envolver(div, "\\begingroup\\ttfamily\\" .. fonte .. "\\setlength{\\LTleft}{" .. esq .. "}\\setlength{\\LTright}{\\fill}\\setlength{\\LTpre}{0pt}\\zebrafalse", "\\endgroup")
   elseif c:includes("abertura") then
     return envolver(div, "\\begin{abertura}", "\\end{abertura}")
   elseif c:includes("ia") then

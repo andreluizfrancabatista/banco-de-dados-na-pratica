@@ -29,6 +29,7 @@ book:
     - capitulos/03-primeira-forma-normal.qmd
     - capitulos/04-dependencias-funcionais.qmd
     - capitulos/05-segunda-forma-normal.qmd
+    - capitulos/06-terceira-forma-normal.qmd
   appendices:
     - capitulos/a-referencia-rapida.qmd
     - capitulos/b-erros-comuns.qmd

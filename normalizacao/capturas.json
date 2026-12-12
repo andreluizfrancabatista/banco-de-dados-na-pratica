@@ -119,6 +119,32 @@
           "pausa": 600
         }
       ]
+    },
+    {
+      "arquivo": "cap6-fase08.png",
+      "url": "?fase=engenheiro-08",
+      "espera": ".cena",
+      "acoes": [
+        {
+          "clicar": "text=Pular conversa"
+        },
+        {
+          "pausa": 600
+        }
+      ]
+    },
+    {
+      "arquivo": "cap6-fase09.png",
+      "url": "?fase=engenheiro-09",
+      "espera": ".cena",
+      "acoes": [
+        {
+          "clicar": "text=Pular conversa"
+        },
+        {
+          "pausa": 600
+        }
+      ]
     }
   ]
 }

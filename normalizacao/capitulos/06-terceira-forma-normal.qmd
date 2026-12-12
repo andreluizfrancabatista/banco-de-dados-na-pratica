@@ -1,0 +1,252 @@
+# A cadeia: a terceira forma normal
+
+::: abertura
+Yara Sol volta de um voo de reconhecimento e vai guardar a nave no Hangar Norte. No painel do hangar, porém, o banco diz que o H1 se chama "Hangar Polar". ORBI explica: "Alguém rebatizou o hangar no registro de um voo antigo. Agora ele tem dois nomes, conforme o voo que você consulta." Ravi abre o log de voos e percebe que, desta vez, a chave é simples: não há meia chave para culpar. O problema está escondido mais fundo, numa cadeia de dependências.
+:::
+
+## Objetivos do capítulo
+
+Ao terminar este capítulo, você será capaz de:
+
+- identificar uma dependência transitiva;
+- dizer se uma tabela está na terceira forma normal (3FN);
+- decompor uma tabela até a 3FN, elo por elo, mesmo quando as dependências formam uma cadeia;
+- verificar se uma decomposição preserva as dependências funcionais.
+
+## Um atributo que depende de outro
+
+O log de voos do hangar registra cada voo, a nave usada e o hangar onde ela fica:
+
+```{.sql .resultado}
+SELECT * FROM voo;
+```
+
+As regras do hangar são:
+
+1. Cada voo tem um código único, uma data e usa uma única nave.
+2. Cada nave tem um código único, um modelo e fica guardada num único hangar.
+3. Cada hangar tem um código único e um nome.
+4. Várias naves podem ser do mesmo modelo e ficar no mesmo hangar.
+
+As DFs são:
+
+- `cod_voo -> data, cod_veiculo`{.df}
+- `cod_veiculo -> modelo, cod_hangar`{.df}
+- `cod_hangar -> nome_hangar`{.df}
+
+O único atributo que nenhuma DF determina é `cod_voo`, e o seu fecho contém todos os atributos. A chave é `cod_voo`, um atributo só. Como você viu no Capítulo 5, a tabela já está na 2FN: não há meia chave.
+
+Mesmo assim, a redundância está ali. O nome "Hangar Norte" aparece em três linhas, e o modelo "Colibri" da nave N1, em duas. E as anomalias voltam. O problema da abertura começou assim:
+
+```{.sql .resultado}
+UPDATE voo SET nome_hangar = 'Hangar Polar' WHERE cod_voo = 'V04';
+SELECT DISTINCT cod_hangar, nome_hangar FROM voo WHERE cod_hangar = 'H1';
+```
+
+A nave N3 só aparece no voo V04: apagar esse voo apaga a informação de que a N3 existe e de que ela fica no H1. E um hangar novo, ainda vazio, não pode ser cadastrado, porque não há voo nenhum para ele.
+
+## Dependência transitiva
+
+O diagrama abaixo mostra por que isso acontece. A chave determina a nave; a nave determina o hangar; o hangar determina o nome.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  col/.style={draw=vegalinha, fill=vegaespaco, text=vegaestrela, font=\ttfamily\footnotesize,
+    inner sep=4pt, minimum height=7mm},
+  dep/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=vegaciano},
+  trans/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=vegaalerta},
+  rot/.style={font=\fontetitulo\footnotesize, align=center}]
+\node[col] (c1) {cod\_voo};
+\node[col, right=0pt of c1] (c2) {data};
+\node[col, right=0pt of c2] (c3) {cod\_veiculo};
+\node[col, right=0pt of c3] (c4) {modelo};
+\node[col, right=0pt of c4] (c5) {cod\_hangar};
+\node[col, right=0pt of c5] (c6) {nome\_hangar};
+\draw[dep] ([xshift=-2mm]c1.north) .. controls +(0,7mm) and +(0,7mm) .. (c2.north);
+\draw[dep] ([xshift=2mm]c1.north) .. controls +(0,12mm) and +(0,12mm) .. (c3.north);
+\draw[trans] ([xshift=-2mm]c3.south) .. controls +(0,-7mm) and +(0,-7mm) .. (c4.south);
+\draw[trans] ([xshift=2mm]c3.south) .. controls +(0,-12mm) and +(0,-12mm) .. (c5.south);
+\draw[trans] (c5.south) .. controls +(0,-7mm) and +(0,-7mm) .. (c6.south);
+\node[rot, text=vegaciano, anchor=south] at ([yshift=9mm]c2.north east) {dependências da chave};
+\node[rot, text=vegaalerta, anchor=north] at ([yshift=-12mm]c5.south west) {dependências entre atributos não chave};
+\end{tikzpicture}
+\caption{As dependências da tabela \texttt{voo}.}
+\label{figura-dfs-voo}
+\end{figure}
+```
+
+O nome do hangar não depende do voo diretamente. Ele depende do hangar, que depende da nave, que depende do voo. A chave só determina o nome do hangar **por transitividade**, passando por atributos que não são chave. Isso é uma **dependência transitiva**.
+
+Em `voo`, há três dependências desse tipo, todas em vermelho no diagrama: o modelo e o hangar dependem da nave, e o nome do hangar depende do hangar. Os determinantes, `cod_veiculo` e `cod_hangar`, não são chave. Cada um deles é um assunto próprio (a nave, o hangar) escondido dentro da tabela de voos, e cada assunto escondido traz as suas próprias anomalias.
+
+> Uma tabela está na **terceira forma normal (3FN)** quando está na 2FN e nenhum atributo não chave depende de outro atributo não chave.
+
+Há uma forma mais precisa de dizer a mesma coisa, que dispensa conferir a 2FN separadamente e é a que o jogo usa: em toda DF X → A da tabela (com A fora de X), **ou X contém uma chave, ou A é um atributo chave**. Um conjunto de atributos que contém uma chave é chamado de **superchave**. Em `voo`, a DF `cod_veiculo -> modelo`{.df} falha nas duas condições: `cod_veiculo` não contém a chave, e `modelo` não é atributo chave.
+
+::: dica
+Para encontrar as dependências transitivas, siga as setas do diagrama. Toda seta que sai de um atributo que não é chave e chega a outro atributo que não é chave é uma violação da 3FN. Na prática, procure colunas de código que não fazem parte da chave, como `cod_veiculo` e `cod_hangar`: quase sempre elas carregam atributos de carona.
+:::
+
+## Decompor elo por elo
+
+O método é parecido com o da 2FN. Para cada DF que viola a 3FN, o determinante e os seus dependentes vão para uma tabela nova, com o determinante como chave primária, e os dependentes saem da tabela original. O determinante fica nas duas tabelas e vira chave estrangeira na original.
+
+Numa cadeia, isso precisa ser feito **elo por elo**. A cadeia de `voo` tem dois elos além da chave: a nave e o hangar. Comece pelo fim:
+
+1. `cod_hangar -> nome_hangar`{.df}: o hangar vira uma tabela, e `nome_hangar` sai da original.
+2. `cod_veiculo -> modelo, cod_hangar`{.df}: a nave vira uma tabela, e `modelo` e `cod_hangar` saem da original.
+
+O resultado são três tabelas, uma por assunto:
+
+- `hangar(#cod_hangar, nome_hangar)`{.esquema}
+- `veiculo(#cod_veiculo, modelo, &cod_hangar)`{.esquema}
+- `voo(#cod_voo, data, &cod_veiculo)`{.esquema}
+
+Repare que `cod_hangar` foi parar na tabela `veiculo`, e não em `voo`: o hangar é uma propriedade da nave, e não do voo. Cada tabela aponta só para o elo seguinte da cadeia.
+
+O exemplo abaixo cria as três tabelas, chamando a nova tabela de voos de `voo_3fn` para não confundir com a original, e confere a decomposição juntando tudo de novo:
+
+```{.sql .resultado}
+CREATE TABLE hangar AS SELECT DISTINCT cod_hangar, nome_hangar FROM voo;
+CREATE TABLE veiculo AS
+  SELECT DISTINCT cod_veiculo, modelo, cod_hangar FROM voo;
+CREATE TABLE voo_3fn AS SELECT cod_voo, data, cod_veiculo FROM voo;
+SELECT v.cod_voo, v.data, v.cod_veiculo, e.modelo, e.cod_hangar,
+       h.nome_hangar
+FROM voo_3fn v
+  JOIN veiculo e ON v.cod_veiculo = e.cod_veiculo
+  JOIN hangar h ON e.cod_hangar = h.cod_hangar
+EXCEPT
+SELECT * FROM voo;
+```
+
+Nenhuma linha diferente: a decomposição é sem perda. Cada junção é feita por um atributo que é chave de uma das tabelas, como pede a regra prática do Capítulo 5. Agora o nome do H1 está numa linha só da tabela `hangar`, e a nave N3 continua existindo na tabela `veiculo` mesmo que o voo V04 seja apagado.
+
+::: erro-comum
+Separar só um elo da cadeia. Se apenas o hangar for separado, a tabela de voos fica com `voo(cod_voo, data, cod_veiculo, modelo, cod_hangar)`, e `modelo` e `cod_hangar` continuam dependendo de `cod_veiculo`. Outro engano é levar o nome do hangar junto com a nave: `veiculo(cod_veiculo, modelo, cod_hangar, nome_hangar)` tem, dentro dela, a mesma dependência transitiva de antes. Depois de decompor, confira cada tabela nova contra a definição da 3FN, uma por uma.
+:::
+
+## Preservação de dependências
+
+Uma decomposição pode ser sem perda e, mesmo assim, ter outro defeito. Veja esta proposta para os voos:
+
+- `voo_veiculo(#cod_voo, data, cod_veiculo)`{.esquema}
+- `voo_hangar(#cod_voo, cod_hangar)`{.esquema}
+- `hangar(#cod_hangar, nome_hangar)`{.esquema}
+- `veiculo(#cod_veiculo, modelo)`{.esquema}
+
+As quatro tabelas estão na 3FN, e a decomposição é sem perda: `voo_veiculo` e `voo_hangar` se juntam pelo `cod_voo`, que é chave das duas. Mas onde está a regra "cada nave fica num único hangar"? Os atributos `cod_veiculo` e `cod_hangar` não estão juntos em nenhuma tabela. Nenhuma tabela consegue impedir que a mesma nave apareça em dois hangares. Veja o que acontece quando um voo novo da nave N1, que fica no H1, é registrado com o hangar H2:
+
+```{.sql .resultado}
+CREATE TABLE voo_veiculo AS SELECT cod_voo, data, cod_veiculo FROM voo;
+CREATE TABLE voo_hangar AS SELECT cod_voo, cod_hangar FROM voo;
+INSERT INTO voo_veiculo VALUES ('V06', '2026-04-12', 'N1');
+INSERT INTO voo_hangar VALUES ('V06', 'H2');
+SELECT a.cod_veiculo, COUNT(DISTINCT b.cod_hangar) AS hangares
+FROM voo_veiculo a JOIN voo_hangar b ON a.cod_voo = b.cod_voo
+GROUP BY a.cod_veiculo;
+```
+
+O banco aceitou, e agora a nave N1 está em dois hangares. A regra 2 foi quebrada, e nenhuma chave primária nem estrangeira poderia ter impedido isso, porque a DF `cod_veiculo -> cod_hangar`{.df} ficou espalhada entre duas tabelas.
+
+> Uma decomposição **preserva as dependências** quando cada DF da tabela original pode ser verificada dentro de uma única tabela nova, ou pode ser deduzida de DFs que podem.
+
+Na decomposição elo por elo da seção anterior, cada DF tem a sua tabela: `cod_voo -> data, cod_veiculo`{.df} em `voo`, `cod_veiculo -> modelo, cod_hangar`{.df} em `veiculo`, `cod_hangar -> nome_hangar`{.df} em `hangar`. Todas preservadas. Por isso aquela é a decomposição certa.
+
+Uma boa decomposição precisa das duas coisas: **ser sem perda**, para não criar linhas falsas, e **preservar as dependências**, para que as regras continuem sendo garantidas pelo banco. O método elo por elo garante as duas até a 3FN. O Capítulo 8 vai mostrar que, numa forma normal mais exigente, nem sempre dá para ter as duas ao mesmo tempo.
+
+::: {.pare-e-pense momento="depois"}
+Depois de decompor, faça a lista das DFs da tabela original e, ao lado de cada uma, escreva o nome da tabela nova onde o determinante e os dependentes aparecem juntos. Alguma DF ficou sem tabela? Se ficou, ela está espalhada, e o banco não vai conseguir protegê-la.
+:::
+
+## O caminho até aqui
+
+Com a 3FN, você completou o caminho que a maioria dos projetos de banco de dados percorre. Cada forma normal eliminou um tipo de dependência indesejada:
+
+::: {.larguras valores="16,42,42"}
+| Forma normal | O que proíbe | O que se faz |
+|---|---|---|
+| 1FN | valores compostos, listas e grupos repetidos | partes viram colunas; listas e grupos viram linhas |
+| 2FN | atributo não chave que depende de parte da chave | cada parte da chave com dependentes vira uma tabela |
+| 3FN | atributo não chave que depende de outro atributo não chave | cada determinante que não é chave vira uma tabela, elo por elo |
+
+: As três primeiras formas normais. {#tbl-tres-formas}
+:::
+
+Uma frase antiga resume a 2FN e a 3FN juntas: numa tabela na 3FN, todo atributo não chave depende **da chave, da chave inteira e de nada além da chave**. "Da chave" é a 1FN, que garante que há uma chave; "da chave inteira" é a 2FN; "nada além da chave" é a 3FN.
+
+::: ia
+Mostre a uma IA generativa a tabela `pedido_compra`, dos exercícios abaixo, com as suas regras, e pergunte se ela está na 3FN. Confira a justificativa da resposta contra a definição deste capítulo: a IA apontou uma DF concreta cujo determinante não é chave? Se ela disser que a tabela "está na 3FN porque a chave é simples", ela confundiu a 3FN com a 2FN. Peça então que ela aplique a definição DF por DF.
+:::
+
+## Exercícios
+
+Os exercícios 6.1, 6.3 e 6.4 usam a tabela `pedido_compra`, dos pedidos de suprimentos da colônia. As regras são: cada pedido tem um número único, uma data e é feito a um único fornecedor; cada fornecedor tem um código único, um nome e fica num único planeta; cada planeta tem um código único e um nome; fornecedores diferentes podem ter o mesmo nome.
+
+::: {.dados alinhamento="centro" fonte="footnotesize"}
+| `num_pedido` | `data` | `cod_fornecedor` | `nome_fornecedor` | `cod_planeta` | `nome_planeta` |
+|---|---|---|---|---|---|
+| PC1 | 2026-03-28 | FN1 | Vale Cristal Ltda | PL1 | Kalyx |
+| PC2 | 2026-03-30 | FN3 | AeroNova | PL2 | Marte |
+| PC3 | 2026-04-02 | FN2 | Kalyx Pecas | PL1 | Kalyx |
+| PC4 | 2026-04-06 | FN4 | AeroNova | PL3 | Tita |
+| PC5 | 2026-04-11 | FN1 | Vale Cristal Ltda | PL1 | Kalyx |
+
+: A tabela `pedido_compra`. {#tbl-pedido-compra}
+:::
+
+::: {.exercicio nivel="1"}
+Escreva as DFs da tabela `pedido_compra`, indique a chave e aponte as dependências transitivas.
+:::
+
+::: {.exercicio nivel="1"}
+Diga se cada tabela está na 1FN, na 2FN ou na 3FN (a forma mais alta que ela atinge) e justifique:
+
+a) `amostra`, do Capítulo 4;
+
+b) `tripulante(#matricula, nome, canal)`{.esquema}, do Capítulo 2;
+
+c) `inscricao`, do Capítulo 5, antes da decomposição.
+:::
+
+::: {.exercicio nivel="2"}
+Decomponha `pedido_compra` até a 3FN. Escreva os esquemas, com as chaves primárias e as chaves estrangeiras.
+:::
+
+::: {.exercicio nivel="2"}
+Um colega decompôs `pedido_compra` em `(num_pedido, data, cod_fornecedor)`, `(num_pedido, cod_planeta)`, `(cod_fornecedor, nome_fornecedor)` e `(cod_planeta, nome_planeta)`. A decomposição preserva as dependências? Qual regra de negócio o banco deixaria de garantir? Descreva uma situação concreta em que isso causaria um problema.
+:::
+
+::: {.exercicio nivel="3"}
+Compare duas decomposições da tabela `voo`:
+
+- D1: `voo(cod_voo, data, cod_veiculo)`, `veiculo(cod_veiculo, modelo, cod_hangar)` e `hangar(cod_hangar, nome_hangar)`;
+- D2: `voo(cod_voo, data, cod_veiculo, cod_hangar)`, `veiculo(cod_veiculo, modelo)` e `hangar(cod_hangar, nome_hangar)`.
+
+As duas são sem perda? As duas estão na 3FN? Qual você escolheria, e por quê?
+:::
+
+## Missão no jogo
+
+::: {.missao missoes="Fases 8 e 9"}
+Jogue as fases 8 e 9 da história do engenheiro: **O oxigênio que morava na ficha** e **A cadeia de reparos**. A fase 8 tem uma dependência transitiva; a fase 9, uma cadeia inteira. Monte as DFs, desenhe mentalmente o diagrama de dependências e decomponha elo por elo. Ao validar, o jogo confere, além da 3FN e da junção sem perda, se as dependências foram preservadas. Se uma DF ficar espalhada entre duas tabelas, ele avisa.
+:::
+
+A fase 8 trata de tripulantes, módulos e do nível de oxigênio de cada módulo.
+
+![A fase 8 do Normaliza Aí.](../figuras/capturas/cap6-fase08.png){width=100%}
+
+Na fase 9, o log de reparos forma uma cadeia com três elos.
+
+![A fase 9 do Normaliza Aí.](../figuras/capturas/cap6-fase09.png){width=100%}
+
+## Resumo do capítulo
+
+- Dependência transitiva: um atributo não chave depende de outro atributo não chave, e só por meio dele depende da chave.
+- Uma tabela está na 3FN quando está na 2FN e nenhum atributo não chave depende de outro atributo não chave. De forma precisa: em toda DF X → A, X é uma superchave ou A é atributo chave.
+- Para decompor, cada determinante que não é chave vira uma tabela com os seus dependentes. Numa cadeia, isso é feito elo por elo.
+- Uma decomposição preserva as dependências quando cada DF pode ser verificada dentro de uma única tabela. Uma DF espalhada entre tabelas não é protegida pelo banco.
+- A boa decomposição é sem perda e preserva as dependências. Até a 3FN, sempre é possível ter as duas coisas.
+- Na 3FN, todo atributo não chave depende da chave, da chave inteira e de nada além da chave.

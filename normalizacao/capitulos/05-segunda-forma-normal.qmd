@@ -151,7 +151,8 @@ Agora veja uma decomposição errada. Suponha que alguém tivesse dividido `insc
 CREATE TABLE parte1 AS
   SELECT DISTINCT matricula, nome_tripulante, nota FROM inscricao;
 CREATE TABLE parte2 AS
-  SELECT DISTINCT nota, cod_curso, titulo_curso, carga_horaria FROM inscricao;
+  SELECT DISTINCT nota, cod_curso, titulo_curso, carga_horaria
+  FROM inscricao;
 SELECT COUNT(*) AS linhas
 FROM parte1 JOIN parte2 ON parte1.nota = parte2.nota;
 ```
@@ -162,7 +163,8 @@ Oito linhas, mas a tabela original tem seis. Quais são as duas a mais?
 CREATE TABLE parte1 AS
   SELECT DISTINCT matricula, nome_tripulante, nota FROM inscricao;
 CREATE TABLE parte2 AS
-  SELECT DISTINCT nota, cod_curso, titulo_curso, carga_horaria FROM inscricao;
+  SELECT DISTINCT nota, cod_curso, titulo_curso, carga_horaria
+  FROM inscricao;
 SELECT p1.matricula, p2.cod_curso, p1.nome_tripulante,
        p2.titulo_curso, p2.carga_horaria, p1.nota
 FROM parte1 p1 JOIN parte2 p2 ON p1.nota = p2.nota

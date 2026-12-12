@@ -157,6 +157,14 @@ das formas normais:
 > Uma tabela está na **1FN** quando cada célula guarda um único valor atômico.
 ```
 
+### Tabelas de dados largas
+
+Uma tabela de dados (bloco `::: dados`) pode ser centralizada e ter a letra reduzida, quando não cabe:
+
+```
+::: {.dados alinhamento="centro" fonte="footnotesize"}
+```
+
 ### Imagens
 
 ```

@@ -163,8 +163,10 @@ c) Não. `bloco`, `fileira` e `responsavel` dependem só de `cod_canteiro`, que 
 - `plantio_2fn(#&cod_canteiro, #&cod_semente, data_plantio)`{.esquema}, com 5 linhas.
 
 ```{.sql .resultado}
-CREATE TABLE canteiro AS SELECT DISTINCT cod_canteiro, responsavel FROM plantio;
-CREATE TABLE semente AS SELECT DISTINCT cod_semente, nome_semente FROM plantio;
+CREATE TABLE canteiro AS
+  SELECT DISTINCT cod_canteiro, responsavel FROM plantio;
+CREATE TABLE semente AS
+  SELECT DISTINCT cod_semente, nome_semente FROM plantio;
 CREATE TABLE plantio_2fn AS
   SELECT cod_canteiro, cod_semente, data_plantio FROM plantio;
 SELECT 'canteiro' AS tabela, COUNT(*) AS linhas FROM canteiro
@@ -177,9 +179,12 @@ UNION ALL SELECT 'plantio_2fn', COUNT(*) FROM plantio_2fn;
 O atributo em comum é `data_plantio`. Pelas regras, ele não é chave de P1 (no mesmo dia podem ser plantados vários canteiros) nem de P2 (no mesmo dia podem ser plantadas várias sementes). Pela regra prática, a decomposição é com perda. Com estes dados, porém, a junção não geraria linhas falsas, porque, por coincidência, todas as datas de plantio são diferentes:
 
 ```{.sql .resultado}
-CREATE TABLE p1 AS SELECT DISTINCT cod_canteiro, responsavel, data_plantio FROM plantio;
-CREATE TABLE p2 AS SELECT DISTINCT cod_semente, nome_semente, data_plantio FROM plantio;
-SELECT COUNT(*) AS linhas FROM p1 JOIN p2 ON p1.data_plantio = p2.data_plantio;
+CREATE TABLE p1 AS
+  SELECT DISTINCT cod_canteiro, responsavel, data_plantio FROM plantio;
+CREATE TABLE p2 AS
+  SELECT DISTINCT cod_semente, nome_semente, data_plantio FROM plantio;
+SELECT COUNT(*) AS linhas
+FROM p1 JOIN p2 ON p1.data_plantio = p2.data_plantio;
 ```
 
 A lição é a mesma do Capítulo 4: os dados de exemplo podem mostrar que uma decomposição está errada, mas não podem provar que ela está certa. No dia em que dois canteiros forem plantados na mesma data, as linhas falsas aparecem.
@@ -189,8 +194,10 @@ A lição é a mesma do Capítulo 4: os dados de exemplo podem mostrar que uma d
 O atributo em comum é `cod_canteiro`. Ele não é chave de P3 (o C1 tem duas sementes) nem de P4 (o C1 aparece em P4 com o nome "alface crespa" e com o nome "rucula"). A decomposição é com perda. Exemplo: a linha (C1, SM1, 2026-03-20) de P3 se junta às duas linhas do C1 em P4, e uma delas diz que a semente SM1 é rúcula. A consulta abaixo mostra as linhas falsas:
 
 ```{.sql .resultado}
-CREATE TABLE p3 AS SELECT DISTINCT cod_canteiro, cod_semente, data_plantio FROM plantio;
-CREATE TABLE p4 AS SELECT DISTINCT cod_canteiro, responsavel, nome_semente FROM plantio;
+CREATE TABLE p3 AS
+  SELECT DISTINCT cod_canteiro, cod_semente, data_plantio FROM plantio;
+CREATE TABLE p4 AS
+  SELECT DISTINCT cod_canteiro, responsavel, nome_semente FROM plantio;
 SELECT p3.cod_canteiro, p3.cod_semente, p4.responsavel,
        p4.nome_semente, p3.data_plantio
 FROM p3 JOIN p4 ON p3.cod_canteiro = p4.cod_canteiro
@@ -199,4 +206,51 @@ SELECT * FROM plantio;
 ```
 
 A DF que ficou sem lugar é `cod_semente -> nome_semente`{.df}: nenhuma das duas tabelas tem `cod_semente` e `nome_semente` juntos.
+:::
+
+## Capítulo 6
+
+::: {.resposta exercicio="6.1"}
+DFs: `num_pedido -> data, cod_fornecedor`{.df}, `cod_fornecedor -> nome_fornecedor, cod_planeta`{.df} e `cod_planeta -> nome_planeta`{.df}. A chave é `num_pedido`. As dependências transitivas são as de `nome_fornecedor` e `cod_planeta`, que dependem de `cod_fornecedor`, e a de `nome_planeta`, que depende de `cod_planeta`. É uma cadeia: pedido, fornecedor, planeta.
+:::
+
+::: {.resposta exercicio="6.2"}
+a) 2FN. A chave é simples, então não há dependência parcial, mas `cod_analista -> nome_analista, laboratorio`{.df} é transitiva: `cod_analista` não é chave.
+
+b) 3FN. O único determinante é `matricula`, que é a chave.
+
+c) 1FN. A tabela tem dependências parciais (`nome_tripulante`, `titulo_curso` e `carga_horaria` dependem de parte da chave).
+:::
+
+::: {.resposta exercicio="6.3"}
+- `planeta(#cod_planeta, nome_planeta)`{.esquema}
+- `fornecedor(#cod_fornecedor, nome_fornecedor, &cod_planeta)`{.esquema}
+- `pedido(#num_pedido, data, &cod_fornecedor)`{.esquema}
+
+A junção das três tabelas devolve exatamente a original:
+
+```{.sql .resultado}
+CREATE TABLE planeta AS
+  SELECT DISTINCT cod_planeta, nome_planeta FROM pedido_compra;
+CREATE TABLE fornecedor AS
+  SELECT DISTINCT cod_fornecedor, nome_fornecedor, cod_planeta
+  FROM pedido_compra;
+CREATE TABLE pedido AS
+  SELECT num_pedido, data, cod_fornecedor FROM pedido_compra;
+SELECT p.num_pedido, p.data, f.cod_fornecedor, f.nome_fornecedor,
+       l.cod_planeta, l.nome_planeta
+FROM pedido p
+  JOIN fornecedor f ON p.cod_fornecedor = f.cod_fornecedor
+  JOIN planeta l ON f.cod_planeta = l.cod_planeta
+EXCEPT
+SELECT * FROM pedido_compra;
+```
+:::
+
+::: {.resposta exercicio="6.4"}
+Não preserva. A DF `cod_fornecedor -> cod_planeta`{.df} ficou espalhada: `cod_fornecedor` está na primeira tabela e `cod_planeta` na segunda, ligados só pelo número do pedido. O banco deixaria de garantir a regra "cada fornecedor fica num único planeta". Por exemplo: um pedido novo à Vale Cristal Ltda (FN1) poderia ser registrado com o planeta Marte (PL2), e a Vale Cristal passaria a ficar em Kalyx num pedido e em Marte em outro. A decomposição é sem perda, mas não protege a regra.
+:::
+
+::: {.resposta exercicio="6.5"}
+As duas são sem perda: em D1 e em D2, cada junção é feita por um atributo que é chave de uma das tabelas (`cod_veiculo` em `veiculo`, `cod_hangar` em `hangar`). Mas só D1 está na 3FN. Em D2, a tabela `voo` tem a DF `cod_veiculo -> cod_hangar`{.df}, e `cod_veiculo` não é chave de `voo`: o hangar da nave N1 fica repetido em todos os voos dela, e mudar a nave de hangar exigiria alterar todos esses voos. A escolha é D1, em que o hangar é guardado uma vez só, como propriedade da nave.
 :::
