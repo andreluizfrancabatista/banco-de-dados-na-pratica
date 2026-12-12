@@ -27,7 +27,7 @@ Para criar e usar um banco de dados, usamos um programa chamado **sistema gerenc
 
 Os bancos de dados que estudamos neste livro são chamados de **bancos de dados relacionais**. Neles, os dados ficam em **tabelas**, parecidas com planilhas. Veja a tabela `ferramenta`, da oficina da Vega-3:
 
-::: dados
+::: {.dados alinhamento="centro"}
 | `cod_ferramenta` | `num_serie` | `nome` | `cod_armario` |
 |---|---|---|---|
 | F01 | KX-4471 | chave de torque | A1 |
@@ -75,7 +75,7 @@ Escolher o nome como chave. Nomes se repetem: há duas chaves de torque na ofici
 
 A coluna `cod_armario` guarda o código de um armário. Os armários têm a sua própria tabela:
 
-::: dados
+::: {.dados alinhamento="centro"}
 | `cod_armario` | `setor` |
 |---|---|
 | A1 | oficina norte |
@@ -275,7 +275,7 @@ A tabela abaixo registra a temperatura dos módulos ao longo do dia. Nenhuma col
 ## Missão no jogo
 
 ::: {.missao missoes="Exploração"}
-Abra o Normaliza Aí em <https://andrebatista.dev.br/normaliza-ai/> e escolha a história **O Engenheiro da Colônia**. Ela é a história deste livro. A outra, O Detetive, ensina o mesmo conteúdo com outro enredo e pode servir de revisão no fim. Explore o mapa da colônia: cada fase é um subsistema da Vega-3, com o conceito que ela trabalha escrito acima do título. Não precisa jogar ainda. A primeira fase é o assunto do Capítulo 2.
+Abra o Normaliza Aí em <https://andrebatista.dev.br/normaliza-ai/> e escolha a história **O Engenheiro da Colônia**. Ela é a história deste livro. A outra, O Detetive, é um extra: ensina o mesmo conteúdo com outro enredo e não faz parte deste livro. Jogue-a se quiser uma história diferente, por exemplo como revisão depois da fase 10. Explore o mapa da colônia: cada fase é um subsistema da Vega-3, com o conceito que ela trabalha escrito acima do título. Não precisa jogar ainda. A primeira fase é o assunto do Capítulo 2.
 :::
 
 A tela inicial do jogo apresenta as duas histórias. Cada uma guarda o seu próprio progresso.

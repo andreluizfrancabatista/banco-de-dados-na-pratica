@@ -2,6 +2,8 @@
 
 Este livro conta uma história em partes, uma no começo de cada capítulo. Ela é a mesma história do engenheiro no jogo Normaliza Aí. Você chega à **Vega-3**, uma colônia espacial em órbita, e acompanha Ravi, o engenheiro recém-chegado, e ORBI, a inteligência artificial que cuida da colônia. O banco de dados da Vega-3 foi mal projetado, e ORBI tem 37 falhas abertas para resolver. Esta página apresenta o cenário. Volte a ela sempre que precisar lembrar quem é quem.
 
+O Normaliza Aí tem também uma segunda história, a de um detetive que investiga o sumiço de um colar. Ela é um extra, para quem quiser jogar outra história com o mesmo conteúdo, e não aparece neste livro.
+
 ```{=latex}
 \Needspace{120mm}
 ```

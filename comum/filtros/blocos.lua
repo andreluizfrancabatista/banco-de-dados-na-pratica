@@ -206,7 +206,9 @@ local function Div(div)
     end}).content
   elseif c:includes("dados") then
     -- ::: dados em volta de uma tabela com dados do banco: tudo na fonte de código, como no Resultado
-    return envolver(div, "\\begingroup\\ttfamily\\small\\setlength{\\LTleft}{0pt}\\setlength{\\LTright}{\\fill}\\setlength{\\LTpre}{0pt}\\zebrafalse", "\\endgroup")
+    -- ::: {.dados alinhamento="centro"} centraliza a tabela na página (o padrão é à esquerda)
+    local esq = div.attributes["alinhamento"] == "centro" and "\\fill" or "0pt"
+    return envolver(div, "\\begingroup\\ttfamily\\small\\setlength{\\LTleft}{" .. esq .. "}\\setlength{\\LTright}{\\fill}\\setlength{\\LTpre}{0pt}\\zebrafalse", "\\endgroup")
   elseif c:includes("abertura") then
     return envolver(div, "\\begin{abertura}", "\\end{abertura}")
   elseif c:includes("ia") then
