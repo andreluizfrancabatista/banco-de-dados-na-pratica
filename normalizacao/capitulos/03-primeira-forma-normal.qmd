@@ -1,0 +1,262 @@
+# Uma célula, um valor: a primeira forma normal
+
+::: abertura
+A colheita de rúcula vai ser boa este mês, e a cozinha quer saber em quais canteiros da estufa ela está plantada. ORBI faz a busca no banco e responde, sem hesitar: "Nenhum canteiro da Vega-3 cultiva rúcula." Tainá Lua, que acabou de colher um maço no canteiro C1, olha para a folha na mão dela e depois para Ravi. Ele abre a tabela da estufa e sorri: "A rúcula está aí, sim. Só que escondida dentro de uma lista."
+:::
+
+## Objetivos do capítulo
+
+Ao terminar este capítulo, você será capaz de:
+
+- explicar o que é um valor atômico e por que a atomicidade depende do uso;
+- reconhecer atributos compostos, atributos multivalorados e grupos repetidos;
+- levar uma tabela à primeira forma normal (1FN);
+- escolher a nova chave primária de uma tabela depois da 1FN;
+- comparar as duas soluções aceitas para um atributo multivalorado.
+
+## Valores atômicos
+
+Um valor **atômico** é um valor que não se divide em partes que o banco precise usar separadamente. O código `C1`, o nome `'Taina Lua'` e o número `4` são atômicos para a estufa: ninguém precisa procurar "a segunda letra do código" ou "o primeiro dígito do número".
+
+A palavra vem do grego *átomos*, "indivisível". Mas "indivisível" aqui não quer dizer que seja impossível dividir. Uma data como `2026-04-01` pode ser quebrada em ano, mês e dia, e mesmo assim costuma ser tratada como um valor só, porque é usada inteira. A pergunta certa não é "dá para dividir?", e sim: **o banco vai precisar usar as partes separadamente?** Se vai, o valor não é atômico para aquele banco.
+
+A **primeira forma normal (1FN)** é a regra mais básica da normalização:
+
+> Uma tabela está na **1FN** quando cada célula guarda um único valor atômico: nenhuma célula junta partes que são usadas separadamente, nenhuma guarda uma lista de valores, e a tabela não tem grupos de colunas que repetem a mesma informação.
+
+São três problemas diferentes, e a tabela da estufa tem dois deles:
+
+```{.sql .resultado}
+SELECT * FROM canteiro;
+```
+
+## Atributo composto
+
+A coluna `posicao` guarda valores como `'A-1'` e `'B-2'`. Cada valor junta duas informações: o **bloco** da estufa (A ou B) e a **fileira** dentro do bloco. A equipe da estufa usa essas partes separadamente: os canteiros do bloco B ficam perto da janela, e a irrigação é programada por fileira.
+
+Um atributo que junta partes diferentes de uma informação, que são usadas separadamente, é um **atributo composto**. A solução é simples: cada parte vira uma coluna. A coluna `posicao` dá lugar a duas colunas, `bloco` e `fileira`.
+
+Endereços (rua, número, cidade), nomes completos (nome e sobrenome) e intervalos de horário (início e fim) são outros exemplos comuns de atributos que costumam ser compostos.
+
+## Atributo multivalorado
+
+A coluna `cultivos` é diferente. Ela não junta partes de uma informação: junta vários valores do mesmo tipo, numa lista separada por vírgulas. O canteiro C3 cultiva rúcula, manjericão e cebolinha, tudo na mesma célula. É por isso que a busca de ORBI falhou:
+
+```{.sql .resultado}
+SELECT cod_canteiro, responsavel FROM canteiro WHERE cultivos = 'rucula';
+```
+
+Nenhuma célula é igual a `'rucula'`: há `'alface, rucula'` e `'rucula, manjericao, cebolinha'`. Para o banco, cada lista é um texto só, e o texto inteiro precisa ser igual ao procurado.
+
+Uma coluna que guarda uma lista de valores do mesmo tipo é um **atributo multivalorado**. Além de esconder os valores das buscas, ela traz outros problemas. Para acrescentar um cultivo, é preciso reescrever a lista inteira. Para tirar um, é preciso editar o meio do texto. E nada impede que alguém escreva `'rúcula'`, `'Rucula'` ou `'rucula '`, com um espaço a mais, e a lista vire uma bagunça.
+
+A solução é transformar cada valor da lista numa **linha**. O desenho abaixo mostra o que acontece com o canteiro C3, já com a posição dividida em bloco e fileira:
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[tab/.style={inner sep=0pt, font=\ttfamily\small},
+  seta/.style={-{Stealth[length=2.5mm]}, line width=0.9pt, draw=vegaciano},
+  rot/.style={font=\fontetitulo\footnotesize, text=vegalinha}]
+\node[tab] (antes) at (0,0) {\setlength{\tabcolsep}{5pt}\begin{tabular}{lll}
+\rowcolor{vegaespaco}\textcolor{vegaestrela}{cod\_canteiro} & \textcolor{vegaestrela}{posicao} & \textcolor{vegaestrela}{cultivos}\\
+C3 & B-1 & rucula, manjericao, cebolinha\\ \hline
+\end{tabular}};
+\node[tab] (depois) at (0,-3.1) {\setlength{\tabcolsep}{5pt}\begin{tabular}{llll}
+\rowcolor{vegaespaco}\textcolor{vegaestrela}{cod\_canteiro} & \textcolor{vegaestrela}{bloco} & \textcolor{vegaestrela}{fileira} & \textcolor{vegaestrela}{cultivo}\\
+C3 & B & 1 & rucula\\
+C3 & B & 1 & manjericao\\
+C3 & B & 1 & cebolinha\\ \hline
+\end{tabular}};
+\draw[seta] (antes.south) -- node[right=2mm, rot] {1FN} (depois.north);
+\end{tikzpicture}
+\caption{O canteiro C3 antes e depois da 1FN.}
+\label{fig-c3-1fn}
+\end{figure}
+```
+
+Uma linha com uma lista de três valores virou três linhas, cada uma com um valor só. Repare também que a coluna mudou de nome, de `cultivos` para `cultivo`, no singular: agora cada célula guarda um cultivo.
+
+## A nova chave
+
+Antes da 1FN, a chave primária da tabela `canteiro` era `cod_canteiro`: cada canteiro ocupava uma linha. Depois de transformar os cultivos em linhas, o canteiro C3 ocupa três linhas. O `cod_canteiro` sozinho deixou de identificar as linhas.
+
+O que identifica cada linha agora é o par (`cod_canteiro`, `cultivo`): o mesmo canteiro tem vários cultivos, o mesmo cultivo aparece em vários canteiros, mas um canteiro não cultiva a mesma planta duas vezes. A chave passou a ser composta:
+
+- `canteiro(#cod_canteiro, #cultivo, bloco, fileira, responsavel)`{.esquema}
+
+Esse é o primeiro ponto de atenção da 1FN: **quando um atributo multivalorado vira linhas, a chave muda**. Ela passa a incluir o atributo que antes era a lista.
+
+Com a tabela na 1FN, a busca da cozinha funciona. O exemplo abaixo cria a tabela nova, grava as linhas e repete a busca:
+
+```{.sql .resultado}
+CREATE TABLE canteiro_1fn (
+  cod_canteiro VARCHAR(100) NOT NULL,
+  bloco        VARCHAR(100),
+  fileira      INTEGER,
+  responsavel  VARCHAR(100),
+  cultivo      VARCHAR(100) NOT NULL,
+  PRIMARY KEY (cod_canteiro, cultivo)
+);
+INSERT INTO canteiro_1fn VALUES
+  ('C1', 'A', 1, 'Taina Lua', 'alface'),
+  ('C1', 'A', 1, 'Taina Lua', 'rucula'),
+  ('C2', 'A', 2, 'Omar Vega', 'tomate'),
+  ('C3', 'B', 1, 'Taina Lua', 'rucula'),
+  ('C3', 'B', 1, 'Taina Lua', 'manjericao'),
+  ('C3', 'B', 1, 'Taina Lua', 'cebolinha'),
+  ('C4', 'B', 2, 'Omar Vega', 'batata-doce');
+SELECT cod_canteiro, responsavel FROM canteiro_1fn WHERE cultivo = 'rucula';
+```
+
+Dois canteiros, C1 e C3, os dois de Tainá. A rúcula apareceu.
+
+::: erro-comum
+Trocar a lista por colunas numeradas: `cultivo1`, `cultivo2`, `cultivo3`. Parece resolver, porque cada célula fica com um valor só. Mas a tabela troca um problema por outro: cria um grupo repetido, o terceiro problema da 1FN, que você vai ver ainda neste capítulo. A lista precisa virar linhas, e não colunas.
+:::
+
+## Duas soluções aceitas
+
+A tabela `canteiro_1fn` está na 1FN, mas olhe de novo para ela: o bloco, a fileira e o responsável do C3 aparecem três vezes, uma para cada cultivo. É a mesma redundância do Capítulo 2, e ela traz de volta as anomalias. Se a responsabilidade pelo C3 passar para Omar Vega, será preciso alterar três linhas.
+
+Há uma segunda forma de levar a tabela à 1FN, que evita essa repetição: separar os cultivos numa tabela própria, ligada ao canteiro por uma chave estrangeira.
+
+- `canteiro(#cod_canteiro, bloco, fileira, responsavel)`{.esquema}
+- `cultivo_canteiro(#&cod_canteiro, #cultivo)`{.esquema}
+
+Agora, cada canteiro aparece uma vez só na tabela `canteiro`, com o seu bloco, a sua fileira e o seu responsável. A tabela `cultivo_canteiro` tem uma linha para cada par (canteiro, cultivo), e a sua chave composta é o próprio par. Repare que `cod_canteiro`, em `cultivo_canteiro`, é ao mesmo tempo parte da chave primária e chave estrangeira.
+
+As duas soluções estão na 1FN, e o jogo Normaliza Aí aceita qualquer uma delas. A diferença é que a segunda já resolve um problema que a primeira ainda tem. Esse problema tem nome, **dependência parcial**, e é o assunto do Capítulo 5. Por enquanto, guarde a regra prática: quando um atributo multivalorado aparece, separá-lo numa tabela própria costuma ser a melhor escolha.
+
+## Grupo repetido
+
+O terceiro problema da 1FN aparece na tabela dos kits de emergência espalhados pela colônia:
+
+```{.sql .resultado}
+SELECT * FROM kit_emergencia;
+```
+
+As colunas `item1`, `qtd1`, `item2`, `qtd2`, `item3` e `qtd3` repetem a mesma informação três vezes: um item do kit e a sua quantidade. Um conjunto de colunas numeradas que repetem a mesma informação é um **grupo repetido**. Cada célula tem um valor atômico, mas a tabela continua fora da 1FN.
+
+O grupo repetido traz três problemas. O primeiro é o limite: um kit não pode ter quatro itens, porque só existem três pares de colunas. O segundo são os `NULL`: o kit K3 tem um item só e quatro células vazias. O terceiro é a busca: para saber quais kits têm lanterna, é preciso procurar em três colunas.
+
+```{.sql .resultado}
+SELECT cod_kit FROM kit_emergencia
+WHERE item1 = 'lanterna' OR item2 = 'lanterna' OR item3 = 'lanterna';
+```
+
+A consulta funciona, mas cada par de colunas novo obriga a reescrever todas as consultas desse tipo.
+
+A solução é a mesma do atributo multivalorado: cada repetição do grupo vira uma linha, e a chave passa a incluir o item. Separando os itens numa tabela própria, os esquemas ficam assim:
+
+- `kit(#cod_kit, local)`{.esquema}
+- `kit_item(#&cod_kit, #item, quantidade)`{.esquema}
+
+O exemplo abaixo cria a tabela `kit_item` e copia para ela os itens dos três grupos. O `UNION ALL` junta numa lista só o resultado das três consultas, uma para cada grupo, e o `WHERE ... IS NOT NULL` deixa de fora as células vazias:
+
+```{.sql .resultado}
+CREATE TABLE kit_item (
+  cod_kit    VARCHAR(100) NOT NULL,
+  item       VARCHAR(100) NOT NULL,
+  quantidade INTEGER,
+  PRIMARY KEY (cod_kit, item)
+);
+INSERT INTO kit_item
+  SELECT cod_kit, item1, qtd1 FROM kit_emergencia WHERE item1 IS NOT NULL
+  UNION ALL
+  SELECT cod_kit, item2, qtd2 FROM kit_emergencia WHERE item2 IS NOT NULL
+  UNION ALL
+  SELECT cod_kit, item3, qtd3 FROM kit_emergencia WHERE item3 IS NOT NULL;
+SELECT * FROM kit_item ORDER BY cod_kit, item;
+```
+
+Seis itens, nenhuma célula vazia. Um kit com dez itens terá dez linhas, sem mudar nada na tabela. E a busca pela lanterna volta a olhar uma coluna só: `WHERE item = 'lanterna'`. A tabela agora cresce para baixo, e não para o lado.
+
+::: dica
+Colunas com números no nome (`item1`, `item2`, `telefone1`, `telefone2`) são o sinal mais claro de um grupo repetido. Quando encontrar um, pergunte: o que aconteceria se precisássemos de mais um? Se a resposta for "criar mais uma coluna", a tabela está fora da 1FN.
+:::
+
+## Um roteiro para a 1FN
+
+Juntando tudo, o caminho para levar uma tabela à 1FN tem quatro passos:
+
+1. **Classifique cada coluna**: atômica, composta, multivalorada ou parte de um grupo repetido.
+2. **Divida as compostas**: cada parte vira uma coluna.
+3. **Transforme as multivaloradas e os grupos repetidos em linhas**, de preferência numa tabela própria, ligada à original por uma chave estrangeira.
+4. **Escolha a nova chave** de cada tabela. Quando valores viram linhas, a chave passa a incluir a coluna que antes guardava a lista ou o grupo.
+
+::: {.pare-e-pense momento="depois"}
+Depois de levar uma tabela à 1FN, volte a ela e confira: a chave que eu escolhi ainda identifica cada linha? Escolha duas linhas quaisquer da tabela nova e verifique se elas têm valores diferentes na chave. Se encontrar duas linhas com a mesma chave, falta alguma coluna nela. Esse é o erro mais comum da 1FN, e é fácil de pegar com essa conferência.
+:::
+
+::: ia
+Mostre a uma IA generativa a tabela `kit_emergencia`, com as colunas e as três linhas, e peça que ela leve a tabela à 1FN. Confira a resposta com o roteiro deste capítulo. A tabela nova tem colunas como `item1` e `item2`? Então a IA trocou o grupo por outro grupo. A chave nova inclui o item? Se não incluir, duas linhas do mesmo kit terão a mesma chave. Peça à IA que corrija o que você encontrar e explique o porquê.
+:::
+
+## Exercícios
+
+Os exercícios usam duas tabelas. A tabela `contato` guarda os idiomas que cada tripulante fala, para as comunicações com outras colônias. A tabela `curso_livre` guarda os cursos que os próprios tripulantes oferecem nas horas vagas.
+
+::: {.dados alinhamento="centro"}
+| `matricula` | `nome_completo` | `idiomas` |
+|---|---|---|
+| T01 | Yara Sol | portugues, ingles |
+| T02 | Bruno Kepler | alemao, portugues |
+| T03 | Taina Lua | portugues, tupi, espanhol |
+| T08 | Ravi Castelo | portugues |
+
+: A tabela `contato`. {#tbl-contato}
+:::
+
+::: {.dados alinhamento="centro"}
+| `cod_curso` | `titulo` | `instrutor1` | `instrutor2` | `instrutor3` |
+|---|---|---|---|---|
+| CL1 | astronomia de bolso | Yara Sol | Omar Vega | *NULL* |
+| CL2 | culinaria com algas | Lia Cometa | *NULL* | *NULL* |
+| CL3 | consertos domesticos | Ravi Castelo | Ian Petrov | Zuri Nakamura |
+
+: A tabela `curso_livre`. {#tbl-curso-livre}
+:::
+
+::: {.exercicio nivel="1"}
+Classifique cada coluna das tabelas `contato` e `curso_livre` como atômica, composta, multivalorada ou parte de um grupo repetido. Considere que, por enquanto, o nome completo é sempre usado inteiro.
+:::
+
+::: {.exercicio nivel="1"}
+Transforme a coluna `idiomas` da tabela `contato` em linhas, numa tabela só. Escreva as linhas que a tripulante T03 passa a ter e indique a nova chave primária.
+:::
+
+::: {.exercicio nivel="2"}
+Leve a tabela `contato` à 1FN separando os idiomas numa tabela própria. Escreva os esquemas, com as chaves primárias e a chave estrangeira, e diga quantas linhas terá cada tabela.
+:::
+
+::: {.exercicio nivel="2"}
+Elimine o grupo repetido da tabela `curso_livre`. Escreva os esquemas das tabelas resultantes e diga quantas linhas terá a tabela que guarda os instrutores.
+:::
+
+::: {.exercicio nivel="3"}
+No Exercício 3.1, o nome completo foi considerado atômico. Imagine agora dois usos diferentes: (a) a lista de chamada do rádio, que lê o nome completo de cada tripulante; (b) os crachás da colônia, que mostram o sobrenome em letras grandes e o nome em letras pequenas. Em qual dos usos `nome_completo` deixa de ser atômico? O que muda no esquema da tabela? Explique por que a resposta depende do uso, e não só do valor.
+:::
+
+## Missão no jogo
+
+::: {.missao missoes="Fases 3 e 4"}
+Jogue as fases 3 e 4 da história do engenheiro: **O cadastro espremido** e **A nave de três lugares**. Nas duas, o jogo começa com a etapa **Atomizar (1FN)**: você classifica cada coluna da tabela como atômica, composta, multivalorada ou parte de um grupo repetido, e o jogo monta a tabela na 1FN. Depois vêm as etapas de dependências funcionais e de decomposição. Por enquanto, use o roteiro deste capítulo e a regra prática da seção "Duas soluções aceitas"; o Capítulo 4 explica as dependências funcionais em detalhes.
+:::
+
+Na fase 3, a primeira etapa pede a classificação das colunas do cadastro de tripulantes. As regras de negócio, à esquerda, dizem o que cada coluna guarda.
+
+![A fase 3 do Normaliza Aí.](../figuras/capturas/cap3-fase03.png){width=100%}
+
+Na fase 4, a tabela de missões tem colunas numeradas. Use a pergunta da dica deste capítulo: o que aconteceria se uma missão precisasse de mais uma pessoa?
+
+![A fase 4 do Normaliza Aí.](../figuras/capturas/cap3-fase04.png){width=100%}
+
+## Resumo do capítulo
+
+- Um valor é atômico quando o banco não precisa usar as suas partes separadamente. A atomicidade depende do uso.
+- Uma tabela está na 1FN quando cada célula guarda um único valor atômico, sem atributos compostos, sem atributos multivalorados e sem grupos repetidos.
+- Atributo composto: cada parte vira uma coluna.
+- Atributo multivalorado e grupo repetido: cada valor vira uma linha. Trocar uma lista por colunas numeradas não resolve.
+- Quando valores viram linhas, a chave muda e passa a incluir a coluna que guardava a lista ou o grupo.
+- Há duas soluções aceitas para a 1FN: uma tabela só, com chave composta, ou uma tabela própria para os valores, ligada por chave estrangeira. A segunda evita a redundância que o Capítulo 5 vai estudar.

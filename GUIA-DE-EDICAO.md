@@ -148,6 +148,15 @@ Uma dependência funcional usa a classe `.df`, e a seta `->` vira →:
 `cod_ferramenta -> nome, cod_armario`{.df}
 ```
 
+### Definições (volume Normalização)
+
+Um parágrafo começado por `>` vira uma caixa clara com barra verde-água, usada para as definições
+das formas normais:
+
+```
+> Uma tabela está na **1FN** quando cada célula guarda um único valor atômico.
+```
+
 ### Imagens
 
 ```

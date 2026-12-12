@@ -67,3 +67,39 @@ Uma divisão possível, dando ao prato um código próprio:
 
 Se a regra do refeitório garantir que dois pratos nunca têm o mesmo nome, o próprio nome pode ser a chave de `prato`; o código é mais seguro. Nas tabelas novas: a) o risoto é gravado em `prato`, sem nenhuma refeição; b) as calorias da sopa ficam numa linha só de `prato`, e alterá-la uma vez basta; c) apagar a R04 de `refeicao` não apaga o pão de batata-doce, que continua em `prato`.
 :::
+
+## Capítulo 3
+
+::: {.resposta exercicio="3.1"}
+Na tabela `contato`: `matricula` e `nome_completo` são atômicas; `idiomas` é multivalorada. Na tabela `curso_livre`: `cod_curso` e `titulo` são atômicas; `instrutor1`, `instrutor2` e `instrutor3` formam um grupo repetido.
+:::
+
+::: {.resposta exercicio="3.2"}
+A tabela passa a ser `contato(#matricula, nome_completo, #idioma)`{.esquema}, com chave primária (`matricula`, `idioma`). A tripulante T03 passa a ter três linhas: (T03, Taina Lua, portugues), (T03, Taina Lua, tupi) e (T03, Taina Lua, espanhol).
+:::
+
+::: {.resposta exercicio="3.3"}
+- `contato(#matricula, nome_completo)`{.esquema}, com 4 linhas, uma por tripulante;
+- `idioma_tripulante(#&matricula, #idioma)`{.esquema}, com 8 linhas: 2 da T01, 2 do T02, 3 da T03 e 1 do T08.
+:::
+
+::: {.resposta exercicio="3.4"}
+- `curso(#cod_curso, titulo)`{.esquema}, com 3 linhas;
+- `instrutor_curso(#&cod_curso, #instrutor)`{.esquema}, com 6 linhas.
+
+O comando abaixo monta a tabela de instrutores a partir do grupo repetido, como no exemplo dos kits:
+
+```{.sql .resultado}
+SELECT cod_curso, instrutor1 AS instrutor FROM curso_livre
+WHERE instrutor1 IS NOT NULL
+UNION ALL
+SELECT cod_curso, instrutor2 FROM curso_livre WHERE instrutor2 IS NOT NULL
+UNION ALL
+SELECT cod_curso, instrutor3 FROM curso_livre WHERE instrutor3 IS NOT NULL
+ORDER BY cod_curso;
+```
+:::
+
+::: {.resposta exercicio="3.5"}
+No uso (a), o nome completo é sempre lido inteiro, e continua atômico. No uso (b), o crachá precisa do sobrenome e do nome separadamente: `nome_completo` passa a ser um atributo composto, e a tabela deve ter duas colunas, `nome` e `sobrenome`. O valor `'Taina Lua'` é o mesmo nos dois casos; o que muda é o que o banco precisa fazer com ele. Por isso a atomicidade depende do uso.
+:::

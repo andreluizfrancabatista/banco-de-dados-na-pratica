@@ -97,6 +97,11 @@
 \newcommand{\atributopkfk}[1]{\mbox{\underline{#1}\,\iconepk\iconefk}}
 \newcommand{\df}[2]{\mbox{\texttt{#1}\,{\fontesimbolos\bfseries\color{vegaciano}→}\,\texttt{#2}}}
 
+% Definições (no texto, um parágrafo começado por ">"): caixa clara com barra verde-água
+\renewenvironment{quote}{\begin{tcolorbox}[enhanced, colback=vegaciano!7, colframe=vegaciano!7,
+  borderline west={2.5pt}{0pt}{vegaciano}, boxrule=0pt, arc=0pt, left=10pt, right=10pt,
+  top=6pt, bottom=6pt, before skip=6pt, after skip=10pt]}{\end{tcolorbox}}
+
 % Sem hifenização em todo o livro (palavras nunca são partidas no fim da linha)
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
