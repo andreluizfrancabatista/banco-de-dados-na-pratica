@@ -1,7 +1,9 @@
 % Páginas pré-textuais do PDF (folha de rosto e verso).
-% Capa: entrará como capa.pdf (\includepdf) quando estiver pronta.
+% Capa: capa.pdf. O arquivo exportado do Canva tem 2 páginas, e a capa é a página 2
+% (a página 1 está em branco). Se exportar de novo com uma página só, troque pages=2 por pages=1.
 % Ficha catalográfica (CBL): entrará como ficha.pdf quando for emitida.
 \hypersetup{pdftitle={Banco de Dados na prática: Consultas SQL},pdfauthor={André Luiz França Batista},pdfsubject={Ituiutaba: Edição do autor, 2027.},pdfkeywords={banco de dados; SQL; ensino técnico; jogos educacionais; SQL Planet}}
+\includepdf[pages=2]{capa.pdf}
 \thispagestyle{empty}
 \begingroup\centering
 \vspace*{8mm}
