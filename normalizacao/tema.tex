@@ -1,0 +1,119 @@
+% Tema visual do volume "Normalização": paleta da história do engenheiro do Normaliza Aí
+% (public/css/style.css, body[data-historia="engenheiro"]): painel de controle de colônia
+% espacial, azuis escuros com ciano. As cores claras foram escurecidas para ler bem em branco.
+\definecolor{vegaespaco}{HTML}{0B1220}   % --fundo
+\definecolor{vegapainel}{HTML}{121D33}   % --painel
+\definecolor{vegapainelb}{HTML}{192A48}  % --painel-2
+\definecolor{vegalinha}{HTML}{2D4672}    % --linha
+\definecolor{vegaestrela}{HTML}{E4EFFF}  % --texto
+\definecolor{vegaapagado}{HTML}{9DB2D8}  % --dim
+\definecolor{vegacianojogo}{HTML}{4FD6C8}% --destaque (só sobre fundo escuro)
+\definecolor{vegaciano}{HTML}{178A80}    % --destaque escurecido (4,2:1 com branco)
+\definecolor{vegaalerta}{HTML}{D9483B}   % --alerta escurecido
+\definecolor{vegaok}{HTML}{3A9A55}       % --ok escurecido
+\definecolor{vegamarca}{HTML}{B8860B}    % --marca escurecido
+
+% Nomes usados pela estrutura comum (comum/tex/blocos-base.tex)
+\colorlet{cortexto}{vegaespaco}
+\colorlet{cordestaque}{vegaciano}
+\colorlet{corcodigofundo}{vegaespaco}
+\colorlet{corcodigotexto}{vegaestrela}
+\colorlet{cordica}{vegaciano}
+\colorlet{corerro}{vegaalerta}
+\colorlet{corpense}{vegalinha}
+\colorlet{corexercicio}{vegapainel}
+\colorlet{cormissao}{vegamarca}
+\colorlet{coria}{vegaok}
+\colorlet{corresultado}{vegaciano}
+\colorlet{corzebra}{vegalinha!9}
+
+% Fontes da série: Source Serif 4 (texto, no _quarto.yml), Source Sans 3 (títulos e rótulos),
+% JetBrains Mono (código, a mesma do jogo). Arquivos em comum/fontes.
+\newfontfamily\fontetitulo{SourceSans3-Medium.otf}[Path=../comum/fontes/, BoldFont=SourceSans3-Bold.otf, ItalicFont=SourceSans3-MediumIt.otf, BoldItalicFont=SourceSans3-BoldIt.otf]
+\newfontfamily\fontesimbolos{DejaVu Sans}
+
+% blocos-base.tex redefine o ambiente Shaded, que o Pandoc só cria quando o texto tem código.
+% Enquanto a prévia não tiver código, cria-se um Shaded vazio.
+\ifcsname Shaded\endcsname\else\newenvironment{Shaded}{}{}\fi
+\input{../comum/tex/blocos-base.tex}
+\usetikzlibrary{shapes.multipart,arrows.meta,fit}
+
+% Títulos
+\setkomafont{disposition}{\fontetitulo\bfseries\color{vegaespaco}}
+\setkomafont{chapter}{\fontetitulo\bfseries\Huge\color{vegaespaco}}
+\setkomafont{chapterprefix}{\fontetitulo\bfseries\large\color{vegaciano}}
+\setkomafont{section}{\fontetitulo\bfseries\Large\color{vegaespaco}}
+\setkomafont{subsection}{\fontetitulo\bfseries\large\color{vegalinha}}
+\setkomafont{part}{\fontetitulo\bfseries\Huge\color{vegaespaco}}
+\setkomafont{pageheadfoot}{\fontetitulo\small\color{vegaapagado!70!black}}
+\setkomafont{pagenumber}{\fontetitulo\bfseries\small\color{vegaespaco}}
+\renewcommand*{\chapterformat}{\MakeUppercase{\chapapp}~\thechapter\autodot\par\vspace{2mm}}
+\RedeclareSectionCommand[beforeskip=0pt, afterskip=14mm]{chapter}
+\renewcommand*{\chapterheadstartvskip}{\vspace*{6mm}}
+\renewcommand*{\chapterheadendvskip}{\vspace{4mm}{\color{vegaciano}\rule{25mm}{2.5pt}}\par\vspace{10mm}}
+
+% Abertura narrativa de capítulo (fala em segunda pessoa)
+\newtcolorbox{abertura}{enhanced, colback=vegaespaco, colframe=vegaespaco, coltext=vegaestrela,
+  boxrule=0pt, arc=2mm, left=14pt, right=14pt, top=10pt, bottom=10pt, before skip=4pt, after skip=14pt,
+  fontupper=\itshape}
+
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\raggedbottom
+\renewcommand{\maketitle}{}
+\usepackage{pdfpages}
+
+% ---------------------------------------------------------------- página do universo
+% Moldura escura onde fica o retrato (ou o selo de iniciais), como no painel do jogo
+\newcommand{\molduraretrato}[1]{%
+\begin{tcolorbox}[enhanced, colback=vegaespaco, colframe=vegaespaco, boxrule=0pt, arc=1.5mm,
+  left=0pt, right=0pt, top=0pt, bottom=0pt, before skip=0pt, after skip=4pt, halign=center]
+#1
+\end{tcolorbox}}
+
+% Selo de iniciais para quem não tem sprite no jogo: anel ciano, com o mesmo
+% tamanho de um retrato (0.72 da largura do cartão)
+\newcommand{\seloiniciais}[1]{%
+\begin{tikzpicture}
+\path[use as bounding box] (0,0) rectangle (0.72\linewidth,0.72\linewidth);
+\coordinate (c) at (0.36\linewidth,0.36\linewidth);
+\fill[vegapainelb] (c) circle (0.27\linewidth);
+\draw[vegacianojogo, line width=1.6pt] (c) circle (0.27\linewidth);
+\draw[vegalinha, line width=0.8pt, dash pattern=on 2pt off 2pt] (c) circle (0.32\linewidth);
+\node[text=vegaestrela, font=\fontetitulo\bfseries\LARGE] at (c) {#1};
+\end{tikzpicture}}
+
+% Opção A: cartão pequeno da grade 4 x 2 (como no volume 1)
+% #1 conteúdo da moldura (\includegraphics ou \seloiniciais), #2 nome, #3 papel, #4 frase
+\newcommand{\cartapersonagem}[4]{%
+\begin{tcolorbox}[enhanced, colback=white, colframe=vegalinha!35, boxrule=0.6pt, arc=2mm,
+  left=5pt, right=5pt, top=5pt, bottom=6pt, halign=center]
+\molduraretrato{#1}
+{\fontetitulo\bfseries\normalsize\color{vegaespaco}#2\par}
+{\fontetitulo\footnotesize\color{vegaciano}#3\par}\vspace{2pt}
+{\footnotesize\linespread{1}\selectfont #4\par}
+\end{tcolorbox}}
+\newcommand{\retrato}[1]{\includegraphics[width=0.72\linewidth]{#1}}
+\newenvironment{personagens}{\par\noindent\begin{minipage}{\linewidth}\begin{tcbraster}[raster columns=4, raster equal height=rows,
+  raster column skip=3mm, raster row skip=3mm, raster before skip=8pt, raster after skip=10pt]}{\end{tcbraster}\end{minipage}\par\medskip}
+
+% Opção B: cartão grande, com o sprite de corpo inteiro à esquerda e o texto à direita
+% #1 imagem, #2 nome, #3 papel, #4 texto
+\newcommand{\cartagrande}[4]{%
+\begin{tcolorbox}[enhanced, colback=white, colframe=vegalinha!35, boxrule=0.6pt, arc=2mm,
+  left=5pt, right=10pt, top=5pt, bottom=5pt, sidebyside, sidebyside align=center,
+  lefthand width=42mm, sidebyside gap=12pt, segmentation hidden]
+\molduraretrato{\includegraphics[height=48mm]{#1}}
+\tcblower
+{\fontetitulo\bfseries\Large\color{vegaespaco}#2\par}
+{\fontetitulo\small\color{vegaciano}#3\par}\vspace{4pt}
+{\linespread{1.05}\selectfont #4\par}
+\end{tcolorbox}}
+\newenvironment{personagensgrandes}{\par\noindent\begin{minipage}{\linewidth}\begin{tcbraster}[raster columns=1,
+  raster row skip=3mm, raster before skip=8pt, raster after skip=10pt]}{\end{tcbraster}\end{minipage}\par\medskip}
+
+% Sem hifenização em todo o livro (palavras nunca são partidas no fim da linha)
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em

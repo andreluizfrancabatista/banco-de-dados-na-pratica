@@ -1,0 +1,87 @@
+# Banco de Dados na prática: Normalização
+# Renderizar (a partir da raiz do repositório):  quarto render normalizacao
+# Saída: normalizacao/_livro/normalizacao.pdf
+project:
+  type: book
+  output-dir: _livro
+
+lang: pt-BR
+
+# Banco usado para gerar os blocos "Resultado": as tabelas mal projetadas da Vega-3
+# criadas para o livro (não são as tabelas das fases do jogo; veja dados/LEIAME.md)
+banco-inicial: dados/vega3.sql
+
+# Referência do artigo do Ciclo Reflexivo de Programação, usada nas notas de rodapé
+# (cada citação [(BATISTA, 2027)]{.crp} no texto ganha esta nota)
+referencia-crp: "BATISTA, André Luiz França. [Referência completa do artigo sobre o Ciclo Reflexivo de Programação, a ser publicado na Revista Brasileira de Ensino de Ciência e Tecnologia (RBECT)]."
+
+book:
+  title: "Banco de Dados na prática"
+  subtitle: "Normalização"
+  author: "André Luiz França Batista"
+  date: "2027"
+  output-file: "normalizacao"
+  chapters:
+    - index.qmd
+    # PRÉVIA: as duas opções da página do universo. Depois da escolha, fica só uma,
+    # com o nome capitulos/universo-vega3.qmd.
+    - capitulos/universo-vega3-a.qmd
+    - capitulos/universo-vega3-b.qmd
+
+filters:
+  - ../comum/filtros/blocos.lua
+
+number-sections: true
+
+format:
+  pdf:
+    documentclass: scrbook
+    classoption:
+      - paper=a4
+      - fontsize=11pt
+      - oneside
+      - open=any
+      - chapterprefix=true
+      - numbers=noenddot
+      - table
+    geometry:
+      - a4paper
+      - top=25mm
+      - bottom=25mm
+      - left=25mm
+      - right=25mm
+    pdf-engine: xelatex
+    mainfont: "SourceSerif4-Regular.otf"
+    mainfontoptions:
+      - Path=../comum/fontes/
+      - BoldFont=SourceSerif4-Bold.otf
+      - ItalicFont=SourceSerif4-It.otf
+      - BoldItalicFont=SourceSerif4-BoldIt.otf
+    monofont: "JetBrainsMono-Regular.ttf"
+    monofontoptions:
+      - Path=../comum/fontes/
+      - BoldFont=JetBrainsMono-Bold.ttf
+      - ItalicFont=JetBrainsMono-Italic.ttf
+      - Scale=0.92
+      - Contextuals=NoAlternate
+      - Ligatures=NoCommon
+    linestretch: 1.15
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: "black"
+    urlcolor: "black"
+    highlight-style: vega3.theme
+    fig-pos: "H"
+    include-in-header: tema.tex
+    include-before-body: pre-textuais.tex
+
+crossref:
+  chapters: true
+  fig-title: "Figura"
+  tbl-title: "Tabela"
+
+language:
+  toc-title-document: "Sumário"
+  crossref-ch-prefix: "Capítulo"
+  section-title-appendices: "Apêndices"

@@ -1,0 +1,29 @@
+## A colônia
+
+A Vega-3 é formada por módulos presos a três anéis: o Anel Interno, o Anel do Meio e o anel externo. Cada módulo tem um código e uma função. O M1 é a enfermaria, o M4 é um alojamento e o M7 é a estufa, onde crescem os alimentos frescos da colônia. Há ainda a oficina, o laboratório, o centro de treinamento, o hangar das naves e os simuladores de voo.
+
+A colônia não produz tudo o que consome. Água, ração e peças chegam de fornecedores de outros mundos: a **Vale Cristal Ltda** e a **Kalyx Peças**, do planeta Kalyx, e duas empresas diferentes chamadas **AeroNova**, uma em Marte e outra em Titã. Se você leu o volume *Consultas SQL*, já conhece Kalyx: é o planeta de onde Ravi veio.
+
+## O banco de dados da colônia
+
+Tudo na Vega-3 passa pelo banco de dados: entregas, moradores, missões, consertos. O problema é que ele foi projetado às pressas, e cada tabela mistura assuntos que deveriam estar separados. Daí as 37 falhas de ORBI: fornecedores com dois contatos, módulos que só existem se alguém morar neles, valores que não batem de uma linha para outra.
+
+O jogo e o livro dividem o trabalho. No Normaliza Aí, você conserta os subsistemas de suprimentos, ocupação, tripulação, missões e reparos, até chegar ao banco central. Neste livro, você conserta os outros:
+
+::: {.larguras valores="26,30,44"}
+| Subsistema | Tabelas | Capítulos |
+|---|---|---|
+| oficina | `armario`, `ferramenta`, `emprestimo` | 1 e 2 |
+| refeitório | `refeicao` | 2 |
+| estufa | `canteiro`, `plantio`, `diario_estufa` | 3, 5 e 7 |
+| segurança | `kit_emergencia` | 3 |
+| laboratório | `amostra` | 4 |
+| centro de treinamento | `inscricao`, `curso_livre` | 3 e 5 |
+| hangar | `voo`, `relatorio_hangar` | 6 e 7 |
+| suprimentos | `pedido_compra` | 6 |
+| simuladores | `aula_simulador` | 8 |
+
+: As tabelas da Vega-3 neste livro.
+:::
+
+Um detalhe que evita muitos erros: os **valores** gravados no banco não têm acentos. A função de Tainá Lua está gravada como `'botanica'`, e o cultivo de rúcula, como `'rucula'`. Os textos da história têm acentuação normal.

@@ -1,0 +1,26 @@
+# A colônia Vega-3 (opção A) {.unnumbered}
+
+Este livro conta uma história em partes, uma no começo de cada capítulo. Ela é a mesma história do engenheiro no jogo Normaliza Aí. Você chega à **Vega-3**, uma colônia espacial em órbita, e acompanha Ravi, o engenheiro recém-chegado, e ORBI, a inteligência artificial que cuida da colônia. O banco de dados da Vega-3 foi mal projetado, e ORBI tem 37 falhas abertas para resolver. Esta página apresenta o cenário. Volte a ela sempre que precisar lembrar quem é quem.
+
+```{=latex}
+\Needspace{95mm}
+```
+
+## Quem você vai encontrar
+
+```{=latex}
+\begin{personagens}
+\cartapersonagem{\retrato{figuras/personagens/ravi.png}}{Ravi Castelo}{engenheiro}{Era minerador em Kalyx. Chegou à Vega-3 e encontrou um banco cheio de falhas.}
+\cartapersonagem{\retrato{figuras/personagens/orbi.png}}{ORBI}{IA da colônia}{Conhece cada módulo da Vega-3 e conta as falhas uma a uma.}
+\cartapersonagem{\seloiniciais{YS}}{Yara Sol}{piloto}{Pilota as missões fora da colônia. Mora no módulo M4.}
+\cartapersonagem{\seloiniciais{BK}}{Bruno Kepler}{médico}{Cuida da enfermaria, no módulo M1.}
+\cartapersonagem{\seloiniciais{TL}}{Tainá Lua}{botânica}{Cuida da estufa e entende de hidroponia.}
+\cartapersonagem{\seloiniciais{OV}}{Omar Vega}{missões externas}{Coleta gelo e troca painéis solares. Mora no módulo M7.}
+\cartapersonagem{\seloiniciais{ZN}}{Zuri Nakamura}{suporte técnico}{Atende o sistema de oxigênio dos módulos.}
+\cartapersonagem{\seloiniciais{IP}}{Ian Petrov}{suporte técnico}{Atende o sistema de água dos módulos.}
+\end{personagens}
+```
+
+Os retratos de Ravi e ORBI são os mesmos do Normaliza Aí. Os tripulantes não aparecem em cena no jogo, só nos dados das tabelas; por isso, aqui eles são representados pelas iniciais.
+
+{{< include _universo-comum.qmd >}}

@@ -1,0 +1,11 @@
+{
+  "origem": "Normaliza Aí, public/assets (commit bbb1eaa, dez/2026)",
+  "saida": "figuras/personagens",
+  "tamanho": 384,
+  "retratos": {
+    "ravi": {"arquivo": "retratos/ravi-neutro.png", "centro": [96, 96], "lado": 192},
+    "orbi": {"arquivo": "retratos/orbi-neutro.png", "centro": [96, 96], "lado": 192},
+    "ravi-corpo": {"arquivo": "personagens/ravi-neutro.png", "centro": [128, 192], "lado": 384},
+    "orbi-corpo": {"arquivo": "personagens/orbi-neutro.png", "centro": [128, 216], "lado": 336}
+  }
+}
