@@ -141,6 +141,10 @@ Nunca digite um resultado à mão: mude o comando, e o resultado se atualiza soz
 
 Diminua `width` (por exemplo, `80%`) para a imagem ocupar menos espaço.
 
+### Citação do artigo do CRP
+
+Escreva `[(BATISTA, 2027)]{.crp}` no ponto da citação. O livro cria sozinho a nota de rodapé com a referência completa, que fica num lugar só: a linha `referencia-crp` do `_quarto.yml`. Quando o artigo for publicado, basta atualizar essa linha.
+
 ## 6. Ajustar a posição dos blocos
 
 O PDF é diagramado automaticamente: o texto flui de página em página, e cada bloco fica onde aparece no arquivo. Quando um bloco não cabe no fim da página, ele vai inteiro para a página seguinte, deixando um espaço em branco. Para controlar isso, você tem estas ferramentas, todas escritas direto no arquivo `.qmd`, no ponto em que devem agir:

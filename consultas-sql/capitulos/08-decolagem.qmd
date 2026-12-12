@@ -65,7 +65,7 @@ A ordem de execução explica muitas regras que você aprendeu. O `WHERE` não p
 
 ## Da pergunta à consulta: um método passo a passo
 
-As perguntas que aparecem no trabalho real não vêm com o nome das cláusulas. Ninguém pede "um `JOIN` com `GROUP BY` e `HAVING`"; pedem "quais colônias têm mais gente rica e amigável?". Transformar a pergunta em consulta é a parte mais importante do trabalho, e ela pode ser feita com método. O método abaixo segue os três momentos do Ciclo Reflexivo de Programação (BATISTA, 2027): antes, durante e depois de escrever o comando.
+As perguntas que aparecem no trabalho real não vêm com o nome das cláusulas. Ninguém pede "um `JOIN` com `GROUP BY` e `HAVING`"; pedem "quais colônias têm mais gente rica e amigável?". Transformar a pergunta em consulta é a parte mais importante do trabalho, e ela pode ser feita com método. O método abaixo segue os três momentos do Ciclo Reflexivo de Programação [(BATISTA, 2027)]{.crp}: antes, durante e depois de escrever o comando.
 
 **Antes de escrever:**
 
@@ -122,7 +122,7 @@ O método também serve para comandos que alteram o banco. Num `UPDATE` ou `DELE
 ![A tela final do SQL Planet.](../figuras/capturas/final.png){width=100%}
 
 ::: ia
-Uma IA generativa escreve consultas rapidamente, mas quem decide se a consulta responde à pergunta é você. Um princípio do Ciclo Reflexivo de Programação ajuda aqui: delegue apenas o que você consegue regular (BATISTA, 2027). Faça o teste: peça a uma IA a consulta da pergunta resolvida acima, informando as tabelas de Kalyx. Depois, compare a resposta com os passos do método. Ela colocou as condições no lugar certo? Agrupou pela coluna certa? Ordenou como a pergunta pede? Se você consegue responder a essas perguntas, pode usar a IA como ajudante. Se não consegue, ainda não pode.
+Uma IA generativa escreve consultas rapidamente, mas quem decide se a consulta responde à pergunta é você. Um princípio do Ciclo Reflexivo de Programação ajuda aqui: delegue apenas o que você consegue regular [(BATISTA, 2027)]{.crp}. Faça o teste: peça a uma IA a consulta da pergunta resolvida acima, informando as tabelas de Kalyx. Depois, compare a resposta com os passos do método. Ela colocou as condições no lugar certo? Agrupou pela coluna certa? Ordenou como a pergunta pede? Se você consegue responder a essas perguntas, pode usar a IA como ajudante. Se não consegue, ainda não pode.
 :::
 
 ::: {.pare-e-pense momento="depois"}

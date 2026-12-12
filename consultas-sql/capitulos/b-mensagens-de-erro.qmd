@@ -84,6 +84,7 @@ SELECT especie FROM habitante WHERE COUNT(*) > 2 GROUP BY especie;
 
 Alguns erros são mais perigosos justamente porque o banco não reclama: o comando é executado, mas faz outra coisa. Fique atento a estes:
 
+::: {.larguras valores="44,42,14"}
 | Engano | O que acontece | Capítulo |
 |---|---|---|
 | `WHERE coluna = NULL` | nenhuma linha é encontrada | 3 |
@@ -96,3 +97,4 @@ Alguns erros são mais perigosos justamente porque o banco não reclama: o coman
 | `JOIN` sem `ON` | cada linha é combinada com todas as da outra tabela | 6 |
 
 : Erros silenciosos. {#tbl-erros-silenciosos}
+:::

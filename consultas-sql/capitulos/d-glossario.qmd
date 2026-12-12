@@ -1,97 +1,65 @@
 # Glossário
 
-Agregação, função de
-: Função que resume várias linhas num único valor: `COUNT`, `SUM`, `AVG`, `MAX` e `MIN` (Capítulo 5).
+**Agregação, função de**: Função que resume várias linhas num único valor: `COUNT`, `SUM`, `AVG`, `MAX` e `MIN` (Capítulo 5).
 
-Apelido
-: Nome alternativo dado a uma coluna do resultado ou a uma tabela, com `AS` (Capítulos 5 e 6).
+**Apelido**: Nome alternativo dado a uma coluna do resultado ou a uma tabela, com `AS` (Capítulos 5 e 6).
 
-Atributo
-: O mesmo que coluna.
+**Atributo**: O mesmo que coluna.
 
-Banco de dados
-: Conjunto organizado de dados sobre um mesmo assunto, guardado de forma que seja fácil consultar e alterar (Capítulo 1).
+**Banco de dados**: Conjunto organizado de dados sobre um mesmo assunto, guardado de forma que seja fácil consultar e alterar (Capítulo 1).
 
-Banco de dados relacional
-: Banco de dados em que os dados ficam organizados em tabelas ligadas por chaves (Capítulo 1).
+**Banco de dados relacional**: Banco de dados em que os dados ficam organizados em tabelas ligadas por chaves (Capítulo 1).
 
-Campo
-: O mesmo que coluna.
+**Campo**: O mesmo que coluna.
 
-Chave estrangeira
-: Coluna que guarda a chave primária de outra tabela e, assim, liga as duas tabelas. Exemplo: `habitante.colonia_id` (Capítulo 1).
+**Chave estrangeira**: Coluna que guarda a chave primária de outra tabela e, assim, liga as duas tabelas. Exemplo: `habitante.colonia_id` (Capítulo 1).
 
-Chave primária
-: Coluna, ou conjunto de colunas, cujo valor identifica cada linha de uma tabela sem ambiguidade. Não admite valores repetidos (Capítulos 1 e 3).
+**Chave primária**: Coluna, ou conjunto de colunas, cujo valor identifica cada linha de uma tabela sem ambiguidade. Não admite valores repetidos (Capítulos 1 e 3).
 
-Cláusula
-: Cada parte de um comando SQL: `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`.
+**Cláusula**: Cada parte de um comando SQL: `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`.
 
-Coluna
-: Cada tipo de dado guardado numa tabela, com um nome e um tipo, como `nome` ou `creditos` (Capítulo 1).
+**Coluna**: Cada tipo de dado guardado numa tabela, com um nome e um tipo, como `nome` ou `creditos` (Capítulo 1).
 
-Consulta
-: Comando que lê dados do banco sem alterá-los; em SQL, o `SELECT` (Capítulo 2).
+**Consulta**: Comando que lê dados do banco sem alterá-los; em SQL, o `SELECT` (Capítulo 2).
 
-DDL
-: Linguagem de definição de dados: comandos que criam, alteram e apagam tabelas, como `CREATE`, `ALTER` e `DROP` (Capítulo 1).
+**DDL**: Linguagem de definição de dados: comandos que criam, alteram e apagam tabelas, como `CREATE`, `ALTER` e `DROP` (Capítulo 1).
 
-DML
-: Linguagem de manipulação de dados: comandos que criam, alteram e apagam linhas, como `INSERT`, `UPDATE` e `DELETE` (Capítulo 1).
+**DML**: Linguagem de manipulação de dados: comandos que criam, alteram e apagam linhas, como `INSERT`, `UPDATE` e `DELETE` (Capítulo 1).
 
-DQL
-: Linguagem de consulta de dados: o comando `SELECT` (Capítulo 1).
+**DQL**: Linguagem de consulta de dados: o comando `SELECT` (Capítulo 1).
 
-Índice
-: Estrutura que o SGBD cria para encontrar linhas mais depressa (Capítulo 9).
+**Índice**: Estrutura que o SGBD cria para encontrar linhas mais depressa (Capítulo 9).
 
-Integridade referencial
-: Regra segundo a qual toda chave estrangeira deve apontar para uma linha que existe (Capítulo 7).
+**Integridade referencial**: Regra segundo a qual toda chave estrangeira deve apontar para uma linha que existe (Capítulo 7).
 
-Junção
-: Combinação das linhas de duas ou mais tabelas numa consulta, com `JOIN` (Capítulo 6).
+**Junção**: Combinação das linhas de duas ou mais tabelas numa consulta, com `JOIN` (Capítulo 6).
 
-Linha
-: Conjunto de dados sobre um único item de uma tabela, como um habitante (Capítulo 1).
+**Linha**: Conjunto de dados sobre um único item de uma tabela, como um habitante (Capítulo 1).
 
-Nome qualificado
-: Nome de coluna precedido pelo nome ou apelido da tabela, como `habitante.nome` (Capítulo 6).
+**Nome qualificado**: Nome de coluna precedido pelo nome ou apelido da tabela, como `habitante.nome` (Capítulo 6).
 
-NULL
-: Marca de ausência de valor. Não é zero nem texto vazio (Capítulos 1 e 3).
+**NULL**: Marca de ausência de valor. Não é zero nem texto vazio (Capítulos 1 e 3).
 
-Referência órfã
-: Chave estrangeira que aponta para uma linha que não existe mais (Capítulo 7).
+**Referência órfã**: Chave estrangeira que aponta para uma linha que não existe mais (Capítulo 7).
 
-Registro
-: O mesmo que linha.
+**Registro**: O mesmo que linha.
 
-Resultado
-: Tabela devolvida pelo banco depois de uma consulta.
+**Resultado**: Tabela devolvida pelo banco depois de uma consulta.
 
-SGBD
-: Sistema gerenciador de banco de dados: o programa que guarda os dados, recebe os comandos e devolve os resultados. Exemplos: SQLite, MySQL, PostgreSQL (Capítulo 1).
+**SGBD**: Sistema gerenciador de banco de dados: o programa que guarda os dados, recebe os comandos e devolve os resultados. Exemplos: SQLite, MySQL, PostgreSQL (Capítulo 1).
 
-SQL
-: Linguagem usada para conversar com os SGBDs relacionais (Capítulo 1).
+**SQL**: Linguagem usada para conversar com os SGBDs relacionais (Capítulo 1).
 
-SQLite
-: SGBD pequeno, usado pelo SQL Planet para rodar o banco de Kalyx dentro do navegador (Capítulos 1 e 9).
+**SQLite**: SGBD pequeno, usado pelo SQL Planet para rodar o banco de Kalyx dentro do navegador (Capítulos 1 e 9).
 
-Subconsulta
-: `SELECT` escrito dentro de outro comando, entre parênteses (Capítulo 9).
+**Subconsulta**: `SELECT` escrito dentro de outro comando, entre parênteses (Capítulo 9).
 
-Tabela
-: Estrutura que organiza os dados de um assunto em linhas e colunas (Capítulo 1).
+**Tabela**: Estrutura que organiza os dados de um assunto em linhas e colunas (Capítulo 1).
 
-Tipo de dado
-: Espécie de valor que uma coluna aceita, como número inteiro (`INTEGER`) ou texto (`TEXT`) (Capítulo 1).
+**Tipo de dado**: Espécie de valor que uma coluna aceita, como número inteiro (`INTEGER`) ou texto (`TEXT`) (Capítulo 1).
 
-Transação
-: Grupo de comandos que acontece por inteiro ou não acontece (Capítulo 9).
+**Transação**: Grupo de comandos que acontece por inteiro ou não acontece (Capítulo 9).
 
-Tupla
-: O mesmo que linha.
+**Tupla**: O mesmo que linha.
 
-Valor padrão
-: Valor que uma coluna recebe quando o `INSERT` não informa outro, definido com `DEFAULT` (Capítulo 3).
+**Valor padrão**: Valor que uma coluna recebe quando o `INSERT` não informa outro, definido com `DEFAULT` (Capítulo 3).

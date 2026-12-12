@@ -116,7 +116,12 @@ local function bloco_resultado(r, limite)
   return latex("\\begin{resultado}{" .. rodape .. "}\n" .. tab .. "\n\\end{resultado}")
 end
 
+local referencia_crp = nil
+
 local function Meta(m)
+  if m["referencia-crp"] then
+    referencia_crp = pandoc.utils.stringify(m["referencia-crp"])
+  end
   if m["banco-inicial"] then
     banco_inicial = pandoc.utils.stringify(m["banco-inicial"])
   end
@@ -143,10 +148,33 @@ local function CodeBlock(el)
           latex("\\resultadoaposcodigo"), bloco_resultado(r, limite)}
 end
 
+-- Citações do CRP: [(BATISTA, 2027)]{.crp} ganham nota de rodapé com a referência.
+-- Dentro de uma caixa, a nota precisa ir para o pé da página, e não para dentro da caixa:
+-- a marca fica no texto (\footnotemark) e o texto da nota vem logo depois da caixa.
+local function nota_crp()
+  return "\\footnote{" .. escapar(referencia_crp or "") .. "}"
+end
+
 local function envolver(div, inicio, fim)
+  local notas = 0
+  local conteudo = pandoc.walk_block(pandoc.Div(div.content), {Span = function(sp)
+    if sp.classes:includes("crp") then
+      notas = notas + 1
+      local r = sp.content
+      r:insert(pandoc.RawInline("latex", "\\footnotemark"))
+      return r
+    end
+  end}).content
   local blocos = {latex(inicio)}
-  for _, b in ipairs(div.content) do table.insert(blocos, b) end
+  for _, b in ipairs(conteudo) do table.insert(blocos, b) end
   table.insert(blocos, latex(fim))
+  if notas > 0 then
+    local t = {}
+    for i = notas, 1, -1 do
+      table.insert(t, "\\addtocounter{footnote}{-" .. (i - 1) .. "}\\footnotetext{" .. escapar(referencia_crp or "") .. "}\\addtocounter{footnote}{" .. (i - 1) .. "}")
+    end
+    table.insert(blocos, latex(table.concat(t)))
+  end
   return blocos
 end
 
@@ -202,7 +230,16 @@ local function Table(t)
   return {latex("\\Needspace{" .. (n + 5) .. "\\baselineskip}"), t}
 end
 
+local function Span(sp)
+  if sp.classes:includes("crp") and quarto.doc.is_format("latex") then
+    local r = sp.content
+    r:insert(pandoc.RawInline("latex", nota_crp()))
+    return r
+  end
+end
+
 return {
   {Meta = Meta},
   {CodeBlock = CodeBlock, Div = Div, Table = Table},
+  {Span = Span},
 }

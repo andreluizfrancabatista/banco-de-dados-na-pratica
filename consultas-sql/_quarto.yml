@@ -11,6 +11,10 @@ lang: pt-BR
 # (copiado de public/js/content/pt-BR/seed.js; veja dados/LEIAME.md)
 banco-inicial: dados/kalyx.sql
 
+# Referência do artigo do Ciclo Reflexivo de Programação, usada nas notas de rodapé
+# (cada citação [(BATISTA, 2027)]{.crp} no texto ganha esta nota)
+referencia-crp: "BATISTA, André Luiz França. [Referência completa do artigo sobre o Ciclo Reflexivo de Programação, a ser publicado na Revista Brasileira de Ensino de Ciência e Tecnologia (RBECT)]."
+
 book:
   title: "Banco de Dados na prática"
   subtitle: "Consultas SQL"
@@ -31,7 +35,6 @@ book:
     - capitulos/07-o-resgate.qmd
     - capitulos/08-decolagem.qmd
     - capitulos/09-depois-de-kalyx.qmd
-    - capitulos/referencias.qmd
   appendices:
     - capitulos/a-referencia-rapida.qmd
     - capitulos/b-mensagens-de-erro.qmd

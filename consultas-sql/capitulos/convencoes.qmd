@@ -59,7 +59,7 @@ Um erro comum mostra um engano que muitos estudantes cometem, por que ele aconte
 ## Pare e pense
 
 ::: {.pare-e-pense momento="antes"}
-Um bloco Pare e pense pede que você pare a leitura por um instante e pense sobre o seu próprio jeito de resolver o problema. As perguntas seguem o Ciclo Reflexivo de Programação (BATISTA, 2027), que organiza a reflexão em três momentos: antes, durante e depois de escrever o comando. O momento aparece ao lado do título do bloco.
+Um bloco Pare e pense pede que você pare a leitura por um instante e pense sobre o seu próprio jeito de resolver o problema. As perguntas seguem o Ciclo Reflexivo de Programação [(BATISTA, 2027)]{.crp}, que organiza a reflexão em três momentos: antes, durante e depois de escrever o comando. O momento aparece ao lado do título do bloco.
 
 Por exemplo, antes de escrever uma consulta: que tabela tem a informação que eu procuro? Como vou saber se o resultado está certo?
 :::

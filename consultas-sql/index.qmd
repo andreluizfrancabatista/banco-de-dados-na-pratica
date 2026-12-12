@@ -6,7 +6,7 @@ O livro tem um companheiro: o **SQL Planet**, um jogo educacional gratuito que f
 
 O SQL Planet nasceu de um projeto de pesquisa no Instituto Federal do Triângulo Mineiro (IFTM), campus Ituiutaba, financiado pelo Edital 014/2018. O projeto foi premiado como Trabalho Destaque no IX SIN do IFTM, em 2019, e apresentado no SBGames 2019.
 
-Dois princípios atravessam o texto. O primeiro é que aprender SQL não é decorar comandos: é aprender a transformar uma pergunta numa consulta e a conferir se a resposta faz sentido. Por isso, os blocos "Pare e pense" pedem que você reflita sobre o seu próprio processo, antes, durante e depois de escrever cada comando, seguindo o Ciclo Reflexivo de Programação (BATISTA, 2027). O segundo é que as ferramentas de inteligência artificial generativa já fazem parte do trabalho com bancos de dados. Os blocos "IA na prática" mostram como usá-las a seu favor e, principalmente, como conferir o que elas dizem.
+Dois princípios atravessam o texto. O primeiro é que aprender SQL não é decorar comandos: é aprender a transformar uma pergunta numa consulta e a conferir se a resposta faz sentido. Por isso, os blocos "Pare e pense" pedem que você reflita sobre o seu próprio processo, antes, durante e depois de escrever cada comando, seguindo o Ciclo Reflexivo de Programação [(BATISTA, 2027)]{.crp}. O segundo é que as ferramentas de inteligência artificial generativa já fazem parte do trabalho com bancos de dados. Os blocos "IA na prática" mostram como usá-las a seu favor e, principalmente, como conferir o que elas dizem.
 
 Este volume faz parte da série *Banco de Dados na prática*. O volume *Normalização*, com o jogo Normaliza Aí, trata do projeto de bancos de dados. Os volumes são independentes e podem ser lidos em qualquer ordem.
 
