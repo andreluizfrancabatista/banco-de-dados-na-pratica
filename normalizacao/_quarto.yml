@@ -27,6 +27,7 @@ book:
     - capitulos/01-bem-vindo.qmd
     - capitulos/02-anomalias.qmd
     - capitulos/03-primeira-forma-normal.qmd
+    - capitulos/04-dependencias-funcionais.qmd
   appendices:
     - capitulos/a-referencia-rapida.qmd
     - capitulos/b-erros-comuns.qmd

@@ -1,0 +1,230 @@
+# Quem determina o quê: dependências funcionais
+
+::: abertura
+No laboratório da Vega-3, ORBI organizou o histórico de amostras e chegou a uma conclusão: "Cada local de coleta tem um único analista. As amostras da estufa vão sempre para a Tainá, as do reservatório, sempre para o Ian. Posso gravar isso como regra?" Ravi coça a cabeça: "Isso está nos dados, ORBI. Mas está nas regras do laboratório?" ORBI fica em silêncio por um segundo inteiro, o que, para ela, é muito tempo. Ravi chama você: antes de dividir qualquer tabela, vocês precisam descobrir quem determina o quê.
+:::
+
+## Objetivos do capítulo
+
+Ao terminar este capítulo, você será capaz de:
+
+- explicar o que é uma dependência funcional (DF) e ler a sua notação;
+- deduzir as DFs de uma tabela a partir das regras de negócio;
+- distinguir uma regra de uma coincidência nos dados;
+- derivar DFs novas a partir de DFs conhecidas;
+- calcular o fecho de um conjunto de atributos;
+- encontrar as chaves candidatas de uma tabela a partir das suas DFs.
+
+## Saber um valor é saber outro
+
+Veja a tabela de amostras do laboratório:
+
+```{.sql .resultado}
+SELECT * FROM amostra;
+```
+
+As regras do laboratório são estas:
+
+1. Cada amostra tem um código único, uma data de coleta, um local de coleta e um único analista responsável.
+2. Cada analista tem um código único, um nome e trabalha num único laboratório.
+3. Qualquer analista pode receber amostras de qualquer local.
+
+Pela regra 2, se você souber o código de um analista, sabe também o nome dele e o laboratório onde ele trabalha. Não importa em quantas linhas o AN2 apareça: em todas, o nome será Tainá Lua e o laboratório será `'botanica'`. Dizemos que `cod_analista` **determina** `nome_analista` e `laboratorio`, ou que o nome e o laboratório **dependem funcionalmente** do código do analista.
+
+> Há uma **dependência funcional** (DF) de X para Y, escrita X → Y, quando, pelas regras, duas linhas que têm o mesmo valor em X têm sempre o mesmo valor em Y. O lado esquerdo, X, é o **determinante**; o lado direito, Y, são os **dependentes**.
+
+Lê-se `cod_analista -> nome_analista`{.df} como "o código do analista determina o nome do analista". Quando um determinante tem vários dependentes, eles podem vir juntos do lado direito: `cod_analista -> nome_analista, laboratorio`{.df} quer dizer o mesmo que as duas DFs separadas. É assim que o jogo Normaliza Aí aceita qualquer forma equivalente de escrever as DFs.
+
+Pela regra 1, o código da amostra determina a data, o local e o analista:
+
+- `cod_amostra -> data_coleta, local_coleta, cod_analista`{.df}
+- `cod_analista -> nome_analista, laboratorio`{.df}
+
+O desenho abaixo é um **diagrama de dependências**: as colunas da tabela numa fila, e uma seta saindo de cada determinante para cada dependente.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  col/.style={draw=vegalinha, fill=vegaespaco, text=vegaestrela, font=\ttfamily\footnotesize,
+    inner sep=4pt, minimum height=7mm},
+  dep/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=vegaciano}]
+\node[col] (c1) {cod\_amostra};
+\node[col, right=0pt of c1] (c2) {data\_coleta};
+\node[col, right=0pt of c2] (c3) {local\_coleta};
+\node[col, right=0pt of c3] (c4) {cod\_analista};
+\node[col, right=0pt of c4] (c5) {nome\_analista};
+\node[col, right=0pt of c5] (c6) {laboratorio};
+\draw[dep] ([xshift=-4mm]c1.north) .. controls +(0,7mm) and +(0,7mm) .. (c2.north);
+\draw[dep] ([xshift=0mm]c1.north) .. controls +(0,11mm) and +(0,11mm) .. (c3.north);
+\draw[dep] ([xshift=4mm]c1.north) .. controls +(0,15mm) and +(0,15mm) .. (c4.north);
+\draw[dep] ([xshift=-3mm]c4.south) .. controls +(0,-7mm) and +(0,-7mm) .. (c5.south);
+\draw[dep] ([xshift=3mm]c4.south) .. controls +(0,-11mm) and +(0,-11mm) .. (c6.south);
+\end{tikzpicture}
+\caption{As dependências da tabela \texttt{amostra}.}
+\label{fig-dfs-amostra}
+\end{figure}
+```
+
+Um determinante pode ter mais de um atributo. No Capítulo 3, a tabela `kit_item` tinha a chave (`cod_kit`, `item`). A quantidade de um item depende do kit e do item juntos: a máscara de oxigênio tem 4 unidades no kit K1 e 6 no kit K2. Nem o kit sozinho nem o item sozinho determinam a quantidade. A DF é `cod_kit, item -> quantidade`{.df}.
+
+::: dica
+Para começar a procurar as DFs de uma tabela, comece pelos códigos. Para cada coluna de código (`cod_amostra`, `cod_analista`), pergunte: se eu souber este valor, o que mais eu sei, pelas regras? Depois, procure os determinantes formados por duas colunas, que costumam aparecer em regras com a palavra "cada... em cada": "em cada kit, cada item tem uma única quantidade".
+:::
+
+## As regras mandam, os dados só desmentem
+
+Voltemos à conclusão de ORBI: "cada local de coleta tem um único analista", ou seja, `local_coleta -> cod_analista`{.df}. Ela olhou os dados, e os dados confirmam. Para cada local, o comando abaixo conta quantos analistas diferentes aparecem:
+
+```{.sql .resultado}
+SELECT local_coleta, COUNT(DISTINCT cod_analista) AS analistas
+FROM amostra GROUP BY local_coleta;
+```
+
+O `GROUP BY` junta as linhas que têm o mesmo local, e o `COUNT(DISTINCT ...)` conta quantos analistas diferentes há em cada grupo. Um só em cada local. Nos dados, a DF vale.
+
+Mas releia a regra 3: qualquer analista pode receber amostras de qualquer local. Amanhã, Bruno Kepler pode analisar uma amostra da estufa, e o banco precisa aceitar. O que ORBI encontrou é uma **coincidência**: com só cinco amostras, cada local, por acaso, foi sempre para o mesmo analista. Se `local_coleta -> cod_analista`{.df} fosse tratada como regra, a próxima amostra da estufa analisada pelo Bruno quebraria o banco.
+
+O mesmo tipo de consulta também pode **derrubar** uma DF. Será que cada data tem um único local de coleta?
+
+```{.sql .resultado}
+SELECT data_coleta, COUNT(DISTINCT local_coleta) AS locais
+FROM amostra GROUP BY data_coleta;
+```
+
+No dia 2026-04-02, houve coletas em dois locais. Basta esse par de linhas para provar que `data_coleta -> local_coleta`{.df} não vale. Nenhuma regra poderia salvar essa DF: ela já foi desmentida.
+
+Daí a regra de ouro das dependências funcionais: **os dados podem desmentir uma DF, mas nunca provar que ela vale.** Uma linha que contradiz a DF basta para derrubá-la. Mil linhas que concordam com ela não bastam para confirmá-la: a confirmação só vem das regras de negócio.
+
+::: erro-comum
+Tomar uma coincidência por uma regra. Com poucas linhas de exemplo, muitas DFs falsas parecem valer. No jogo, os dados de cada fase foram escolhidos de propósito para ter algumas dessas armadilhas. Antes de marcar uma DF, encontre a regra que a garante. Se não encontrar, não marque, mesmo que os dados concordem.
+:::
+
+::: {.pare-e-pense momento="antes"}
+Antes de escrever cada DF, pergunte: que regra garante isto? Tente apontar o número da regra. Se a resposta for "nenhuma, mas nos dados é sempre assim", você encontrou uma coincidência. Se for "os dados mostram o contrário", a DF está desmentida.
+:::
+
+## DFs que vêm de graça
+
+Algumas DFs não precisam ser escritas, porque são consequência de outras. Pela regra 1, `cod_amostra -> cod_analista`{.df}; pela regra 2, `cod_analista -> laboratorio`{.df}. Então, sabendo o código da amostra, você sabe o analista e, sabendo o analista, sabe o laboratório. Logo, `cod_amostra -> laboratorio`{.df}, mesmo sem nenhuma regra dizer isso diretamente.
+
+Essa é a **transitividade**: se X → Y e Y → Z, então X → Z. Há outras regras de dedução parecidas. As mais usadas são estas:
+
+::: {.larguras valores="22,38,40"}
+| Regra | Enunciado | Exemplo |
+|---|---|---|
+| Transitividade | se X → Y e Y → Z, então X → Z | `cod_amostra` → `cod_analista` → `laboratorio` |
+| Aumento | se X → Y, então X, W → Y, W | de `cod_analista` → `laboratorio`, vem `cod_analista, data_coleta` → `laboratorio, data_coleta` |
+| União | se X → Y e X → Z, então X → Y, Z | juntar as DFs de `cod_analista` numa só |
+| Decomposição | se X → Y, Z, então X → Y e X → Z | separar as DFs de `cod_amostra` |
+| Reflexividade | todo conjunto determina as suas partes | `cod_kit, item` → `item` |
+
+: Regras para deduzir dependências funcionais. {#tbl-regras-df}
+:::
+
+As DFs da reflexividade são chamadas de **triviais**: valem em qualquer tabela e não dizem nada de novo. Nos livros de banco de dados, essas regras de dedução são conhecidas como **axiomas de Armstrong**.
+
+As DFs deduzidas não precisam ser escritas, nem no livro nem no jogo. Quando você marca `cod_amostra -> cod_analista`{.df} e `cod_analista -> laboratorio`{.df}, a terceira já está garantida. O que importa é que o seu conjunto de DFs, com tudo o que se deduz dele, seja equivalente ao das regras.
+
+## O fecho de um conjunto de atributos
+
+Como saber tudo o que um atributo determina, contando as DFs deduzidas? Calculando o seu **fecho**. O fecho de um conjunto de atributos X, escrito X^+^, é o conjunto de todos os atributos que X determina, direta ou indiretamente.
+
+O cálculo é um processo de repetição:
+
+1. Comece com o próprio X.
+2. Procure uma DF cujo lado esquerdo esteja inteiro dentro do conjunto. Acrescente ao conjunto os atributos do lado direito.
+3. Repita o passo 2 até nenhuma DF acrescentar nada.
+
+Veja o fecho de `cod_amostra`:
+
+::: {.larguras valores="12,40,48"}
+| Passo | DF usada | Conjunto |
+|---|---|---|
+| 1 | nenhuma (início) | `cod_amostra` |
+| 2 | `cod_amostra` → `data_coleta, local_coleta, cod_analista` | `cod_amostra, data_coleta, local_coleta, cod_analista` |
+| 3 | `cod_analista` → `nome_analista, laboratorio` | todos os seis atributos |
+
+: O cálculo de `cod_amostra`^+^. {#tbl-fecho-amostra}
+:::
+
+O fecho de `cod_amostra` tem todos os atributos da tabela. Já o fecho de `cod_analista` é só `cod_analista, nome_analista, laboratorio`: o analista não determina a amostra, porque um analista recebe várias amostras. E o fecho de `local_coleta` é apenas `local_coleta`, porque nenhuma DF tem o local do lado esquerdo.
+
+## Do fecho à chave
+
+O fecho dá uma forma precisa de reconhecer uma chave. Se o fecho de X contém **todos** os atributos da tabela, então X determina a linha inteira: duas linhas com o mesmo X seriam iguais em tudo, ou seja, seriam a mesma linha. X identifica cada linha.
+
+> Um conjunto de atributos X é uma **chave candidata** quando o fecho de X contém todos os atributos da tabela e nenhuma parte menor de X tem essa propriedade.
+
+Na tabela `amostra`, `cod_amostra`^+^ contém tudo, e `cod_amostra` é um atributo só, então não há parte menor. É uma chave candidata. Haveria outras? Uma dica ajuda a procurar: **um atributo que não aparece do lado direito de nenhuma DF precisa estar em todas as chaves**, porque nada o determina. Em `amostra`, o único atributo nessa situação é `cod_amostra`. Toda chave precisa contê-lo, e ele sozinho já basta: `cod_amostra` é a única chave candidata.
+
+Esse é o elo entre este capítulo e os próximos. As formas normais (2FN, 3FN e FNBC) são definidas comparando as DFs da tabela com as suas chaves. Por isso, a partir de agora, levar uma tabela a uma forma normal sempre começa do mesmo jeito: listar as DFs e encontrar as chaves.
+
+::: ia
+Mostre a uma IA generativa só as colunas e as cinco linhas da tabela `amostra`, sem as regras do laboratório, e peça: "Quais são as dependências funcionais desta tabela?". Ela vai trabalhar apenas com os dados, como ORBI. Confira se ela cai na armadilha de `local_coleta -> cod_analista`{.df}. Depois, mostre as três regras e peça de novo. Compare as duas listas e procure a DF que muda. A lição vale para você também: sem as regras, ninguém consegue descobrir as DFs, nem uma IA.
+:::
+
+## Exercícios
+
+Os exercícios 4.1 a 4.3 usam a tabela `leitura_sensor`, que guarda as medições dos sensores da colônia. As regras são: cada sensor fica num único módulo e é de um único tipo; cada sensor faz uma única leitura em cada momento; há sensores de todos os tipos em todos os módulos.
+
+::: {.dados alinhamento="centro"}
+| `cod_sensor` | `momento` | `modulo` | `tipo_sensor` | `valor` |
+|---|---|---|---|---|
+| S1 | 2026-04-10 08:00 | M1 | temperatura | 21.5 |
+| S2 | 2026-04-10 08:00 | M1 | oxigenio | 98.0 |
+| S3 | 2026-04-10 08:00 | M7 | umidade | 74.0 |
+| S1 | 2026-04-10 12:00 | M1 | temperatura | 22.0 |
+| S3 | 2026-04-10 12:00 | M7 | umidade | 71.5 |
+
+: A tabela `leitura_sensor`. {#tbl-leitura-sensor}
+:::
+
+::: {.exercicio nivel="1"}
+Escreva em português o que diz a DF `cod_sensor -> modulo, tipo_sensor`{.df}.
+:::
+
+::: {.exercicio nivel="1"}
+Olhando só para os dados, diga se cada DF abaixo é desmentida ou não pelas linhas da tabela. Quando for desmentida, aponte as linhas.
+
+a) `tipo_sensor -> modulo`{.df}
+
+b) `modulo -> tipo_sensor`{.df}
+:::
+
+::: {.exercicio nivel="2"}
+A partir das regras, escreva as DFs da tabela `leitura_sensor`. Alguma DF do exercício anterior vale nos dados, mas não nas regras? Qual regra mostra isso?
+:::
+
+Os exercícios 4.4 a 4.6 usam uma tabela abstrata, R(A, B, C, D, E), com as DFs `A -> B`{.df}, `B -> C`{.df} e `C, D -> E`{.df}.
+
+::: {.exercicio nivel="2"}
+Mostre que `A, D -> E`{.df}, indicando as regras de dedução usadas em cada passo.
+:::
+
+::: {.exercicio nivel="2"}
+Calcule os fechos A^+^, D^+^ e (A, D)^+^, mostrando os passos.
+:::
+
+::: {.exercicio nivel="3"}
+Encontre todas as chaves candidatas de R. Justifique por que não há outras.
+:::
+
+## Missão no jogo
+
+::: {.missao missoes="Fase 5"}
+Jogue a fase 5 da história do engenheiro: **Quem determina o quê**. Ela tem uma etapa só: montar as dependências funcionais do inventário de peças, escolhendo o determinante e os dependentes. O jogo compara o fecho das suas DFs com o das regras, e por isso aceita qualquer conjunto equivalente: você não precisa escrever as DFs deduzidas. Antes de marcar cada DF, aponte a regra que a garante. Os dados desta fase também têm armadilhas.
+:::
+
+Na fase 5, as regras de negócio ficam à esquerda, e os atributos aparecem duas vezes: uma do lado do determinante, outra do lado dos dependentes.
+
+![A fase 5 do Normaliza Aí.](../figuras/capturas/cap4-fase05.png){width=100%}
+
+## Resumo do capítulo
+
+- Há uma dependência funcional X → Y quando, pelas regras, linhas com o mesmo X têm sempre o mesmo Y. X é o determinante; Y, os dependentes.
+- As DFs saem das regras de negócio. Os dados podem desmentir uma DF, mas nunca provar que ela vale.
+- Um determinante pode ter mais de um atributo, como em `cod_kit, item -> quantidade`{.df}.
+- Algumas DFs são deduzidas de outras: transitividade, união, decomposição e reflexividade (os axiomas de Armstrong).
+- O fecho X^+^ é o conjunto de tudo o que X determina. Ele se calcula aplicando as DFs repetidamente.
+- X é uma chave candidata quando X^+^ contém todos os atributos e nenhuma parte menor de X tem essa propriedade. Um atributo que nenhuma DF determina está em todas as chaves.

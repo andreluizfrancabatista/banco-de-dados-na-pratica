@@ -71,7 +71,7 @@ C3 & B & 1 & cebolinha\\ \hline
 \draw[seta] (antes.south) -- node[right=2mm, rot] {1FN} (depois.north);
 \end{tikzpicture}
 \caption{O canteiro C3 antes e depois da 1FN.}
-\label{fig-c3-1fn}
+\label{figura-c3-1fn}
 \end{figure}
 ```
 

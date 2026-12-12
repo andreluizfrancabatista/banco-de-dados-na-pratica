@@ -103,3 +103,42 @@ ORDER BY cod_curso;
 ::: {.resposta exercicio="3.5"}
 No uso (a), o nome completo é sempre lido inteiro, e continua atômico. No uso (b), o crachá precisa do sobrenome e do nome separadamente: `nome_completo` passa a ser um atributo composto, e a tabela deve ter duas colunas, `nome` e `sobrenome`. O valor `'Taina Lua'` é o mesmo nos dois casos; o que muda é o que o banco precisa fazer com ele. Por isso a atomicidade depende do uso.
 :::
+
+## Capítulo 4
+
+::: {.resposta exercicio="4.1"}
+Cada sensor fica num único módulo e é de um único tipo. Sabendo o código do sensor, sabe-se o módulo onde ele está e o tipo de medição que ele faz.
+:::
+
+::: {.resposta exercicio="4.2"}
+a) Não é desmentida: cada tipo de sensor aparece num único módulo nas linhas da tabela.
+
+b) É desmentida pelas linhas do S1 e do S2 às 08:00: as duas têm `modulo` igual a M1, mas tipos diferentes (temperatura e oxigênio). O comando abaixo mostra o mesmo:
+
+```{.sql .resultado}
+SELECT modulo, COUNT(DISTINCT tipo_sensor) AS tipos
+FROM leitura_sensor GROUP BY modulo;
+```
+:::
+
+::: {.resposta exercicio="4.3"}
+Pelas regras: `cod_sensor -> modulo, tipo_sensor`{.df} e `cod_sensor, momento -> valor`{.df}. A DF `tipo_sensor -> modulo`{.df} vale nos dados, mas não nas regras: a terceira regra diz que há sensores de todos os tipos em todos os módulos. Nos dados, é coincidência que cada tipo apareça num único módulo.
+:::
+
+::: {.resposta exercicio="4.4"}
+1. `A -> B`{.df} e `B -> C`{.df} dão `A -> C`{.df} (transitividade).
+2. Acrescentando D aos dois lados, `A, D -> C, D`{.df} (aumento).
+3. Com `C, D -> E`{.df} (dada), `A, D -> E`{.df} (transitividade).
+:::
+
+::: {.resposta exercicio="4.5"}
+A^+^: começa com A; `A -> B`{.df} acrescenta B; `B -> C`{.df} acrescenta C. Nenhuma DF acrescenta mais nada (`C, D -> E`{.df} exige D). A^+^ = A, B, C.
+
+D^+^: nenhuma DF tem só D do lado esquerdo. D^+^ = D.
+
+(A, D)^+^: começa com A, D; `A -> B`{.df} acrescenta B; `B -> C`{.df} acrescenta C; `C, D -> E`{.df} acrescenta E. (A, D)^+^ = A, B, C, D, E.
+:::
+
+::: {.resposta exercicio="4.6"}
+A única chave candidata é (A, D). Os atributos A e D não aparecem do lado direito de nenhuma DF, então precisam estar em todas as chaves. O fecho de (A, D) contém todos os atributos, e nenhuma parte menor serve: A^+^ não tem D nem E, e D^+^ é só D. Qualquer outra chave teria de conter A e D e mais alguma coisa, e não seria mínima.
+:::
