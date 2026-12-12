@@ -6,8 +6,54 @@
   "escala": 2,
   "css": ".faixa-teste{display:none !important}",
   "capturas": [
-    {"arquivo": "inicio.png", "pausa_final": 800},
-    {"arquivo": "mapa.png", "url": "?fase=engenheiro-01", "espera": ".cena",
-     "acoes": [{"clicar": "text=Pular conversa"}, {"pausa": 300}, {"clicar": ".barra-fase .btn-fantasma"}, {"pausa": 800}]}
+    {
+      "arquivo": "inicio.png",
+      "pausa_final": 800
+    },
+    {
+      "arquivo": "mapa.png",
+      "url": "?fase=engenheiro-01",
+      "espera": ".cena",
+      "acoes": [
+        {
+          "clicar": "text=Pular conversa"
+        },
+        {
+          "pausa": 300
+        },
+        {
+          "clicar": ".barra-fase .btn-fantasma"
+        },
+        {
+          "pausa": 800
+        }
+      ]
+    },
+    {
+      "arquivo": "cap2-fase01.png",
+      "url": "?fase=engenheiro-01",
+      "espera": ".cena",
+      "acoes": [
+        {
+          "clicar": "text=Pular conversa"
+        },
+        {
+          "pausa": 600
+        }
+      ]
+    },
+    {
+      "arquivo": "cap2-fase02.png",
+      "url": "?fase=engenheiro-02",
+      "espera": ".cena",
+      "acoes": [
+        {
+          "clicar": "text=Pular conversa"
+        },
+        {
+          "pausa": 600
+        }
+      ]
+    }
   ]
 }

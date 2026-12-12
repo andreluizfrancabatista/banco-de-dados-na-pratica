@@ -76,7 +76,8 @@ local function tabela_resultado(r, limite)
   if limite and limite < total then mostrar = limite end
   local spec = string.rep("l", #cols)
   local t = {}
-  table.insert(t, "\\begin{tabular}{" .. spec .. "}")
+  -- se o resultado for mais largo que a caixa, é reduzido só o necessário para caber
+  table.insert(t, "\\begin{adjustbox}{max width=\\linewidth}\\begin{tabular}{" .. spec .. "}")
   local cab = {}
   for _, c in ipairs(cols) do table.insert(cab, "\\cabecalhoresultado{" .. escapar(c) .. "}") end
   table.insert(t, table.concat(cab, " & ") .. " \\\\ \\hline")
@@ -91,7 +92,7 @@ local function tabela_resultado(r, limite)
     end
     table.insert(t, table.concat(cel, " & ") .. " \\\\")
   end
-  table.insert(t, "\\end{tabular}")
+  table.insert(t, "\\end{tabular}\\end{adjustbox}")
   local rodape = plural(total, "linha", "linhas")
   if mostrar < total then
     rodape = "mostrando " .. mostrar .. " de " .. total .. " linhas"

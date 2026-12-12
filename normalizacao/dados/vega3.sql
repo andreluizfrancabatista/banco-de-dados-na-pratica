@@ -41,9 +41,9 @@ CREATE TABLE emprestimo (
   cod_emprestimo   VARCHAR(100) NOT NULL,
   data             DATE,
   cod_ferramenta   VARCHAR(100),
-  nome_ferramenta  VARCHAR(100),
+  ferramenta       VARCHAR(100),
   tripulante       VARCHAR(100),
-  canal_tripulante INTEGER,
+  canal            INTEGER,
   PRIMARY KEY (cod_emprestimo)
 );
 INSERT INTO emprestimo VALUES

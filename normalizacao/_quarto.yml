@@ -25,6 +25,7 @@ book:
     - index.qmd
     - capitulos/universo-vega3.qmd
     - capitulos/01-bem-vindo.qmd
+    - capitulos/02-anomalias.qmd
   appendices:
     - capitulos/a-referencia-rapida.qmd
     - capitulos/b-erros-comuns.qmd

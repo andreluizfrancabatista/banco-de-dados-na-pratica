@@ -31,3 +31,39 @@ INSERT INTO ferramenta VALUES ('F10', 'VC-2042', 'trena laser', 'A0');
 ::: {.resposta exercicio="1.5"}
 A chave é composta: (`modulo`, `momento`). A coluna `modulo` sozinha não serve, porque M1 aparece em duas linhas (08:00 e 12:00). A coluna `momento` sozinha também não, porque 08:00 aparece em duas linhas (M1 e M4). A `temperatura` muito menos: 21 aparece duas vezes. Já o par (módulo, momento) não se repete, e faz sentido pela regra: cada módulo tem uma única medição em cada momento.
 :::
+
+## Capítulo 2
+
+::: {.resposta exercicio="2.1"}
+Estão repetidas por redundância as calorias: 320 aparece duas vezes, junto com a sopa de lentilha, e 410 aparece duas vezes, junto com o omelete de algas. As calorias são um fato sobre o prato, e não sobre a refeição servida. A repetição da data 2026-04-01 (e da 2026-04-03) é normal: houve duas refeições no mesmo dia, dois fatos diferentes. A repetição do nome do prato também é esperada: cada refeição precisa dizer qual prato foi servido.
+:::
+
+::: {.resposta exercicio="2.2"}
+a) Inserção. b) Atualização. c) Exclusão.
+:::
+
+::: {.resposta exercicio="2.3"}
+a) Queria guardar um fato sobre um prato (o risoto tem 380 calorias). A tabela exige uma refeição servida, um fato de outro assunto que ainda não existe, e não há `cod_refeicao` para a chave primária.
+
+b) Queria alterar um fato sobre um prato (as calorias da sopa). Como o fato estava repetido, o banco passou a se contradizer:
+
+```{.sql .resultado}
+UPDATE refeicao SET calorias = 290 WHERE cod_refeicao = 'R03';
+SELECT DISTINCT prato, calorias FROM refeicao ORDER BY prato;
+```
+
+c) Queria apagar um fato sobre uma refeição (a R04 não aconteceu). Junto, sumiu um fato sobre um prato: o pão de batata-doce tem 250 calorias, e essa era a única linha dele.
+:::
+
+::: {.resposta exercicio="2.4"}
+Os assuntos são a refeição servida (`cod_refeicao`, `data`, `porcoes`) e o prato (`prato`, `calorias`). A coluna `prato` faz a ponte: cada refeição diz qual prato foi servido.
+:::
+
+::: {.resposta exercicio="2.5"}
+Uma divisão possível, dando ao prato um código próprio:
+
+- `prato(#cod_prato, nome, calorias)`{.esquema}
+- `refeicao(#cod_refeicao, data, &cod_prato, porcoes)`{.esquema}
+
+Se a regra do refeitório garantir que dois pratos nunca têm o mesmo nome, o próprio nome pode ser a chave de `prato`; o código é mais seguro. Nas tabelas novas: a) o risoto é gravado em `prato`, sem nenhuma refeição; b) as calorias da sopa ficam numa linha só de `prato`, e alterá-la uma vez basta; c) apagar a R04 de `refeicao` não apaga o pão de batata-doce, que continua em `prato`.
+:::

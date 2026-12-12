@@ -1,0 +1,206 @@
+# Trinta e sete falhas: anomalias
+
+::: abertura
+Bruno Kepler devolve o scanner de casco na oficina, e alguém apaga o registro do empréstimo. Na manhã seguinte, Omar Vega precisa do scanner e pergunta a ORBI onde ele está. "Não existe nenhum scanner de casco na Vega-3", ela responde. Ravi levanta o aparelho, que está na mão dele: "Existe, sim. Quem sumiu foi a informação." ORBI pisca a tela: "Falha número 37. Ou 38. Já perdi a conta." Ravi abre o registro de empréstimos da oficina e chama você para olhar junto.
+:::
+
+## Objetivos do capítulo
+
+Ao terminar este capítulo, você será capaz de:
+
+- reconhecer redundância numa tabela e distinguir a repetição que é um problema da que é normal;
+- identificar e classificar as três anomalias: de atualização, de exclusão e de inserção;
+- explicar a causa comum das anomalias: assuntos diferentes misturados na mesma tabela;
+- propor, de forma intuitiva, a divisão de uma tabela em tabelas com um assunto cada.
+
+## A tabela emprestimo e o que ela repete
+
+A oficina registra cada empréstimo de ferramenta numa tabela só, a `emprestimo`. Cada linha diz qual ferramenta foi emprestada, em que dia, para quem, e o canal de rádio do tripulante, para que a oficina possa chamá-lo de volta:
+
+```{.sql .resultado}
+SELECT * FROM emprestimo;
+```
+
+Ninguém precisa de muito tempo para usar essa tabela: tudo está à mão numa linha só. O problema aparece quando olhamos com atenção para o que se repete. O canal 4 da Yara Sol aparece três vezes, nos empréstimos E01, E03 e E05. O nome "chave de torque" aparece duas vezes, junto com o código F01, e "multimetro", também duas, junto com o F03.
+
+Repetir dados desnecessariamente chama-se **redundância**. Mas nem toda repetição é redundância. A data 2026-04-01 aparece duas vezes porque houve dois empréstimos naquele dia: são dois fatos diferentes, que por acaso caíram na mesma data. O código F01 aparece em dois empréstimos porque a mesma ferramenta foi emprestada duas vezes: o empréstimo precisa dizer qual ferramenta saiu.
+
+Já o canal da Yara é outra história. Ele é um fato sobre a Yara, e não sobre nenhum empréstimo. Ele é o mesmo em todas as linhas dela, e só está repetido porque a tabela não tem outro lugar para guardá-lo. O mesmo vale para o nome da ferramenta: "chave de torque" é um fato sobre a ferramenta F01, repetido em cada empréstimo dela.
+
+::: dica
+Para saber se uma repetição é redundância, pergunte: este valor é um fato sobre o quê? Se a resposta for "sobre o assunto desta linha" (o empréstimo), a repetição é normal. Se for "sobre outra coisa" (a ferramenta, o tripulante), conte em quantas linhas o fato aparece. Cada cópia a mais é uma chance de o banco se contradizer.
+:::
+
+A redundância desperdiça espaço, mas esse é o menor dos problemas. O problema grave é que ela abre a porta para três tipos de erro, chamados de **anomalias**. Vamos provocar cada uma delas no banco.
+
+## Anomalia de atualização
+
+A Yara trocou o rádio, e o canal dela agora é o 11. Quem registrou a mudança alterou o empréstimo mais recente dela, o E05:
+
+```{.sql .resultado}
+UPDATE emprestimo SET canal = 11 WHERE cod_emprestimo = 'E05';
+SELECT DISTINCT tripulante, canal
+FROM emprestimo WHERE tripulante = 'Yara Sol';
+```
+
+O `DISTINCT` mostra cada combinação diferente uma vez só. E o resultado mostra que, agora, a Yara tem dois canais. Qual deles está certo? O banco não sabe. Ele passou a se contradizer.
+
+Isso é uma **anomalia de atualização**: um fato está repetido em várias linhas, uma parte das cópias é alterada e a outra não. Para alterar o canal sem criar a contradição, seria preciso alterar todas as linhas da Yara ao mesmo tempo, e lembrar disso toda vez, para sempre. Numa tabela com milhares de empréstimos, cedo ou tarde alguém esquece.
+
+::: erro-comum
+Achar que a anomalia de atualização é culpa de quem digitou. A pessoa que alterou só o E05 errou, sim, mas o projeto da tabela permitiu o erro. Num banco bem projetado, o canal da Yara estaria gravado num lugar só, e alterá-lo uma vez bastaria. A normalização não depende de as pessoas serem cuidadosas: ela tira do banco a possibilidade de se contradizer.
+:::
+
+## Anomalia de exclusão
+
+Agora, o caso da abertura. Bruno devolveu o scanner, e o registro do empréstimo E04 foi apagado. Quais ferramentas a oficina conhece depois disso?
+
+```{.sql .resultado}
+DELETE FROM emprestimo WHERE cod_emprestimo = 'E04';
+SELECT DISTINCT cod_ferramenta, ferramenta
+FROM emprestimo ORDER BY cod_ferramenta;
+```
+
+O scanner de casco F05 sumiu. O único lugar onde o banco guardava o nome dele era aquele empréstimo. E não foi só o scanner: o canal 2, do Bruno, também desapareceu, porque ele não tinha outro empréstimo.
+
+Isso é uma **anomalia de exclusão**: ao apagar uma linha para remover um fato (o empréstimo terminou), o banco perde junto outro fato, de outro assunto, que deveria continuar existindo (a ferramenta existe, o Bruno continua na colônia).
+
+## Anomalia de inserção
+
+A trena laser F07 chegou com a última nave de suprimentos e ainda não foi emprestada a ninguém. Como registrar que ela existe? Tentemos gravar uma linha só com os dados da ferramenta:
+
+```{.sql .resultado}
+INSERT INTO emprestimo (cod_ferramenta, ferramenta)
+VALUES ('F07', 'trena laser');
+```
+
+O banco recusa: a chave primária, `cod_emprestimo`, não pode ficar vazia. E não há empréstimo nenhum para identificar. A trena não consegue existir no banco enquanto ninguém a pedir emprestada. O mesmo acontece com Ravi: ele acaba de chegar, já tem um canal de rádio, mas, como nunca pegou nada na oficina, a tabela não tem como guardar o canal dele.
+
+Isso é uma **anomalia de inserção**: um fato não pode ser gravado sozinho, porque a tabela exige, junto com ele, um fato de outro assunto que ainda não existe.
+
+::: {.pare-e-pense momento="durante"}
+Nas três anomalias, faça a mesma pergunta: que fato eu queria guardar, alterar ou apagar? Na atualização, era um fato sobre um tripulante (o canal da Yara). Na exclusão, era um fato sobre um empréstimo (o E04 terminou), e o prejuízo caiu sobre uma ferramenta e um tripulante. Na inserção, era um fato sobre uma ferramenta (a trena existe). Repare que o problema sempre aparece na fronteira entre dois assuntos.
+:::
+
+O quadro abaixo resume as três anomalias:
+
+::: {.larguras valores="20,40,40"}
+| Anomalia | O que acontece | Na tabela `emprestimo` |
+|---|---|---|
+| Atualização | um fato repetido é alterado em parte das linhas, e o banco passa a se contradizer | a Yara fica com os canais 4 e 11 |
+| Exclusão | apagar uma linha apaga junto um fato de outro assunto | apagar o E04 faz sumir o scanner e o canal do Bruno |
+| Inserção | não dá para gravar um fato sem um fato de outro assunto | a trena laser não pode ser gravada sem um empréstimo |
+
+: As três anomalias. {#tbl-anomalias}
+:::
+
+## A causa: uma tabela, um assunto
+
+As três anomalias têm a mesma causa: a tabela `emprestimo` mistura três assuntos. O desenho abaixo separa as colunas por assunto.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  col/.style={draw=vegalinha, fill=vegaespaco, text=vegaestrela, font=\ttfamily\footnotesize,
+    inner sep=4pt, minimum height=7mm},
+  chave/.style={decorate, decoration={brace, mirror, amplitude=5pt}, draw=vegaciano, line width=0.9pt},
+  rot/.style={font=\fontetitulo\footnotesize, text=vegalinha, align=center}]
+\node[col] (c1) {cod\_emprestimo};
+\node[col, right=0pt of c1] (c2) {data};
+\node[col, right=0pt of c2] (c3) {cod\_ferramenta};
+\node[col, right=0pt of c3] (c4) {ferramenta};
+\node[col, right=0pt of c4] (c5) {tripulante};
+\node[col, right=0pt of c5] (c6) {canal};
+\draw[chave] ([xshift=1.5pt, yshift=-2pt]c1.south west) -- ([xshift=-1.5pt, yshift=-2pt]c2.south east)
+  node[midway, below=6pt, rot] {o empréstimo};
+\draw[chave] ([xshift=1.5pt, yshift=-2pt]c3.south west) -- ([xshift=-1.5pt, yshift=-2pt]c4.south east)
+  node[midway, below=6pt, rot] {a ferramenta};
+\draw[chave] ([xshift=1.5pt, yshift=-2pt]c5.south west) -- ([xshift=-1.5pt, yshift=-2pt]c6.south east)
+  node[midway, below=6pt, rot] {o tripulante};
+\end{tikzpicture}
+\caption{Os três assuntos da tabela \texttt{emprestimo}.}
+\label{fig-assuntos-emprestimo}
+\end{figure}
+```
+
+O código do empréstimo e a data são fatos sobre o empréstimo. O nome da ferramenta é um fato sobre a ferramenta, que só depende do código dela. O canal é um fato sobre o tripulante, que só depende de quem ele é. As colunas `cod_ferramenta` e `tripulante` fazem a ponte: o empréstimo precisa dizer qual ferramenta saiu e para quem.
+
+A regra que evita as anomalias é simples de dizer: **cada tabela deve tratar de um único assunto**. Cada fato fica gravado num lugar só, e os assuntos se ligam por chaves estrangeiras, como você viu no Capítulo 1. Para a oficina, a divisão ficaria assim:
+
+- `ferramenta(#cod_ferramenta, nome)`{.esquema}
+- `tripulante(#matricula, nome, canal)`{.esquema}
+- `emprestimo(#cod_emprestimo, data, &cod_ferramenta, &matricula)`{.esquema}
+
+Repare que o tripulante ganhou uma chave de verdade, a matrícula. Na tabela original, ele era identificado só pelo nome, o que já era um problema, como você viu no Capítulo 1. Agora, refaça mentalmente as três anomalias nessas tabelas. O canal da Yara fica numa linha só, e alterá-lo uma vez basta. Apagar um empréstimo não apaga a ferramenta nem o tripulante. E a trena laser pode ser gravada na tabela `ferramenta` sem nenhum empréstimo.
+
+Separar os assuntos "no olho" funcionou bem para a oficina, mas nem sempre os assuntos estão tão à vista. Os próximos capítulos transformam essa intuição num método, forma normal por forma normal, que funciona mesmo em tabelas grandes e confusas.
+
+::: ia
+Mostre a uma IA generativa as colunas e as seis linhas da tabela `emprestimo` e peça que ela aponte as anomalias da tabela. Para cada anomalia que ela citar, confira duas coisas. Primeiro, a classificação: ela diz que fato seria guardado, alterado ou apagado? Segundo, a prova: existe uma operação concreta (um `UPDATE`, um `DELETE` ou um `INSERT`) que faça o problema acontecer, como os que você viu neste capítulo? Uma anomalia que a IA não consegue provar com uma operação provavelmente não é uma anomalia.
+:::
+
+## Exercícios
+
+Os exercícios usam a tabela `refeicao`, do refeitório da colônia. Cada linha registra uma refeição servida: o prato, as calorias de uma porção desse prato e quantas porções foram servidas.
+
+::: {.dados alinhamento="centro"}
+| `cod_refeicao` | `data` | `prato` | `calorias` | `porcoes` |
+|---|---|---|---|---|
+| R01 | 2026-04-01 | sopa de lentilha | 320 | 12 |
+| R02 | 2026-04-01 | omelete de algas | 410 | 9 |
+| R03 | 2026-04-02 | sopa de lentilha | 320 | 14 |
+| R04 | 2026-04-03 | pao de batata-doce | 250 | 20 |
+| R05 | 2026-04-03 | omelete de algas | 410 | 8 |
+
+: A tabela `refeicao`. {#tbl-refeicao}
+:::
+
+::: {.exercicio nivel="1"}
+Na tabela `refeicao`, quais valores estão repetidos por redundância? Qual repetição é normal, e por quê?
+:::
+
+::: {.exercicio nivel="1"}
+Classifique cada situação como anomalia de atualização, de exclusão ou de inserção:
+
+a) o cozinheiro quer cadastrar um prato novo, o risoto de cogumelos, com 380 calorias, antes de servi-lo pela primeira vez;
+
+b) a nutricionista corrigiu as calorias da sopa de lentilha para 290, mas só na linha R03;
+
+c) a refeição R04 foi registrada por engano e apagada.
+:::
+
+::: {.exercicio nivel="2"}
+Para cada situação do exercício anterior, diga qual fato a pessoa queria guardar, alterar ou apagar, e qual fato, de outro assunto, foi prejudicado.
+:::
+
+::: {.exercicio nivel="2"}
+A tabela `refeicao` mistura dois assuntos. Quais são eles? Separe as colunas da tabela entre os dois, como na figura deste capítulo, e diga qual coluna faz a ponte entre eles.
+:::
+
+::: {.exercicio nivel="3"}
+Proponha uma divisão da tabela `refeicao` em duas tabelas, escrevendo os esquemas com as chaves primárias e a chave estrangeira. Depois, mostre que as três situações do Exercício 2.2 deixam de ser anomalias nas suas tabelas.
+:::
+
+## Missão no jogo
+
+::: {.missao missoes="Fases 1 e 2"}
+No Normaliza Aí, jogue as fases 1 e 2 da história do engenheiro: **Suprimentos em curto-circuito** e **O módulo fantasma**. Em cada pergunta, o jogo pede que você marque na tabela as células, as linhas ou as colunas que provam a anomalia, e depois escolha o tipo dela. Antes de marcar, use a pergunta do Pare e pense deste capítulo: que fato a pessoa queria guardar, alterar ou apagar? E conte em quantas linhas o fato aparece.
+:::
+
+Na fase 1, você analisa o registro de entregas de suprimentos. As regras de negócio ficam à esquerda da tela, e a pergunta, acima da tabela.
+
+![A fase 1 do Normaliza Aí.](../figuras/capturas/cap2-fase01.png){width=100%}
+
+Na fase 2, o registro de ocupação dos módulos traz três perguntas, uma para cada tipo de anomalia.
+
+![A fase 2 do Normaliza Aí.](../figuras/capturas/cap2-fase02.png){width=100%}
+
+## Resumo do capítulo
+
+- Redundância é a repetição de um fato que pertence a outro assunto. A repetição de fatos do próprio assunto da linha, como uma data, é normal.
+- Anomalia de atualização: um fato repetido é alterado só em parte das linhas, e o banco passa a se contradizer.
+- Anomalia de exclusão: apagar uma linha apaga junto um fato de outro assunto.
+- Anomalia de inserção: um fato não pode ser gravado sem um fato de outro assunto.
+- As três têm a mesma causa: assuntos diferentes na mesma tabela. A solução é dividir a tabela, com um assunto por tabela, ligadas por chaves estrangeiras.
+- A normalização transforma essa intuição num método, forma normal por forma normal.
