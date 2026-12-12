@@ -8,21 +8,15 @@ O livro tem um companheiro: o **SQL Planet**, um jogo educacional gratuito que f
 
 O SQL Planet nasceu de um projeto de pesquisa no IFTM, campus Ituiutaba, financiado pelo Edital 014/2018. O projeto foi premiado como Trabalho Destaque no IX SIN do IFTM, em 2019, e apresentado no SBGames 2019.
 
-## Uma história do começo ao fim {.unnumbered}
-
-Livro e jogo contam a mesma história. Você é um astronauta que viaja na nave Andorinha, cai no planeta Kalyx e precisa usar o banco de dados do planeta para consertar a nave, resgatar uma piloto e voltar para casa. Cada capítulo começa com uma abertura curta que avança a história, e os exemplos usam sempre o mesmo cenário: as colônias, os habitantes e os itens de Kalyx.
+Livro e jogo contam a mesma história. Uma história do começo ao fim. Você é um astronauta que viaja na nave Andorinha, cai no planeta Kalyx e precisa usar o banco de dados do planeta para consertar a nave, resgatar uma piloto e voltar para casa. Cada capítulo começa com uma abertura curta que avança a história, e os exemplos usam sempre o mesmo cenário: as colônias, os habitantes e os itens de Kalyx.
 
 Esse fio narrativo tem um propósito. Quando os dados são sempre os mesmos, a atenção fica livre para o que muda de um capítulo para outro: os comandos. E, quando cada consulta resolve um problema da história, fica mais fácil perceber para que ela serve.
 
 O universo de Kalyx não termina neste volume. A colônia Vega-3, do jogo Normaliza Aí, faz parte do mesmo universo, e um dos habitantes de Kalyx reaparece na história da colônia.
 
-## Usar antes de projetar {.unnumbered}
-
 A maioria dos cursos de banco de dados segue a ordem do projeto: primeiro o modelo conceitual, depois as tabelas, a normalização e, por último, as consultas. É uma ordem lógica para quem projeta um banco, mas o estudante passa muitas aulas desenhando tabelas antes de entender para que elas servem.
 
-Esta série segue outro caminho. Este volume começa pelo uso: o estudante consulta e altera um banco que já existe, bem projetado, e aprende na prática o que são tabelas, chaves e ligações entre tabelas. O volume *Normalização* trata do projeto de bancos de dados pelo caminho chamado **bottom-up** (de baixo para cima): parte de dados que já existem, como uma planilha ou um relatório desorganizado, e chega às tabelas corretas por meio da normalização. É o caminho inverso do projeto **top-down** (de cima para baixo), que parte dos requisitos e do modelo conceitual. A modelagem conceitual fica para um volume futuro, com um jogo próprio.
-
-## Dois princípios {.unnumbered}
+Esta série segue outro caminho. Usar antes de projetar. Este volume começa pelo uso: o estudante consulta e altera um banco que já existe, bem projetado, e aprende na prática o que são tabelas, chaves e ligações entre tabelas. O volume *Normalização* trata do projeto de bancos de dados pelo caminho chamado **bottom-up** (de baixo para cima): parte de dados que já existem, como uma planilha ou um relatório desorganizado, e chega às tabelas corretas por meio da normalização. É o caminho inverso do projeto **top-down** (de cima para baixo), que parte dos requisitos e do modelo conceitual. A modelagem conceitual fica para um volume futuro, com um jogo próprio.
 
 Dois princípios atravessam o texto. O primeiro é que aprender SQL não é decorar comandos: é aprender a transformar uma pergunta numa consulta e a conferir se a resposta faz sentido. Por isso, os blocos "Pare e pense" pedem que você reflita sobre o seu próprio processo, antes, durante e depois de escrever cada comando, seguindo o Ciclo Reflexivo de Programação [(BATISTA, 2027)]{.crp}.
 
