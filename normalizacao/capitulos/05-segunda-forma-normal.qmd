@@ -1,0 +1,269 @@
+# Meia chave: a segunda forma normal
+
+::: abertura
+O certificado de Omar Vega chega da impressora do centro de treinamento com um título estranho: "Primeiros socorro". Ravi confere o banco e encontra o curso CR2 com duas grafias, uma em cada inscrição. "Alguém corrigiu o título na inscrição da Yara e esqueceu as outras", diz ORBI. "Eu avisaria, mas ninguém me pergunta nada." Ravi olha para a tabela de inscrições com a chave formada por duas colunas e reconhece o problema: há atributos ali que dependem só de metade da chave.
+:::
+
+## Objetivos do capítulo
+
+Ao terminar este capítulo, você será capaz de:
+
+- distinguir atributos que fazem parte de uma chave dos que não fazem;
+- identificar uma dependência parcial e dizer se uma tabela está na segunda forma normal (2FN);
+- decompor uma tabela até a 2FN;
+- verificar se uma decomposição é sem perda, pela regra prática e pela junção das tabelas;
+- reconhecer a tabela de ligação e as suas chaves estrangeiras.
+
+## Chave composta e atributos não chave
+
+A tabela `inscricao` registra os cursos que os tripulantes fazem no centro de treinamento, com a nota de cada um:
+
+```{.sql .resultado}
+SELECT * FROM inscricao;
+```
+
+As regras do centro de treinamento são:
+
+1. Cada tripulante tem uma matrícula única e um nome.
+2. Cada curso tem um código único, um título e uma carga horária.
+3. Um tripulante pode fazer vários cursos, e cada curso tem vários alunos.
+4. Em cada curso, cada tripulante tem uma única nota.
+
+Pelas regras, as DFs são:
+
+- `matricula -> nome_tripulante`{.df}
+- `cod_curso -> titulo_curso, carga_horaria`{.df}
+- `matricula, cod_curso -> nota`{.df}
+
+Os atributos `matricula` e `cod_curso` não aparecem do lado direito de nenhuma DF. Como você viu no Capítulo 4, eles precisam estar em todas as chaves. E o fecho do par contém todos os atributos. A única chave candidata é composta: (`matricula`, `cod_curso`).
+
+Para falar das próximas formas normais, precisamos de um nome para os atributos que ficam fora das chaves. Um atributo que faz parte de alguma chave candidata é um **atributo chave**; os demais são **atributos não chave**. Em `inscricao`, `matricula` e `cod_curso` são atributos chave; `nome_tripulante`, `titulo_curso`, `carga_horaria` e `nota` são atributos não chave.
+
+## Dependência parcial
+
+O diagrama abaixo mostra as DFs de `inscricao`. O colchete em cima das duas primeiras colunas marca a chave da tabela.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  col/.style={draw=vegalinha, fill=vegaespaco, text=vegaestrela, font=\ttfamily\footnotesize,
+    inner sep=4pt, minimum height=7mm},
+  dep/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=vegaciano},
+  parcial/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=vegaalerta},
+  chave/.style={decorate, decoration={brace, amplitude=5pt}, draw=vegaciano, line width=0.9pt},
+  rot/.style={font=\fontetitulo\footnotesize, align=center}]
+\node[col] (c1) {matricula};
+\node[col, right=0pt of c1] (c2) {cod\_curso};
+\node[col, right=0pt of c2] (c3) {nome\_tripulante};
+\node[col, right=0pt of c3] (c4) {titulo\_curso};
+\node[col, right=0pt of c4] (c5) {carga\_horaria};
+\node[col, right=0pt of c5] (c6) {nota};
+\draw[chave] ([xshift=1.5pt, yshift=2pt]c1.north west) -- ([xshift=-1.5pt, yshift=2pt]c2.north east)
+  coordinate[midway, yshift=6pt] (k);
+\draw[dep] (k) .. controls +(0,12mm) and +(0,12mm) .. (c6.north);
+\draw[parcial] (c1.south) .. controls +(0,-12mm) and +(0,-12mm) .. (c3.south);
+\draw[parcial] ([xshift=-2mm]c2.south) .. controls +(0,-8mm) and +(0,-8mm) .. (c4.south);
+\draw[parcial] ([xshift=2mm]c2.south) .. controls +(0,-15mm) and +(0,-15mm) .. (c5.south);
+\node[rot, text=vegaciano, anchor=south] at ([yshift=10mm]c4.north) {dependência total};
+\node[rot, text=vegaalerta, anchor=north] at ([yshift=-15mm]c4.south) {dependências parciais};
+\end{tikzpicture}
+\caption{As dependências da tabela \texttt{inscricao}.}
+\label{figura-dfs-inscricao}
+\end{figure}
+```
+
+A nota depende da chave inteira: para saber a nota, é preciso saber o tripulante **e** o curso. É uma **dependência total**. Os outros três atributos não chave dependem de só uma parte da chave: o nome depende só da matrícula; o título e a carga horária, só do código do curso. São **dependências parciais**.
+
+Cada dependência parcial traz as anomalias do Capítulo 2. O título do CR2 está repetido em três linhas, uma por aluno. Foi assim que surgiu o problema da abertura:
+
+```{.sql .resultado}
+UPDATE inscricao SET titulo_curso = 'primeiros socorro'
+WHERE matricula = 'T04' AND cod_curso = 'CR2';
+SELECT DISTINCT cod_curso, titulo_curso FROM inscricao
+WHERE cod_curso = 'CR2';
+```
+
+E as outras anomalias aparecem também: um curso novo não pode ser cadastrado antes de ter um aluno, e apagar a única inscrição do curso de pilotagem avançada, a da Yara, faria o curso sumir do banco.
+
+> Uma tabela está na **segunda forma normal (2FN)** quando está na 1FN e nenhum atributo não chave depende de apenas uma parte de uma chave candidata.
+
+::: dica
+Só existe dependência parcial quando a chave é composta. Uma tabela na 1FN cuja única chave tem um atributo só já está, automaticamente, na 2FN: não há "parte da chave" de que algo possa depender. A tabela `amostra`, do Capítulo 4, é um exemplo. Isso não quer dizer que ela esteja livre de problemas, como você vai ver no Capítulo 6.
+:::
+
+## Decompor
+
+Para levar a tabela à 2FN, cada dependência parcial vira uma tabela própria:
+
+1. Para cada parte da chave que tem dependentes, crie uma tabela com essa parte, como chave primária, e os seus dependentes.
+2. Tire esses dependentes da tabela original. Ela fica com a chave inteira e os atributos de dependência total.
+
+Em `inscricao`, a matrícula leva o nome; o código do curso leva o título e a carga horária; a nota fica com a chave inteira:
+
+- `tripulante(#matricula, nome_tripulante)`{.esquema}
+- `curso(#cod_curso, titulo_curso, carga_horaria)`{.esquema}
+- `matricula_curso(#&matricula, #&cod_curso, nota)`{.esquema}
+
+O exemplo abaixo cria as três tabelas a partir de `inscricao`. O comando `CREATE TABLE ... AS` cria uma tabela já preenchida com o resultado de uma consulta, e o `DISTINCT` garante que cada tripulante e cada curso entrem uma vez só. Depois, uma consulta conta as linhas de cada tabela:
+
+```{.sql .resultado}
+CREATE TABLE tripulante AS
+  SELECT DISTINCT matricula, nome_tripulante FROM inscricao;
+CREATE TABLE curso AS
+  SELECT DISTINCT cod_curso, titulo_curso, carga_horaria FROM inscricao;
+CREATE TABLE matricula_curso AS
+  SELECT matricula, cod_curso, nota FROM inscricao;
+SELECT 'tripulante' AS tabela, COUNT(*) AS linhas FROM tripulante
+UNION ALL SELECT 'curso', COUNT(*) FROM curso
+UNION ALL SELECT 'matricula_curso', COUNT(*) FROM matricula_curso;
+```
+
+Os 4 tripulantes e os 3 cursos aparecem uma vez cada. O título do CR2, que antes estava repetido em três linhas, agora está numa linha só da tabela `curso`. Corrigi-lo uma vez basta, e não há como ele ficar com duas grafias. (O `CREATE TABLE ... AS` não declara as chaves primárias nem as estrangeiras. Num projeto real, as tabelas seriam criadas com elas, como mostra o Capítulo 9.)
+
+## Juntar de novo
+
+Dividir uma tabela só vale a pena se nenhuma informação se perder no caminho. O teste é juntar de novo as tabelas e conferir se o resultado é exatamente a tabela original: nem uma linha a menos, nem uma a mais. Uma decomposição que passa nesse teste é uma **decomposição sem perda**.
+
+Para juntar tabelas, o SQL usa o `JOIN`: ele combina cada linha de uma tabela com as linhas da outra que têm o mesmo valor na coluna indicada no `ON`. O exemplo abaixo junta as três tabelas e usa o `EXCEPT` para mostrar as linhas da junção que **não** existem na tabela original:
+
+```{.sql .resultado}
+CREATE TABLE tripulante AS
+  SELECT DISTINCT matricula, nome_tripulante FROM inscricao;
+CREATE TABLE curso AS
+  SELECT DISTINCT cod_curso, titulo_curso, carga_horaria FROM inscricao;
+CREATE TABLE matricula_curso AS
+  SELECT matricula, cod_curso, nota FROM inscricao;
+SELECT m.matricula, m.cod_curso, t.nome_tripulante,
+       c.titulo_curso, c.carga_horaria, m.nota
+FROM matricula_curso m
+  JOIN tripulante t ON m.matricula = t.matricula
+  JOIN curso c ON m.cod_curso = c.cod_curso
+EXCEPT
+SELECT * FROM inscricao;
+```
+
+Nenhuma linha: a junção devolve exatamente a tabela original. A decomposição é sem perda.
+
+Agora veja uma decomposição errada. Suponha que alguém tivesse dividido `inscricao` em duas tabelas que só têm a nota em comum: `parte1(matricula, nome_tripulante, nota)` e `parte2(nota, cod_curso, titulo_curso, carga_horaria)`. Quantas linhas a junção devolve?
+
+```{.sql .resultado}
+CREATE TABLE parte1 AS
+  SELECT DISTINCT matricula, nome_tripulante, nota FROM inscricao;
+CREATE TABLE parte2 AS
+  SELECT DISTINCT nota, cod_curso, titulo_curso, carga_horaria FROM inscricao;
+SELECT COUNT(*) AS linhas
+FROM parte1 JOIN parte2 ON parte1.nota = parte2.nota;
+```
+
+Oito linhas, mas a tabela original tem seis. Quais são as duas a mais?
+
+```{.sql .resultado}
+CREATE TABLE parte1 AS
+  SELECT DISTINCT matricula, nome_tripulante, nota FROM inscricao;
+CREATE TABLE parte2 AS
+  SELECT DISTINCT nota, cod_curso, titulo_curso, carga_horaria FROM inscricao;
+SELECT p1.matricula, p2.cod_curso, p1.nome_tripulante,
+       p2.titulo_curso, p2.carga_horaria, p1.nota
+FROM parte1 p1 JOIN parte2 p2 ON p1.nota = p2.nota
+EXCEPT
+SELECT * FROM inscricao;
+```
+
+Duas **linhas falsas**: segundo a junção, Yara teria tirado 9 em primeiros socorros (ela tirou 8.5) e Bruno teria feito pilotagem avançada (ele nunca fez). Como Yara e Bruno tiraram a mesma nota, 9, em cursos diferentes, a junção pela nota não tem como saber qual curso vai com qual tripulante, e combina todos.
+
+O nome "decomposição com perda" engana: nenhuma linha some. O que se perde é a **informação** de quais linhas eram verdadeiras. Uma tabela com linhas falsas misturadas às verdadeiras é pior do que uma tabela com linhas faltando, porque não há como separá-las.
+
+## A regra prática
+
+Testar a junção com os dados de exemplo é útil, mas tem o mesmo limite das DFs no Capítulo 4: os dados podem mostrar o problema, mas não garantem que ele não exista. Se Yara e Bruno tivessem notas diferentes, a junção pela nota não mostraria nenhuma linha falsa, e a decomposição continuaria errada. A garantia vem de uma regra:
+
+> Uma decomposição em duas tabelas é **sem perda** quando os atributos em comum entre elas formam uma chave de pelo menos uma das duas tabelas.
+
+Na decomposição correta, `tripulante` e `matricula_curso` têm em comum a `matricula`, que é chave de `tripulante`. E `curso` e `matricula_curso` têm em comum o `cod_curso`, chave de `curso`. Cada linha de `matricula_curso` encontra, no máximo, um tripulante e um curso. Na decomposição errada, o atributo em comum é a `nota`, que não é chave de nenhuma das duas partes.
+
+O método da seção "Decompor" sempre passa nessa regra: cada tabela nova tem como chave justamente o determinante que ficou também na tabela original. É por isso que ele funciona.
+
+::: {.pare-e-pense momento="durante"}
+Ao decompor, pare depois de cada tabela nova e pergunte: qual atributo ela tem em comum com a tabela de onde saiu? Esse atributo é a chave dela? Se a resposta for não, a decomposição vai gerar linhas falsas. Volte e escolha outro jeito de dividir.
+:::
+
+## A tabela de ligação
+
+Repare no papel da tabela `matricula_curso`. Ela não descreve nem um tripulante nem um curso: descreve a **relação** entre os dois, quem fez qual curso e com que nota. A sua chave é formada por duas chaves estrangeiras, uma para cada lado. Uma tabela assim é chamada de **tabela de ligação** (ou tabela associativa).
+
+A tabela de ligação aparece sempre que a relação entre dois assuntos é de "muitos para muitos": um tripulante faz vários cursos, e um curso tem vários tripulantes. Nenhum dos dois lados consegue guardar a relação sozinho. Se a nota fosse para a tabela `tripulante`, cada tripulante só poderia ter uma nota; se fosse para a tabela `curso`, cada curso só poderia ter uma nota.
+
+::: erro-comum
+Esquecer a tabela de ligação. Ao separar `tripulante` e `curso`, é tentador achar que o trabalho acabou. Mas aí a nota e a própria informação de quem fez qual curso desaparecem. Confira sempre: cada atributo da tabela original está em alguma tabela nova? A chave original inteira está em alguma tabela? Se a chave composta sumiu, falta a tabela de ligação.
+:::
+
+::: ia
+Mostre a uma IA generativa a tabela `plantio`, do exercício abaixo, com as suas regras, e peça uma decomposição na 2FN. Para cada par de tabelas da resposta que tenha atributos em comum, aplique a regra prática: os atributos em comum são chave de uma das duas? Confira também se a chave original, (`cod_canteiro`, `cod_semente`), continua inteira em alguma tabela. Se a IA esqueceu a tabela de ligação ou juntou tabelas por um atributo que não é chave, mostre a regra prática a ela e peça a correção.
+:::
+
+## Exercícios
+
+Os exercícios 5.1, 5.3 e 5.4 usam a tabela `plantio`, da estufa. As regras são: cada canteiro tem um único responsável; cada semente tem um código único e um nome; em cada canteiro, cada semente foi plantada numa única data; um canteiro recebe várias sementes, e a mesma semente vai para vários canteiros.
+
+::: {.dados alinhamento="centro"}
+| `cod_canteiro` | `cod_semente` | `responsavel` | `nome_semente` | `data_plantio` |
+|---|---|---|---|---|
+| C1 | SM1 | Taina Lua | alface crespa | 2026-03-20 |
+| C1 | SM2 | Taina Lua | rucula | 2026-03-22 |
+| C2 | SM3 | Omar Vega | tomate cereja | 2026-03-15 |
+| C3 | SM2 | Taina Lua | rucula | 2026-03-25 |
+| C4 | SM4 | Omar Vega | batata-doce roxa | 2026-03-10 |
+
+: A tabela `plantio`. {#tbl-plantio}
+:::
+
+::: {.exercicio nivel="1"}
+Escreva as DFs da tabela `plantio`, indique a sua chave e aponte as dependências parciais.
+:::
+
+::: {.exercicio nivel="1"}
+Diga se cada tabela está na 2FN e justifique:
+
+a) `amostra`, do Capítulo 4, com a chave `cod_amostra`;
+
+b) `kit_item(#cod_kit, #item, quantidade)`{.esquema}, do Capítulo 3;
+
+c) `canteiro_1fn(#cod_canteiro, #cultivo, bloco, fileira, responsavel)`{.esquema}, a primeira solução da 1FN no Capítulo 3.
+:::
+
+::: {.exercicio nivel="2"}
+Decomponha a tabela `plantio` até a 2FN. Escreva os esquemas, com as chaves primárias e as chaves estrangeiras, e diga quantas linhas terá cada tabela.
+:::
+
+::: {.exercicio nivel="2"}
+Um colega propôs dividir `plantio` em `P1(cod_canteiro, responsavel, data_plantio)` e `P2(cod_semente, nome_semente, data_plantio)`. Use a regra prática para dizer se a decomposição é sem perda. Depois, olhe para as datas de plantio da tabela: a junção de P1 e P2 pela data geraria linhas falsas com estes dados? O que isso ensina sobre testar uma decomposição só com os dados de exemplo?
+:::
+
+::: {.exercicio nivel="3"}
+Outro colega dividiu `plantio` em `P3(cod_canteiro, cod_semente, data_plantio)` e `P4(cod_canteiro, responsavel, nome_semente)`. Mostre, pela regra prática e com um exemplo concreto tirado das linhas da tabela, que essa decomposição gera linhas falsas. Qual DF das regras ficou sem lugar nas tabelas novas?
+:::
+
+## Missão no jogo
+
+::: {.missao missoes="Fases 6 e 7"}
+Jogue as fases 6 e 7 da história do engenheiro: **A escala que dependia de meia chave** e **O relatório de consumo**. Cada uma tem duas etapas: primeiro você monta as DFs, depois decompõe a tabela, marcando a chave primária e as chaves estrangeiras de cada tabela nova. Ao validar, o jogo confere, entre outras coisas, se a decomposição é sem perda; quando os dados mostram o problema, ele diz quantas linhas falsas apareceriam. Na fase 7, atenção dobrada: há mais de uma dependência parcial.
+:::
+
+A fase 6 começa pela etapa das dependências funcionais. A tabela de escala de turnos tem uma chave composta.
+
+![A fase 6 do Normaliza Aí.](../figuras/capturas/cap5-fase06.png){width=100%}
+
+A fase 7 segue o mesmo caminho, com uma tabela de consumo semanal dos módulos.
+
+![A fase 7 do Normaliza Aí.](../figuras/capturas/cap5-fase07.png){width=100%}
+
+## Resumo do capítulo
+
+- Atributos chave fazem parte de alguma chave candidata; os demais são atributos não chave.
+- Dependência parcial: um atributo não chave depende só de uma parte de uma chave composta. Dependência total: depende da chave inteira.
+- Uma tabela está na 2FN quando está na 1FN e não tem dependências parciais. Com chave de um atributo só, a 2FN vem de graça.
+- Para decompor: cada parte da chave com dependentes vira uma tabela; a tabela original fica com a chave inteira e os atributos de dependência total.
+- Uma decomposição é sem perda quando a junção das tabelas devolve exatamente a original. Com perda, a junção cria linhas falsas.
+- Regra prática: duas tabelas se juntam sem perda quando os atributos em comum são chave de uma delas.
+- A tabela de ligação guarda a relação de muitos para muitos entre dois assuntos; a sua chave é formada pelas chaves estrangeiras.

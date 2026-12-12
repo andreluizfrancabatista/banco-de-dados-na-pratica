@@ -142,3 +142,61 @@ D^+^: nenhuma DF tem só D do lado esquerdo. D^+^ = D.
 ::: {.resposta exercicio="4.6"}
 A única chave candidata é (A, D). Os atributos A e D não aparecem do lado direito de nenhuma DF, então precisam estar em todas as chaves. O fecho de (A, D) contém todos os atributos, e nenhuma parte menor serve: A^+^ não tem D nem E, e D^+^ é só D. Qualquer outra chave teria de conter A e D e mais alguma coisa, e não seria mínima.
 :::
+
+## Capítulo 5
+
+::: {.resposta exercicio="5.1"}
+DFs: `cod_canteiro -> responsavel`{.df}, `cod_semente -> nome_semente`{.df} e `cod_canteiro, cod_semente -> data_plantio`{.df}. A chave é (`cod_canteiro`, `cod_semente`). As dependências parciais são as de `responsavel`, que depende só de `cod_canteiro`, e de `nome_semente`, que depende só de `cod_semente`.
+:::
+
+::: {.resposta exercicio="5.2"}
+a) Sim. A chave tem um atributo só, então não há dependência parcial.
+
+b) Sim. O único atributo não chave, `quantidade`, depende do par inteiro (`cod_kit`, `item`).
+
+c) Não. `bloco`, `fileira` e `responsavel` dependem só de `cod_canteiro`, que é parte da chave. É a redundância que a segunda solução do Capítulo 3 evitava.
+:::
+
+::: {.resposta exercicio="5.3"}
+- `canteiro(#cod_canteiro, responsavel)`{.esquema}, com 4 linhas;
+- `semente(#cod_semente, nome_semente)`{.esquema}, com 4 linhas;
+- `plantio_2fn(#&cod_canteiro, #&cod_semente, data_plantio)`{.esquema}, com 5 linhas.
+
+```{.sql .resultado}
+CREATE TABLE canteiro AS SELECT DISTINCT cod_canteiro, responsavel FROM plantio;
+CREATE TABLE semente AS SELECT DISTINCT cod_semente, nome_semente FROM plantio;
+CREATE TABLE plantio_2fn AS
+  SELECT cod_canteiro, cod_semente, data_plantio FROM plantio;
+SELECT 'canteiro' AS tabela, COUNT(*) AS linhas FROM canteiro
+UNION ALL SELECT 'semente', COUNT(*) FROM semente
+UNION ALL SELECT 'plantio_2fn', COUNT(*) FROM plantio_2fn;
+```
+:::
+
+::: {.resposta exercicio="5.4"}
+O atributo em comum é `data_plantio`. Pelas regras, ele não é chave de P1 (no mesmo dia podem ser plantados vários canteiros) nem de P2 (no mesmo dia podem ser plantadas várias sementes). Pela regra prática, a decomposição é com perda. Com estes dados, porém, a junção não geraria linhas falsas, porque, por coincidência, todas as datas de plantio são diferentes:
+
+```{.sql .resultado}
+CREATE TABLE p1 AS SELECT DISTINCT cod_canteiro, responsavel, data_plantio FROM plantio;
+CREATE TABLE p2 AS SELECT DISTINCT cod_semente, nome_semente, data_plantio FROM plantio;
+SELECT COUNT(*) AS linhas FROM p1 JOIN p2 ON p1.data_plantio = p2.data_plantio;
+```
+
+A lição é a mesma do Capítulo 4: os dados de exemplo podem mostrar que uma decomposição está errada, mas não podem provar que ela está certa. No dia em que dois canteiros forem plantados na mesma data, as linhas falsas aparecem.
+:::
+
+::: {.resposta exercicio="5.5"}
+O atributo em comum é `cod_canteiro`. Ele não é chave de P3 (o C1 tem duas sementes) nem de P4 (o C1 aparece em P4 com o nome "alface crespa" e com o nome "rucula"). A decomposição é com perda. Exemplo: a linha (C1, SM1, 2026-03-20) de P3 se junta às duas linhas do C1 em P4, e uma delas diz que a semente SM1 é rúcula. A consulta abaixo mostra as linhas falsas:
+
+```{.sql .resultado}
+CREATE TABLE p3 AS SELECT DISTINCT cod_canteiro, cod_semente, data_plantio FROM plantio;
+CREATE TABLE p4 AS SELECT DISTINCT cod_canteiro, responsavel, nome_semente FROM plantio;
+SELECT p3.cod_canteiro, p3.cod_semente, p4.responsavel,
+       p4.nome_semente, p3.data_plantio
+FROM p3 JOIN p4 ON p3.cod_canteiro = p4.cod_canteiro
+EXCEPT
+SELECT * FROM plantio;
+```
+
+A DF que ficou sem lugar é `cod_semente -> nome_semente`{.df}: nenhuma das duas tabelas tem `cod_semente` e `nome_semente` juntos.
+:::
