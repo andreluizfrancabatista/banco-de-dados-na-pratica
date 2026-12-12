@@ -6,7 +6,7 @@ Cole este arquivo no início de uma nova conversa. Ele resume tudo o que foi dec
 
 Sou André Luiz França Batista, professor do IFTM, campus Ituiutaba. Estou escrevendo a série de livros didáticos **Banco de Dados na prática**, em que cada volume acompanha um jogo educacional web feito por mim. O livro traz a teoria; o jogo coloca em prática e verifica o que o aluno aprendeu.
 
-- Volume 1, pronto: **Consultas SQL**, com o jogo SQL Planet (<https://andrebatista.dev.br/sql-planet/>). ISBN 978-65-02-58731-7.
+- Volume 1, pronto: **Consultas SQL**, com o jogo SQL Planet (<https://andrebatista.dev.br/sql-planet/>). ISBN 978-65-02-58731-7; DOI 10.5281/zenodo.25112312.
 - Volume 2, a fazer: **Normalização**, com o jogo Normaliza Aí (<https://andrebatista.dev.br/normaliza-ai/>).
 - Volume futuro, sem data: modelagem conceitual e DDL, quando existir um jogo para isso.
 
