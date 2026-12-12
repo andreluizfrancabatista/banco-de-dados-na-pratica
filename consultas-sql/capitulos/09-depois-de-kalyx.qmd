@@ -105,7 +105,7 @@ E há uma pergunta que vem antes de tudo isso: como decidir quais tabelas um ban
 
 ## Próxima parada: a colônia Vega-3
 
-O sinal que a Andorinha recebeu vem da colônia Vega-3. Quem pede ajuda é Ravi, um engenheiro. Se o nome parece familiar, é porque Ravi Castelo já morou em Kalyx: era minerador nas Dunas de Prata, antes de partir para uma colônia nova em busca de trabalho. Agora ele está em apuros. O banco de dados da Vega-3 foi mal projetado: os suprimentos aparecem duplicados, os módulos somem e o oxigênio tem dois valores ao mesmo tempo.
+O sinal que a Andorinha recebeu vem da colônia Vega-3. Quem pede ajuda é Ravi, o engenheiro da colônia, e é ao lado dele que você vai continuar a viagem. Se o nome parece familiar, é porque Ravi Castelo já morou em Kalyx: era minerador nas Dunas de Prata, antes de partir para uma colônia nova em busca de trabalho. Agora ele está em apuros. O banco de dados da Vega-3 foi mal projetado: os suprimentos aparecem duplicados, os módulos somem e o oxigênio tem dois valores ao mesmo tempo.
 
 Consultar um banco bem projetado, como o de Kalyx, é o que você aprendeu neste livro. Consertar um banco mal projetado é outra habilidade: a **normalização**. Ela é o assunto do volume *Banco de Dados na prática: Normalização*, que acompanha o jogo Normaliza Aí (<https://andrebatista.dev.br/normaliza-ai/>). Os dois volumes são independentes: você pode lê-los em qualquer ordem.
 

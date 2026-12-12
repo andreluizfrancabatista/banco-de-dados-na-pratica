@@ -6,7 +6,7 @@ Cole este arquivo no início de uma nova conversa. Ele resume tudo o que foi dec
 
 Sou André Luiz França Batista, professor do IFTM, campus Ituiutaba. Estou escrevendo a série de livros didáticos **Banco de Dados na prática**, em que cada volume acompanha um jogo educacional web feito por mim. O livro traz a teoria; o jogo coloca em prática e verifica o que o aluno aprendeu.
 
-- Volume 1, pronto: **Consultas SQL**, com o jogo SQL Planet (<https://andrebatista.dev.br/sql-planet/>).
+- Volume 1, pronto: **Consultas SQL**, com o jogo SQL Planet (<https://andrebatista.dev.br/sql-planet/>). ISBN 978-65-02-58731-7.
 - Volume 2, a fazer: **Normalização**, com o jogo Normaliza Aí (<https://andrebatista.dev.br/normaliza-ai/>).
 - Volume futuro, sem data: modelagem conceitual e DDL, quando existir um jogo para isso.
 
@@ -93,7 +93,7 @@ Exercícios:
 
 ## 5. Pontos a resolver no início da nova conversa
 
-1. **Voz narrativa.** No volume 1, o leitor é "você", o astronauta. No Normaliza Aí, o protagonista da história do engenheiro se chama Ravi. O leitor é "você", acompanhando Ravi, ou é o próprio Ravi? Conferir também se o texto do Capítulo 9 do volume 1 ("Quem pede ajuda é Ravi, um engenheiro") combina com o jogo.
+1. **Voz narrativa (decidido).** O leitor é "você", acompanhando Ravi, o engenheiro da Vega-3. O Capítulo 9 do volume 1 já foi ajustado para isso: "Quem pede ajuda é Ravi, o engenheiro da colônia, e é ao lado dele que você vai continuar a viagem."
 2. **Mapa de capítulos.** Agrupar as 11 fases em capítulos (anomalias, 1FN, dependências funcionais, 2FN, 3FN, desafio integrado, FNBC como extra, além de um capítulo de conceitos básicos e um de ponte para o SQL).
 3. **Resultados automáticos.** Decidir como usar o executor de SQL neste volume. Por exemplo: mostrar as anomalias com consultas e alterações reais numa tabela não normalizada, e os `CREATE TABLE` gerados ao final de cada fase.
 4. **Paleta exata.** O CSS do jogo tem mais de um conjunto de cores. Identificar qual é o da história do engenheiro.

@@ -5,7 +5,7 @@ Cada volume é independente e acompanha um jogo: o livro traz a teoria, o jogo p
 
 | Volume | Jogo | Pasta | Situação |
 |---|---|---|---|
-| Consultas SQL | [SQL Planet](https://andrebatista.dev.br/sql-planet/) | `consultas-sql/` | em escrita |
+| Consultas SQL | [SQL Planet](https://andrebatista.dev.br/sql-planet/) | `consultas-sql/` | texto pronto; ISBN 978-65-02-58731-7; aguardando ficha catalográfica |
 | Normalização | [Normaliza Aí](https://andrebatista.dev.br/normaliza-ai/) (história do engenheiro) | `normalizacao/` | planejado |
 
 Autor: André Luiz França Batista. Ituiutaba, 2027. Licença: [CC BY-NC-SA 4.0](LICENSE.md).
