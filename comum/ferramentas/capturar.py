@@ -34,8 +34,15 @@ def servir(raiz):
         def log_message(self, *a):
             pass
 
+        def handle(self):
+            try:
+                super().handle()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
     handler = functools.partial(Silencioso, directory=str(raiz))
-    srv = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    socketserver.ThreadingTCPServer.daemon_threads = True
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_address[1]}/"
 
@@ -67,7 +74,11 @@ def main():
             ctx.route("**/stats.*/**", lambda r: r.abort())
             for item in cfg["capturas"]:
                 pg = ctx.new_page()
-                pg.goto(base + item.get("url", ""), wait_until="networkidle")
+                pg.goto(base + item.get("url", ""), wait_until="load")
+                try:
+                    pg.wait_for_load_state("networkidle", timeout=8000)
+                except Exception:
+                    pass  # telas com animação contínua nunca ficam "ociosas"
                 if cfg.get("css"):
                     pg.add_style_tag(content=cfg["css"])
                 if item.get("espera"):
