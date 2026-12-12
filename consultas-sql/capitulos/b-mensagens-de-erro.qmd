@@ -1,3 +1,98 @@
 # Mensagens de erro comuns
 
-*[Em produção]*
+Quando um comando tem um erro, o banco não executa nada e devolve uma mensagem. As mensagens do SQLite são escritas em inglês; no SQL Planet, as mais comuns aparecem traduzidas. Este apêndice mostra cada mensagem como o banco a escreve, um exemplo que a provoca, a tradução que aparece no jogo e a forma de corrigir.
+
+A primeira coisa a fazer diante de uma mensagem de erro é ler a mensagem inteira. Ela quase sempre diz o que está errado e, muitas vezes, onde.
+
+## no such table
+
+```{.sql .resultado}
+SELECT nome FROM habitantes;
+```
+
+**No jogo:** a tabela "habitantes" não existe. **Causa:** o nome da tabela está errado. Aqui, a tabela se chama `habitante`, no singular. **Correção:** confira o nome no painel do banco de dados.
+
+## no such column
+
+```{.sql .resultado}
+SELECT nome, profisao FROM habitante;
+```
+
+**No jogo:** a coluna "profisao" não existe. **Causa:** o nome da coluna está errado, ou a coluna existe, mas em outra tabela. Também acontece quando um texto é escrito sem aspas: em `WHERE especie = robo`, o banco procura uma coluna chamada `robo`. **Correção:** confira o nome da coluna e a tabela; ponha os textos entre aspas simples.
+
+## syntax error
+
+```{.sql .resultado}
+SELEC nome FROM habitante;
+```
+
+**No jogo:** erro de sintaxe perto de "SELEC". **Causa:** o comando não segue as regras da linguagem: uma palavra escrita errado, uma vírgula sobrando ou faltando, uma parte do comando fora do lugar. A palavra entre aspas na mensagem mostra **onde** o banco percebeu o problema; o erro está nela ou logo antes dela. Uma vírgula sobrando antes do `FROM`, por exemplo, produz a mensagem *near "FROM": syntax error*. **Correção:** releia o comando a partir da palavra indicada, de trás para a frente.
+
+## incomplete input
+
+**No jogo:** o comando está incompleto. **Causa:** o comando terminou antes da hora, por exemplo, com um parêntese aberto e não fechado. **Correção:** confira se todos os parênteses e aspas foram fechados.
+
+## unrecognized token
+
+```{.sql .resultado}
+SELECT nome FROM habitante WHERE nome = 'Pip;
+```
+
+**No jogo:** símbolo não reconhecido (verifique as aspas). **Causa:** uma aspa foi aberta e não foi fechada, e o banco leu o resto do comando como se fosse texto. **Correção:** feche a aspa: `'Pip'`.
+
+## ambiguous column name
+
+```{.sql .resultado}
+SELECT nome FROM habitante JOIN colonia ON colonia_id = id;
+```
+
+**No jogo:** a coluna existe em mais de uma tabela. **Causa:** num `JOIN`, duas tabelas têm uma coluna com o mesmo nome, e o comando não diz de qual tabela ela é. **Correção:** use nomes qualificados, como `habitante.nome`, ou apelidos, como `h.nome` (Capítulo 6).
+
+## UNIQUE constraint failed
+
+```{.sql .resultado}
+INSERT INTO item (nome) VALUES ('binoculo');
+```
+
+**No jogo:** já existe uma linha com esse valor. **Causa:** o comando tentou repetir o valor de uma chave primária. **Correção:** use outro valor, ou altere a linha que já existe com `UPDATE` (Capítulo 3).
+
+## NOT NULL constraint failed
+
+```{.sql .resultado}
+INSERT INTO habitante (colonia_id, especie) VALUES (1, 'humano');
+```
+
+**No jogo:** a coluna não pode ficar vazia. **Causa:** uma coluna obrigatória (`NOT NULL`) ficou de fora do `INSERT`. Na tabela `habitante`, o `nome` é obrigatório. **Correção:** inclua a coluna e o seu valor.
+
+## values for columns
+
+```{.sql .resultado}
+INSERT INTO item (nome) VALUES ('antena', 3);
+```
+
+**No jogo:** há 2 valores para 1 colunas. **Causa:** o número de valores no `VALUES` é diferente do número de colunas listadas. **Correção:** confira se cada coluna tem exatamente um valor, na mesma ordem.
+
+## misuse of aggregate
+
+```{.sql .resultado}
+SELECT especie FROM habitante WHERE COUNT(*) > 2 GROUP BY especie;
+```
+
+**No jogo:** uso indevido de função de agregação. **Causa:** uma função como `COUNT` ou `AVG` foi usada no `WHERE`, que é executado antes de os grupos existirem. **Correção:** mova a condição para o `HAVING` (Capítulo 5).
+
+## Erros que não geram mensagem
+
+Alguns erros são mais perigosos justamente porque o banco não reclama: o comando é executado, mas faz outra coisa. Fique atento a estes:
+
+| Engano | O que acontece | Capítulo |
+|---|---|---|
+| `WHERE coluna = NULL` | nenhuma linha é encontrada | 3 |
+| valor com acento ou maiúscula diferente (`'robô'`, `'Robo'`) | nenhuma linha é encontrada | 2 |
+| vírgula esquecida entre colunas (`SELECT nome profissao`) | a segunda palavra vira apelido da primeira | 2 |
+| `UPDATE` ou `DELETE` sem `WHERE` | todas as linhas são alteradas ou apagadas | 3 e 7 |
+| `AND` e `OR` misturados sem parênteses | o `AND` é resolvido primeiro e o filtro muda | 4 |
+| `LIMIT` sem `ORDER BY` | as linhas devolvidas não são as maiores nem as primeiras | 4 |
+| coluna fora do `GROUP BY` no `SELECT` | o SQLite mostra um valor qualquer do grupo | 5 |
+| `JOIN` sem `ON` | cada linha é combinada com todas as da outra tabela | 6 |
+
+: Erros silenciosos. {#tbl-erros-silenciosos}

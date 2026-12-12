@@ -1,3 +1,30 @@
 # Como usar este livro {.unnumbered}
 
-*[Em produção]*
+## O caminho de cada capítulo
+
+Os capítulos 2 a 8 seguem sempre o mesmo caminho, em quatro etapas:
+
+1. **Leia o capítulo.** Ele começa com uma abertura curta, que continua a história de Kalyx, e com os objetivos. Depois vêm as explicações, com exemplos de comandos e os seus resultados.
+2. **Experimente os exemplos.** Abra o SQL Planet, ative o modo livre e digite os comandos do capítulo. Mude um detalhe de cada comando e veja o que acontece com o resultado. É assim que a explicação vira conhecimento.
+3. **Faça os exercícios.** Eles estão no fim do capítulo, também para fazer no modo livre. As respostas estão no Apêndice C. Tente resolver sozinho antes de olhar.
+4. **Jogue as missões.** O bloco "Missão no jogo" diz quais missões do SQL Planet usam o que você estudou. As missões são a prova de que você aprendeu: o jogo confere cada comando e só deixa você avançar quando ele está certo.
+
+O Capítulo 1 apresenta os conceitos básicos e ainda não pede comandos. O Capítulo 9 mostra como continuar estudando fora do jogo.
+
+## O jogo
+
+O SQL Planet está em <https://andrebatista.dev.br/sql-planet/>. Ele funciona em qualquer navegador atualizado, sem instalação e sem cadastro. O progresso fica salvo no próprio navegador: se você trocar de computador ou de navegador, começa de novo.
+
+O **modo livre** é a sua bancada de testes. Nele, você executa qualquer consulta ou alteração numa cópia do banco, e nada do que fizer afeta o seu progresso. Quando sair do modo livre, as alterações são descartadas.
+
+## As partes do livro
+
+- **Convenções usadas neste livro** explica os blocos especiais: código, resultado, dica, erro comum, pare e pense, exercício, IA na prática e missão no jogo.
+- **O universo de Kalyx** apresenta os personagens, as colônias e os dados do banco no início da aventura. Volte a ele sempre que precisar.
+- **Os apêndices** trazem uma referência rápida dos comandos (A), as mensagens de erro mais comuns (B), as respostas dos exercícios (C) e um glossário (D).
+
+## Para o professor
+
+Cada capítulo pode ser trabalhado em uma ou duas aulas: a explicação e os exemplos em sala, os exercícios em sala ou em casa e as missões como atividade de fechamento. Os capítulos 2 a 8 têm entre três e oito missões cada. Um material à parte, para o professor, traz sugestões de planejamento e de atividades.
+
+Sempre que possível, os exercícios usam apenas dados que as missões não alteram, para que o resultado seja o mesmo em qualquer ponto do jogo. Assim, o gabarito do Apêndice C vale para todos os estudantes, mesmo que cada um esteja numa missão diferente. Quando um número pode variar, como o `id` gerado num `INSERT`, o exercício avisa.

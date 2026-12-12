@@ -80,3 +80,10 @@
 % Linhas de código longas quebram dentro da caixa, em vez de passar da margem
 \usepackage{fvextra}
 \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+
+% Quadros com linhas alternadas em cor clara (zebra), para separar visualmente as linhas.
+% A cor vem do tema do volume (corzebra). As tabelas de dados (::: dados) ficam sem zebra.
+% Requer a opção "table" do xcolor, passada pela classoption "table" no _quarto.yml.
+\usepackage{etoolbox}
+\newif\ifzebra\zebratrue
+\AtBeginEnvironment{longtable}{\ifzebra\rowcolors{3}{corzebra}{white}\renewcommand{\arraystretch}{1.25}\fi}

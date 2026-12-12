@@ -42,7 +42,7 @@ Quando um comando tem um erro, o banco não devolve dados: devolve uma mensagem 
 SELECT nome, idade FROM habitante;
 ```
 
-As mensagens do banco são escritas em inglês. O Apêndice B traduz e explica as mais comuns.
+As mensagens do SQLite são escritas em inglês, e é assim que elas aparecem neste livro e em qualquer banco de dados fora do jogo. No SQL Planet, as mensagens mais comuns aparecem traduzidas para o português. O Apêndice B mostra cada mensagem nas duas versões e explica a causa e a correção.
 
 ## Dica
 

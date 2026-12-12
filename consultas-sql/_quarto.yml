@@ -53,6 +53,7 @@ format:
       - open=any
       - chapterprefix=true
       - numbers=noenddot
+      - table
     geometry:
       - a4paper
       - top=25mm

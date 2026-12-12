@@ -1,3 +1,75 @@
 # Referência rápida de SQL
 
-*[Em produção]*
+Este apêndice resume a forma de cada comando estudado no livro. As palavras em minúsculas (`tabela`, `coluna`, `condicao`) devem ser trocadas pelos nomes e valores reais. O capítulo indicado entre parênteses explica cada item em detalhes.
+
+## Consultar: SELECT
+
+A forma completa, com todas as cláusulas na ordem em que são escritas. Só `SELECT` e `FROM` são obrigatórias.
+
+```sql
+SELECT DISTINCT colunas
+FROM tabela
+JOIN outra_tabela ON tabela.coluna = outra_tabela.coluna
+WHERE condicao_sobre_linhas
+GROUP BY colunas
+HAVING condicao_sobre_grupos
+ORDER BY colunas DESC
+LIMIT quantidade;
+```
+
+| Item | Exemplo | Capítulo |
+|---|---|---|
+| todas as colunas | `SELECT * FROM item` | 2 |
+| colunas escolhidas | `SELECT nome, creditos FROM habitante` | 2 |
+| sem repetições | `SELECT DISTINCT especie FROM habitante` | 2 |
+| apelido de coluna | `SELECT MAX(creditos) AS maior` | 5 |
+| apelido de tabela | `FROM habitante AS h` | 6 |
+| conta numa coluna | `SELECT nome, creditos * 2` | 4 |
+
+: Partes do SELECT. {#tbl-ref-select}
+
+## Condições: WHERE e HAVING
+
+| Operador | Exemplo | Capítulo |
+|---|---|---|
+| `=`, `<>` | `especie = 'robo'`, `status <> 'hostil'` | 2, 4 |
+| `>`, `<`, `>=`, `<=` | `creditos >= 400` | 4 |
+| `AND` | `colonia_id = 3 AND especie = 'robo'` | 2 |
+| `OR` | `especie = 'robo' OR especie = 'drone'` | 4 |
+| parênteses | `colonia_id = 3 AND (a OR b)` | 4 |
+| `IN`, `NOT IN` | `profissao IN ('medico', 'piloto')` | 4 |
+| `LIKE` | `nome LIKE 'sucata%'`, `nome LIKE 'Drone X-_'` | 4 |
+| `IS NULL`, `IS NOT NULL` | `proprietario_id IS NULL` | 3 |
+
+: Operadores de condição. {#tbl-ref-condicoes}
+
+## Resumir: funções de agregação
+
+| Função | O que devolve | Capítulo |
+|---|---|---|
+| `COUNT(*)` | o número de linhas | 5 |
+| `COUNT(coluna)` | o número de valores não nulos | 5 |
+| `COUNT(DISTINCT coluna)` | o número de valores diferentes | 5 |
+| `SUM(coluna)` | a soma | 5 |
+| `AVG(coluna)` | a média | 5 |
+| `MAX(coluna)`, `MIN(coluna)` | o maior e o menor valor | 5 |
+| `ROUND(valor, casas)` | o valor arredondado | 5 |
+
+: Funções de agregação e arredondamento. {#tbl-ref-funcoes}
+
+## Alterar: INSERT, UPDATE e DELETE
+
+```sql
+INSERT INTO tabela (coluna1, coluna2) VALUES (valor1, valor2);
+
+UPDATE tabela SET coluna1 = valor1, coluna2 = coluna2 + 10
+WHERE condicao;
+
+DELETE FROM tabela WHERE condicao;
+```
+
+Antes de um `UPDATE` ou de um `DELETE`, execute um `SELECT * FROM tabela WHERE condicao` com a mesma condição (Capítulos 3 e 7).
+
+## Ordem de execução
+
+`FROM` e `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`, `LIMIT` (Capítulos 5 e 8).
