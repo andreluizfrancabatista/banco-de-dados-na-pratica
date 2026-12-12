@@ -1,0 +1,62 @@
+# A colônia Vega-3 {.unnumbered}
+
+Este livro conta uma história em partes, uma no começo de cada capítulo. Ela é a mesma história do engenheiro no jogo Normaliza Aí. Você chega à **Vega-3**, uma colônia espacial em órbita, e acompanha Ravi, o engenheiro recém-chegado, e ORBI, a inteligência artificial que cuida da colônia. O banco de dados da Vega-3 foi mal projetado, e ORBI tem 37 falhas abertas para resolver. Esta página apresenta o cenário. Volte a ela sempre que precisar lembrar quem é quem.
+
+```{=latex}
+\Needspace{120mm}
+```
+
+## Quem você vai encontrar
+
+```{=latex}
+\begin{personagensgrandes}
+\cartagrande{figuras/personagens/ravi-corpo.png}{Ravi Castelo}{engenheiro}{Era minerador nas Dunas de Prata, em Kalyx, e partiu para uma colônia nova em busca de trabalho. Na Vega-3, encontrou um banco de dados cheio de falhas. É ao lado dele que você vai consertá-lo, tabela por tabela.}
+\cartagrande{figuras/personagens/orbi-corpo.png}{ORBI}{IA da colônia}{Conhece cada módulo, cada tripulante e cada falha da Vega-3. Conta as falhas uma a uma e tem um senso de humor próprio. É ela quem aponta os problemas que vocês vão resolver.}
+\end{personagensgrandes}
+```
+
+Os dois são os personagens do Normaliza Aí. Os tripulantes da colônia não aparecem em cena no jogo, mas estão nos dados das tabelas, do jogo e deste livro:
+
+::: {.larguras valores="24,26,50"}
+| Tripulante | Função | O que você sabe sobre ele ou ela |
+|---|---|---|
+| Yara Sol | piloto | pilota as missões fora da colônia; mora no módulo M4 |
+| Bruno Kepler | médico | cuida da enfermaria, no módulo M1 |
+| Tainá Lua | botânica | cuida da estufa e entende de hidroponia |
+| Omar Vega | missões externas | coleta gelo e troca painéis solares; mora no módulo M7 |
+| Lia Cometa | moradora | mora no módulo M4 |
+| Zuri Nakamura | suporte técnico | atende o sistema de oxigênio dos módulos |
+| Ian Petrov | suporte técnico | atende o sistema de água dos módulos |
+
+: A tripulação da Vega-3. {#tbl-tripulacao}
+:::
+
+## A colônia
+
+A Vega-3 é formada por módulos presos a três anéis: o Anel Interno, o Anel do Meio e o anel externo. Cada módulo tem um código e uma função. O M1 é a enfermaria, o M4 é um alojamento e o M7 é a estufa, onde crescem os alimentos frescos da colônia. Há ainda a oficina, o laboratório, o centro de treinamento, o hangar das naves e os simuladores de voo.
+
+A colônia não produz tudo o que consome. Água, ração e peças chegam de fornecedores de outros mundos: a **Vale Cristal Ltda** e a **Kalyx Peças**, do planeta Kalyx, e duas empresas diferentes chamadas **AeroNova**, uma em Marte e outra em Titã. Se você leu o volume *Consultas SQL*, já conhece Kalyx: é o planeta de onde Ravi veio.
+
+## O banco de dados da colônia
+
+Tudo na Vega-3 passa pelo banco de dados: entregas, moradores, missões, consertos. O problema é que ele foi projetado às pressas, e cada tabela mistura assuntos que deveriam estar separados. Daí as 37 falhas de ORBI: fornecedores com dois contatos, módulos que só existem se alguém morar neles, valores que não batem de uma linha para outra.
+
+O jogo e o livro dividem o trabalho. No Normaliza Aí, você conserta os subsistemas de suprimentos, ocupação, tripulação, missões e reparos, até chegar ao banco central. Neste livro, você conserta os outros:
+
+::: {.larguras valores="26,30,44"}
+| Subsistema | Tabelas | Capítulos |
+|---|---|---|
+| oficina | `armario`, `ferramenta`, `emprestimo` | 1 e 2 |
+| refeitório | `refeicao` | 2 |
+| estufa | `canteiro`, `plantio`, `diario_estufa` | 3, 5 e 7 |
+| segurança | `kit_emergencia` | 3 |
+| laboratório | `amostra` | 4 |
+| centro de treinamento | `inscricao`, `curso_livre` | 3 e 5 |
+| hangar | `voo`, `relatorio_hangar` | 6 e 7 |
+| suprimentos | `pedido_compra` | 6 |
+| simuladores | `aula_simulador` | 8 |
+
+: As tabelas da Vega-3 neste livro. {#tbl-tabelas-vega3}
+:::
+
+Um detalhe que evita muitos erros: os **valores** gravados no banco não têm acentos. A função de Tainá Lua está gravada como `'botanica'`, e o cultivo de rúcula, como `'rucula'`. Os textos da história têm acentuação normal.

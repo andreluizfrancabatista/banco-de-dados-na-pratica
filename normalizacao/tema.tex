@@ -32,9 +32,6 @@
 \newfontfamily\fontetitulo{SourceSans3-Medium.otf}[Path=../comum/fontes/, BoldFont=SourceSans3-Bold.otf, ItalicFont=SourceSans3-MediumIt.otf, BoldItalicFont=SourceSans3-BoldIt.otf]
 \newfontfamily\fontesimbolos{DejaVu Sans}
 
-% blocos-base.tex redefine o ambiente Shaded, que o Pandoc só cria quando o texto tem código.
-% Enquanto a prévia não tiver código, cria-se um Shaded vazio.
-\ifcsname Shaded\endcsname\else\newenvironment{Shaded}{}{}\fi
 \input{../comum/tex/blocos-base.tex}
 \usetikzlibrary{shapes.multipart,arrows.meta,fit}
 
@@ -65,40 +62,14 @@
 \usepackage{pdfpages}
 
 % ---------------------------------------------------------------- página do universo
-% Moldura escura onde fica o retrato (ou o selo de iniciais), como no painel do jogo
+% Moldura escura onde fica o sprite, como no painel do jogo
 \newcommand{\molduraretrato}[1]{%
 \begin{tcolorbox}[enhanced, colback=vegaespaco, colframe=vegaespaco, boxrule=0pt, arc=1.5mm,
   left=0pt, right=0pt, top=0pt, bottom=0pt, before skip=0pt, after skip=4pt, halign=center]
 #1
 \end{tcolorbox}}
 
-% Selo de iniciais para quem não tem sprite no jogo: anel ciano, com o mesmo
-% tamanho de um retrato (0.72 da largura do cartão)
-\newcommand{\seloiniciais}[1]{%
-\begin{tikzpicture}
-\path[use as bounding box] (0,0) rectangle (0.72\linewidth,0.72\linewidth);
-\coordinate (c) at (0.36\linewidth,0.36\linewidth);
-\fill[vegapainelb] (c) circle (0.27\linewidth);
-\draw[vegacianojogo, line width=1.6pt] (c) circle (0.27\linewidth);
-\draw[vegalinha, line width=0.8pt, dash pattern=on 2pt off 2pt] (c) circle (0.32\linewidth);
-\node[text=vegaestrela, font=\fontetitulo\bfseries\LARGE] at (c) {#1};
-\end{tikzpicture}}
-
-% Opção A: cartão pequeno da grade 4 x 2 (como no volume 1)
-% #1 conteúdo da moldura (\includegraphics ou \seloiniciais), #2 nome, #3 papel, #4 frase
-\newcommand{\cartapersonagem}[4]{%
-\begin{tcolorbox}[enhanced, colback=white, colframe=vegalinha!35, boxrule=0.6pt, arc=2mm,
-  left=5pt, right=5pt, top=5pt, bottom=6pt, halign=center]
-\molduraretrato{#1}
-{\fontetitulo\bfseries\normalsize\color{vegaespaco}#2\par}
-{\fontetitulo\footnotesize\color{vegaciano}#3\par}\vspace{2pt}
-{\footnotesize\linespread{1}\selectfont #4\par}
-\end{tcolorbox}}
-\newcommand{\retrato}[1]{\includegraphics[width=0.72\linewidth]{#1}}
-\newenvironment{personagens}{\par\noindent\begin{minipage}{\linewidth}\begin{tcbraster}[raster columns=4, raster equal height=rows,
-  raster column skip=3mm, raster row skip=3mm, raster before skip=8pt, raster after skip=10pt]}{\end{tcbraster}\end{minipage}\par\medskip}
-
-% Opção B: cartão grande, com o sprite de corpo inteiro à esquerda e o texto à direita
+% Cartão de personagem: cartão grande, com o sprite de corpo inteiro à esquerda e o texto à direita
 % #1 imagem, #2 nome, #3 papel, #4 texto
 \newcommand{\cartagrande}[4]{%
 \begin{tcolorbox}[enhanced, colback=white, colframe=vegalinha!35, boxrule=0.6pt, arc=2mm,
@@ -112,6 +83,19 @@
 \end{tcolorbox}}
 \newenvironment{personagensgrandes}{\par\noindent\begin{minipage}{\linewidth}\begin{tcbraster}[raster columns=1,
   raster row skip=3mm, raster before skip=8pt, raster after skip=10pt]}{\end{tcbraster}\end{minipage}\par\medskip}
+
+% ---------------------------------------------------------------- esquemas e dependências
+% Usados pelo filtro comum/filtros/esquema.lua: `tabela(#pk, attr, &fk)`{.esquema} e `a -> b`{.df}.
+% Os ícones de chave são os do Normaliza Aí (public/assets/icones).
+\newcommand{\iconepk}{\raisebox{-0.25ex}{\includegraphics[height=1.7ex]{figuras/icones/chave-primaria.png}}}
+\newcommand{\iconefk}{\raisebox{-0.25ex}{\includegraphics[height=1.7ex]{figuras/icones/chave-estrangeira.png}}}
+% o esquema pode quebrar de linha depois de uma vírgula; cada atributo fica inteiro
+\newcommand{\esquema}[2]{\texttt{{\bfseries\color{vegalinha}#1}(#2)}}
+\newcommand{\atributo}[1]{\mbox{#1}}
+\newcommand{\atributopk}[1]{\mbox{\underline{#1}\,\iconepk}}
+\newcommand{\atributofk}[1]{\mbox{#1\,\iconefk}}
+\newcommand{\atributopkfk}[1]{\mbox{\underline{#1}\,\iconepk\iconefk}}
+\newcommand{\df}[2]{\mbox{\texttt{#1}\,{\fontesimbolos\bfseries\color{vegaciano}→}\,\texttt{#2}}}
 
 % Sem hifenização em todo o livro (palavras nunca são partidas no fim da linha)
 \hyphenpenalty=10000

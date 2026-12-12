@@ -1,0 +1,33 @@
+# Gabarito dos exercícios
+
+As respostas abaixo são uma forma de resolver cada exercício. Em muitos exercícios de normalização, mais de uma resposta está correta: o que importa é a justificativa. Tente resolver sozinho antes de consultar.
+
+## Capítulo 1
+
+::: {.resposta exercicio="1.1"}
+As chaves candidatas são `cod_modulo` e `etiqueta`: pelas regras, nenhuma das duas se repete. O `nome` não é candidata, porque a regra permite dois módulos com o mesmo nome, mesmo que isso ainda não aconteça nos dados. O `anel` também não: os módulos M7 e M9 estão no anel 3. Qualquer uma das duas candidatas pode ser a chave primária; a escolha mais natural é `cod_modulo`, o código que o resto da colônia já usa.
+:::
+
+::: {.resposta exercicio="1.2"}
+A chave estrangeira é `cod_modulo`, na tabela `tripulante`. Ela sai de `tripulante` e aponta para a chave primária de `modulo`. Ela diz em qual módulo cada tripulante mora.
+:::
+
+::: {.resposta exercicio="1.3"}
+O comando devolve as ferramentas do armário A2: o multímetro F03, a serra de corte F04 e a chave de torque F06.
+
+```{.sql .resultado}
+SELECT cod_ferramenta, nome FROM ferramenta WHERE cod_armario = 'A2';
+```
+:::
+
+::: {.resposta exercicio="1.4"}
+A trena ainda não tem armário, e o `NULL` diz exatamente isso: não há valor. Gravar `'A0'` seria afirmar que ela está num armário A0, que não existe. Como `cod_armario` é uma chave estrangeira, o SGBD recusaria a gravação:
+
+```{.sql .resultado}
+INSERT INTO ferramenta VALUES ('F10', 'VC-2042', 'trena laser', 'A0');
+```
+:::
+
+::: {.resposta exercicio="1.5"}
+A chave é composta: (`modulo`, `momento`). A coluna `modulo` sozinha não serve, porque M1 aparece em duas linhas (08:00 e 12:00). A coluna `momento` sozinha também não, porque 08:00 aparece em duas linhas (M1 e M4). A `temperatura` muito menos: 21 aparece duas vezes. Já o par (módulo, momento) não se repete, e faz sentido pela regra: cada módulo tem uma única medição em cada momento.
+:::

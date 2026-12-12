@@ -1,0 +1,13 @@
+{
+  "jogo": "Normaliza Aí (repositório normaliza-ai, commit bbb1eaa, dez/2026)",
+  "saida": "figuras/capturas",
+  "largura": 1440,
+  "altura": 900,
+  "escala": 2,
+  "css": ".faixa-teste{display:none !important}",
+  "capturas": [
+    {"arquivo": "inicio.png", "pausa_final": 800},
+    {"arquivo": "mapa.png", "url": "?fase=engenheiro-01", "espera": ".cena",
+     "acoes": [{"clicar": "text=Pular conversa"}, {"pausa": 300}, {"clicar": ".barra-fase .btn-fantasma"}, {"pausa": 800}]}
+  ]
+}

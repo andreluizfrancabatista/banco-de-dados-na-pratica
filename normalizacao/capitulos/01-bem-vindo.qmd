@@ -1,0 +1,298 @@
+# Bem-vindo à Vega-3: tabelas, chaves e projeto
+
+::: abertura
+A nave de suprimentos atraca na Vega-3 depois de três dias de viagem. Na saída da eclusa, um homem de macacão azul, com óculos de proteção na testa, estende a mão para você: "Ravi. Cheguei há uma semana e já sou o engenheiro da colônia." Ao lado dele flutua uma esfera de metal, com um rosto desenhado numa tela. "Eu sou ORBI, a IA da Vega-3. Bem-vindo. Temos 37 falhas abertas no banco de dados", ela anuncia, como quem dá a previsão do tempo. Ravi suspira: "Antes de consertar qualquer coisa, você precisa entender como um banco de dados se organiza."
+:::
+
+## Objetivos do capítulo
+
+Ao terminar este capítulo, você será capaz de:
+
+- dizer o que é um banco de dados e o que é um sistema gerenciador de banco de dados (SGBD);
+- reconhecer tabelas, linhas e colunas;
+- identificar a chave primária, as chaves candidatas e as chaves estrangeiras de uma tabela;
+- explicar o que significa um valor `NULL`;
+- ler os comandos SQL que aparecem neste livro e entender o que eles fazem;
+- explicar a diferença entre projetar um banco de cima para baixo e de baixo para cima, e dizer o que é normalizar.
+
+Se você já leu o volume *Consultas SQL*, boa parte deste capítulo será uma revisão. Leia com atenção as seções sobre chaves candidatas e sobre projeto de bancos, que são novas.
+
+## Banco de dados e SGBD
+
+Um **banco de dados** é um conjunto organizado de dados sobre um mesmo assunto, guardado de forma que seja fácil consultar e alterar. O cadastro de alunos de uma escola, o estoque de uma loja e o registro de ferramentas da oficina da Vega-3 são exemplos de bancos de dados.
+
+Para criar e usar um banco de dados, usamos um programa chamado **sistema gerenciador de banco de dados**, ou **SGBD**. É o SGBD que guarda os dados, recebe os comandos, procura o que foi pedido e, principalmente, recusa operações que quebrariam as regras do banco. Alguns SGBDs muito usados são o MySQL, o PostgreSQL, o SQL Server, o Oracle e o SQLite. Os comandos deste livro foram executados no SQLite.
+
+## Tabelas, linhas e colunas
+
+Os bancos de dados que estudamos neste livro são chamados de **bancos de dados relacionais**. Neles, os dados ficam em **tabelas**, parecidas com planilhas. Veja a tabela `ferramenta`, da oficina da Vega-3:
+
+::: dados
+| `cod_ferramenta` | `num_serie` | `nome` | `cod_armario` |
+|---|---|---|---|
+| F01 | KX-4471 | chave de torque | A1 |
+| F02 | AN-0912 | solda a plasma | A1 |
+| F03 | KX-5530 | multimetro | A2 |
+| F04 | VC-1188 | serra de corte | A2 |
+| F05 | AN-3307 | scanner de casco | A3 |
+| F06 | KX-4472 | chave de torque | A2 |
+| F07 | VC-2041 | trena laser | *NULL* |
+
+: A tabela `ferramenta`. {#tbl-ferramenta}
+:::
+
+Cada **coluna** guarda um tipo de dado sobre o assunto da tabela: o código, o número de série, o nome, o armário onde a ferramenta fica. Cada **linha** guarda os dados de uma única ferramenta.
+
+Você vai encontrar outros nomes para as mesmas coisas. Linhas também são chamadas de **registros** ou **tuplas**; colunas, de **campos** ou **atributos**. Na normalização, o nome mais usado é **atributo**, e é ele que o jogo Normaliza Aí usa. Neste livro, coluna e atributo querem dizer a mesma coisa.
+
+::: {.pare-e-pense momento="antes"}
+Antes de continuar, pense nas planilhas que você já usou. Elas também têm linhas e colunas. O que impede alguém de digitar a mesma ferramenta duas vezes numa planilha, ou de escrever o nome de um armário que não existe? Guarde a resposta: as próximas seções mostram o que um banco de dados faz de diferente.
+:::
+
+## Chaves
+
+### Chave primária
+
+A tabela `ferramenta` tem duas linhas com o nome "chave de torque": F01 e F06. São duas ferramentas diferentes, do mesmo tipo, guardadas em armários diferentes. Se alguém pedir "a chave de torque", qual delas é?
+
+Para não haver dúvida, cada tabela tem uma **chave primária**: uma coluna, ou um conjunto de colunas, cujo valor é diferente em todas as linhas e identifica cada linha sem ambiguidade. Na tabela `ferramenta`, a chave primária é `cod_ferramenta`. O SGBD não deixa gravar duas linhas com o mesmo valor na chave primária, nem uma linha com a chave primária vazia.
+
+Quando uma única coluna não basta para identificar as linhas, a chave primária é formada por duas ou mais colunas juntas, e é chamada de **chave composta**. Numa tabela de leituras de sensores, por exemplo, o mesmo sensor faz leituras em vários momentos, e o mesmo momento tem leituras de vários sensores: só o par (sensor, momento) identifica uma leitura. As chaves compostas vão ser muito importantes a partir do Capítulo 3.
+
+### Chave candidata
+
+Olhe agora para a coluna `num_serie`. Cada ferramenta tem um número de série gravado de fábrica, e não existem duas ferramentas com o mesmo número. Então `num_serie` também identifica cada linha sem ambiguidade. Ela também poderia ser a chave primária.
+
+Toda coluna (ou conjunto de colunas) que poderia ser a chave primária é uma **chave candidata**. A tabela `ferramenta` tem duas: `cod_ferramenta` e `num_serie`. Quem projeta o banco escolhe uma delas para ser a chave primária, e as outras continuam sendo candidatas. No banco, elas são marcadas como `UNIQUE` (única), e o SGBD também não deixa repetir os seus valores.
+
+Uma chave candidata precisa ser **mínima**: não pode ter colunas sobrando. O par (`cod_ferramenta`, `nome`) também não se repete na tabela, mas não é uma chave candidata, porque `cod_ferramenta` sozinho já basta. O `nome` está sobrando.
+
+::: erro-comum
+Escolher o nome como chave. Nomes se repetem: há duas chaves de torque na oficina, e pode haver dois tripulantes com o mesmo nome na colônia. Uma chave precisa ser única **pela regra**, e não só nos dados de hoje. Antes de escolher uma chave, pergunte: existe alguma regra que garanta que este valor nunca vai se repetir?
+:::
+
+### Chave estrangeira
+
+A coluna `cod_armario` guarda o código de um armário. Os armários têm a sua própria tabela:
+
+::: dados
+| `cod_armario` | `setor` |
+|---|---|
+| A1 | oficina norte |
+| A2 | oficina sul |
+| A3 | hangar |
+
+: A tabela `armario`. {#tbl-armario}
+:::
+
+A chave de torque F01 tem `cod_armario` igual a A1; na tabela `armario`, A1 fica na oficina norte. Logo, a ferramenta F01 está na oficina norte. Uma coluna que guarda a chave primária de outra tabela é uma **chave estrangeira**. É assim que as tabelas de um banco relacional se ligam. O SGBD confere cada chave estrangeira: não deixa gravar uma ferramenta num armário A9, porque o armário A9 não existe.
+
+Neste livro, a estrutura de uma tabela, chamada de **esquema**, é escrita numa linha só: o nome da tabela e, entre parênteses, os seus atributos. A chave primária aparece sublinhada e marcada com o ícone dourado, e cada chave estrangeira, com o ícone verde-água, os mesmos do jogo:
+
+- `armario(#cod_armario, setor)`{.esquema}
+- `ferramenta(#cod_ferramenta, num_serie, nome, &cod_armario)`{.esquema}
+
+O desenho abaixo mostra as duas tabelas e a ligação entre elas.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  tabela/.style={rectangle split, rectangle split parts=2, draw=vegalinha, line width=0.8pt,
+    rounded corners=2pt, align=left, font=\ttfamily\small, inner sep=5pt,
+    rectangle split part fill={vegaespaco, white}, minimum width=40mm},
+  liga/.style={-{Stealth[length=2.5mm]}, line width=0.9pt, draw=vegaciano},
+  rotulo/.style={font=\fontetitulo\footnotesize, text=vegalinha, fill=white, inner sep=2pt}]
+\node[tabela] (fer) at (0,0) {\textcolor{vegaestrela}{\textbf{ferramenta}}
+  \nodepart{two} \underline{cod\_ferramenta}\,\iconepk\\ num\_serie\\ nome\\ cod\_armario\,\iconefk};
+\node[tabela] (arm) at (7.5,0.9) {\textcolor{vegaestrela}{\textbf{armario}}
+  \nodepart{two} \underline{cod\_armario}\,\iconepk\\ setor};
+\draw[liga] ([yshift=-8.5mm]fer.east) -| node[rotulo, pos=0.3, below=1mm] {cod\_armario} (arm.south);
+\end{tikzpicture}
+\caption{As tabelas da oficina.}
+\label{fig-oficina}
+\end{figure}
+```
+
+A seta sai da tabela que tem a chave estrangeira e aponta para a tabela referenciada. Leia o desenho assim: cada ferramenta aponta para o armário onde fica.
+
+## O valor NULL
+
+A trena laser F07 acabou de chegar com a última nave de suprimentos e ainda não tem armário. O que gravar na coluna `cod_armario`? Nenhum código serviria: inventar um armário seria mentir, e o SGBD recusaria um armário que não existe.
+
+Para esses casos existe o **`NULL`**, que significa "sem valor". Uma célula com `NULL` está vazia. `NULL` não é o mesmo que zero, nem o mesmo que um texto vazio: é a ausência de valor. Uma chave estrangeira pode ficar com `NULL` quando a ligação não existe; uma chave primária, nunca.
+
+Os `NULL` vão aparecer muitas vezes neste livro, e quase sempre como um sintoma. Quando uma tabela tem muitas células vazias, é comum que ela esteja misturando assuntos que deveriam estar separados. O Capítulo 2 começa exatamente por aí.
+
+## Como ler os comandos deste livro
+
+Para conversar com um SGBD, usamos a linguagem **SQL**. Você não precisa saber SQL para estudar normalização, e nenhum exercício pede que você escreva comandos até o Capítulo 9. Mas o livro mostra muitos comandos, por um motivo: em vez de só afirmar que uma tabela mal projetada causa problemas, ele mostra o problema acontecendo num banco de verdade.
+
+Cada comando aparece numa caixa escura e, logo abaixo, o resultado que o SQLite devolveu. Nenhum resultado foi digitado à mão: todos foram gerados executando o comando num banco novo, igual ao do início de cada capítulo. Por isso os exemplos não dependem uns dos outros. Uma alteração feita num exemplo não aparece no exemplo seguinte.
+
+Você só precisa reconhecer cinco comandos. O primeiro é o `SELECT`, que consulta os dados sem alterar nada. Leia-o como uma frase: "selecione o nome e o armário da tabela ferramenta, onde o armário é A1".
+
+```{.sql .resultado}
+SELECT nome, cod_armario FROM ferramenta WHERE cod_armario = 'A1';
+```
+
+O `INSERT` grava uma linha nova. Quando um exemplo tem mais de um comando, o resultado mostrado é o do último. Aqui, o `SELECT` confere a linha que acabou de ser gravada:
+
+```{.sql .resultado}
+INSERT INTO ferramenta VALUES ('F08', 'AN-5120', 'furadeira', 'A3');
+SELECT * FROM ferramenta WHERE cod_ferramenta = 'F08';
+```
+
+O asterisco do `SELECT *` quer dizer "todas as colunas". O `UPDATE` altera valores de linhas que já existem, e o `DELETE` apaga linhas. Nos dois, o `WHERE` diz quais linhas são afetadas:
+
+```{.sql .resultado}
+UPDATE ferramenta SET cod_armario = 'A3' WHERE cod_ferramenta = 'F07';
+SELECT nome, cod_armario FROM ferramenta WHERE cod_ferramenta = 'F07';
+```
+
+```{.sql .resultado}
+DELETE FROM ferramenta WHERE cod_ferramenta = 'F04';
+SELECT COUNT(*) AS total FROM ferramenta;
+```
+
+O `COUNT(*)` conta as linhas: depois de apagar a serra de corte, sobram seis ferramentas.
+
+O quinto comando é o `CREATE TABLE`, que cria uma tabela. Ele é o esquema escrito em SQL: o nome de cada coluna, o seu tipo, a chave primária e as chaves estrangeiras. Foi assim que a tabela `ferramenta` foi criada:
+
+```sql
+CREATE TABLE ferramenta (
+  cod_ferramenta VARCHAR(100) NOT NULL,
+  num_serie      VARCHAR(100) NOT NULL UNIQUE,
+  nome           VARCHAR(100),
+  cod_armario    VARCHAR(100),
+  PRIMARY KEY (cod_ferramenta),
+  FOREIGN KEY (cod_armario) REFERENCES armario (cod_armario)
+);
+```
+
+`VARCHAR(100)` é um texto de até 100 caracteres; `NOT NULL` proíbe a célula vazia; `UNIQUE` marca a chave candidata. O jogo Normaliza Aí escreve os seus `CREATE TABLE` neste mesmo estilo, e o Capítulo 9 explica cada parte em detalhes.
+
+Quando um comando quebra uma regra do banco, o SGBD não obedece: devolve uma mensagem, sempre em inglês. Veja o que acontece ao tentar repetir um número de série e ao tentar guardar uma ferramenta num armário que não existe:
+
+```{.sql .resultado}
+INSERT INTO ferramenta VALUES ('F09', 'KX-4471', 'chave de torque', 'A1');
+```
+
+```{.sql .resultado}
+INSERT INTO ferramenta VALUES ('F09', 'KX-9001', 'chave de torque', 'A9');
+```
+
+A primeira mensagem diz que a restrição `UNIQUE` de `ferramenta.num_serie` falhou: o número KX-4471 já pertence à ferramenta F01. A segunda diz que a chave estrangeira falhou: não existe o armário A9. É o SGBD protegendo as chaves.
+
+::: dica
+Os valores gravados no banco não têm acentos: o multímetro está gravado como `'multimetro'`. Os textos do livro têm acentuação normal. Quando um valor do banco aparece no texto, ele vem em fonte de código e sem acento.
+:::
+
+## Projetar um banco: de cima para baixo ou de baixo para cima
+
+Até aqui, você viu um banco **bem projetado**: cada tabela trata de um assunto, cada linha tem a sua chave, e as tabelas se ligam por chaves estrangeiras. Mas de onde vêm essas tabelas? Quem decide que as ferramentas e os armários ficam em tabelas separadas?
+
+Há dois caminhos para projetar um banco de dados:
+
+- **De cima para baixo** (*top-down*): parte-se dos requisitos ("a oficina empresta ferramentas aos tripulantes") e desenha-se primeiro um modelo conceitual, com as entidades e os seus relacionamentos. Só depois o modelo vira tabelas.
+- **De baixo para cima** (*bottom-up*): parte-se de dados que já existem, como uma planilha, um formulário ou um relatório desorganizado, e chega-se às tabelas corretas analisando esses dados.
+
+Este livro segue o segundo caminho. A ferramenta do projeto de baixo para cima é a **normalização**: um processo, guiado por regras, que divide uma tabela mal projetada em tabelas menores, cada uma sobre um único assunto, sem perder nenhuma informação. As regras são chamadas de **formas normais**. Cada forma normal elimina um tipo de problema, e cada uma exige tudo o que a anterior já exigia:
+
+::: {.larguras valores="22,48,30"}
+| Forma normal | O que elimina | Capítulo |
+|---|---|---|
+| 1FN | valores compostos, listas dentro de uma célula e grupos repetidos | 3 |
+| 2FN | atributos que dependem só de parte da chave | 5 |
+| 3FN | atributos que dependem de outro atributo que não é chave | 6 |
+| FNBC | determinantes que não são chave (conteúdo extra) | 8 |
+
+: As formas normais estudadas neste livro. {#tbl-formas-normais}
+:::
+
+Antes das formas normais, o Capítulo 2 mostra por que normalizar: as **anomalias**, os problemas que aparecem quando uma tabela mistura assuntos. E, entre a 1FN e a 2FN, o Capítulo 4 apresenta a ferramenta que sustenta todas as formas normais: as **dependências funcionais**.
+
+O banco da Vega-3 é o exemplo perfeito do projeto de baixo para cima. Ele foi montado às pressas, como se fosse uma coleção de planilhas, e cada tabela foi crescendo para o lado conforme a colônia precisava guardar alguma coisa nova. As 37 falhas de ORBI são o resultado.
+
+::: {.pare-e-pense momento="depois"}
+Releia os objetivos do início do capítulo e tente explicar cada conceito em voz alta, com as suas palavras e com um exemplo da oficina, sem olhar o texto. Em qual você hesitou? A diferença entre chave primária e chave candidata costuma ser a mais escorregadia. Volte a ela antes dos exercícios, se for o caso.
+:::
+
+::: ia
+Peça a uma IA generativa: "Quais são as chaves candidatas de uma tabela ferramenta com as colunas cod_ferramenta, num_serie, nome e cod_armario?". Ela não conhece as regras da oficina e vai ter de adivinhar. Talvez diga que `nome` é candidata, ou esqueça o `num_serie`. Depois, conte a ela as regras (o número de série nunca se repete; o nome pode se repetir) e pergunte de novo. Compare as duas respostas: chaves saem das regras do negócio, e não só do nome das colunas. Quem conhece as regras é você.
+:::
+
+## Exercícios
+
+::: {.exercicio nivel="1"}
+A tabela abaixo guarda os módulos da Vega-3. As regras são: cada módulo tem um código único e uma etiqueta única, presa na porta; dois módulos podem ter o mesmo nome; cada módulo fica num único anel.
+
+::: dados
+| `cod_modulo` | `etiqueta` | `nome` | `anel` |
+|---|---|---|---|
+| M1 | ET-100 | Enfermaria | 1 |
+| M4 | ET-400 | Alojamento B | 2 |
+| M7 | ET-700 | Estufa | 3 |
+| M9 | ET-900 | Alojamento C | 3 |
+
+: A tabela `modulo`. {#tbl-ex-modulo}
+:::
+
+Quais são as chaves candidatas da tabela? Escolha uma delas para ser a chave primária.
+:::
+
+::: {.exercicio nivel="1"}
+Observe os esquemas `tripulante(#matricula, nome, &cod_modulo)`{.esquema} e `modulo(#cod_modulo, etiqueta, nome, anel)`{.esquema}. Qual é a chave estrangeira? De qual tabela ela sai e para qual tabela ela aponta? O que ela diz sobre cada tripulante?
+:::
+
+::: {.exercicio nivel="2"}
+Sem consultar o resultado, use a @tbl-ferramenta para prever o que o comando abaixo devolve. Depois, confira a sua previsão no gabarito.
+
+```sql
+SELECT cod_ferramenta, nome FROM ferramenta WHERE cod_armario = 'A2';
+```
+:::
+
+::: {.exercicio nivel="2"}
+Um tripulante sugeriu gravar a trena laser F07 com `cod_armario` igual a `'A0'`, "para não deixar vazio". Explique por que o `NULL` é a escolha correta e o que o SGBD faria com a sugestão.
+:::
+
+::: {.exercicio nivel="3"}
+A tabela abaixo registra a temperatura dos módulos ao longo do dia. Nenhuma coluna sozinha serve de chave primária. Proponha uma chave para a tabela e justifique, usando as linhas da tabela, por que cada coluna sozinha não serve.
+
+::: dados
+| `modulo` | `momento` | `temperatura` |
+|---|---|---|
+| M1 | 08:00 | 21 |
+| M1 | 12:00 | 22 |
+| M4 | 08:00 | 21 |
+| M4 | 12:00 | 23 |
+
+: A tabela de temperaturas. {#tbl-ex-temperatura}
+:::
+:::
+
+## Missão no jogo
+
+::: {.missao missoes="Exploração"}
+Abra o Normaliza Aí em <https://andrebatista.dev.br/normaliza-ai/> e escolha a história **O Engenheiro da Colônia**. Ela é a história deste livro. A outra, O Detetive, ensina o mesmo conteúdo com outro enredo e pode servir de revisão no fim. Explore o mapa da colônia: cada fase é um subsistema da Vega-3, com o conceito que ela trabalha escrito acima do título. Não precisa jogar ainda. A primeira fase é o assunto do Capítulo 2.
+:::
+
+A tela inicial do jogo apresenta as duas histórias. Cada uma guarda o seu próprio progresso.
+
+![A tela inicial do Normaliza Aí.](../figuras/capturas/inicio.png){width=100%}
+
+No mapa da história do engenheiro, as fases aparecem em ordem, da 1 à 10, e a fase bônus vem por último. Na figura, todas as fases aparecem liberadas; no seu jogo, cada fase só é liberada quando você conclui a anterior, e o bônus só depois da fase 10.
+
+![O mapa da história do engenheiro.](../figuras/capturas/mapa.png){width=100%}
+
+## Resumo do capítulo
+
+- Um banco de dados é um conjunto organizado de dados; o SGBD é o programa que o gerencia e faz valer as suas regras.
+- Nos bancos relacionais, os dados ficam em tabelas. Cada linha é um registro; cada coluna, também chamada de atributo, guarda um tipo de dado.
+- A chave primária identifica cada linha sem ambiguidade. Quando uma coluna não basta, a chave é composta por várias.
+- Chaves candidatas são as colunas (ou conjuntos mínimos de colunas) que poderiam ser a chave primária. Elas saem das regras, e não só dos dados.
+- A chave estrangeira guarda a chave primária de outra tabela e liga as duas. O SGBD não aceita uma chave estrangeira que aponte para uma linha inexistente.
+- `NULL` significa "sem valor". Muitos `NULL` numa tabela costumam ser sintoma de assuntos misturados.
+- Os comandos do livro são para ler: `SELECT` consulta, `INSERT` grava, `UPDATE` altera, `DELETE` apaga e `CREATE TABLE` cria uma tabela.
+- O projeto de baixo para cima parte de dados existentes e chega às tabelas pela normalização, guiada pelas formas normais: 1FN, 2FN, 3FN e FNBC.

@@ -133,6 +133,21 @@ SELECT * FROM item;
 
 Nunca digite um resultado à mão: mude o comando, e o resultado se atualiza sozinho.
 
+### Esquemas e dependências funcionais (volume Normalização)
+
+Um esquema é escrito em fonte de código com a classe `.esquema`. Um `#` antes do atributo marca a chave
+primária (sublinhada, com o ícone de chave dourada); um `&` marca a chave estrangeira (ícone verde-água):
+
+```
+`ferramenta(#cod_ferramenta, num_serie, nome, &cod_armario)`{.esquema}
+```
+
+Uma dependência funcional usa a classe `.df`, e a seta `->` vira →:
+
+```
+`cod_ferramenta -> nome, cod_armario`{.df}
+```
+
 ### Imagens
 
 ```

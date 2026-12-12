@@ -1,6 +1,6 @@
 # Sumário esquemático: Banco de Dados na prática: Normalização
 
-Versão para aprovação, antes de qualquer prosa. Mapa de capítulos aprovado em 12/12/2026.
+Aprovado em 12/12/2026. Página do universo: opção B (cartões grandes de Ravi e ORBI e quadro da tripulação).
 
 ## Princípios deste volume
 
@@ -39,7 +39,7 @@ Todas as tabelas abaixo são do livro, com valores sem acento. `PRAGMA foreign_k
 - **Apresentação**: origem do livro na sala de aula; o jogo Normaliza Aí; uma história do começo ao fim; o projeto bottom-up e o top-down; os dois princípios (CRP e IA na prática); volumes independentes; a ligação com Kalyx (Ravi Castelo).
 - **Como usar este livro**: roteiro de estudo (ler, jogar a missão, fazer os exercícios); como o jogo corrige (fecho das DFs, chase, soluções diferentes aceitas); "Para o professor": sequência em aulas, uso das duas histórias do jogo (o detetive como revisão, sem entrar na narrativa), tempo previsto, cuidados com o progresso no navegador, avaliação com IA.
 - **Convenções usadas neste livro**: blocos; notação de esquema (ícones de PK e FK); notação de DF; código e resultado; como ler as figuras de dependências.
-- **A colônia Vega-3** (página do universo): quem você vai encontrar; a colônia (anéis, módulos, subsistemas, fornecedores); o banco da colônia e as 37 falhas; as tabelas do livro.
+- **A colônia Vega-3** (página do universo, opção B): quem você vai encontrar (Ravi e ORBI em cartões grandes; tripulação num quadro); a colônia (anéis, módulos, subsistemas, fornecedores); o banco da colônia e as 37 falhas; as tabelas do livro.
 
 ## Capítulo 1. Bem-vindo à Vega-3
 
